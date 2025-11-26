@@ -1,4 +1,30 @@
 package core_logic;
 
 public class BoardCell {
+    private final Position position;
+    private Piece piece; // the piece that is occupying the space
+
+    public BoardCell(Position position) {
+        this.position = position;
+        this.piece = null;
+    }
+    // Initializing a piece on the cell is optional (required in chess)
+    public BoardCell(Position position, Piece piece) {
+        this.position = position;
+        this.piece = piece;
+    }
+
+    public void setPiece(Piece newPiece) {
+        piece = newPiece;
+    }
+    public Piece getPiece() {
+        return piece;
+    }
+    public Position getPosition() {
+        return position;
+    }
+
+    public boolean isEmpty() {
+        return true;
+    }
 }
