@@ -1,9 +1,11 @@
 package core_logic;
 
 public class BoardCell {
+    // Fields
     private final Position position;
     private Piece piece; // the piece that is occupying the space
 
+    // Constructors
     public BoardCell(Position position) {
         this.position = position;
         this.piece = null;
@@ -14,6 +16,7 @@ public class BoardCell {
         this.piece = piece;
     }
 
+    // Methods
     public void setPiece(Piece newPiece) {
         piece = newPiece;
     }
