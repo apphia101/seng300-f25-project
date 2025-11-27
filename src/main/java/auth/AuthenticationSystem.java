@@ -17,6 +17,13 @@ public final class AuthenticationSystem {
     public static synchronized AuthenticationSystem getInstance() { return instance; }
 
     // Methods
+
+    /**
+     * Checks if username and password match any user in database
+     * @param username String
+     * @param password String
+     * @return true if user does exist in database, false if not
+     */
     public boolean authenticate(String username, String password) {
         Database database = Database.getInstance();
         HashMap <String, Player> players = database.getAllPlayers();
@@ -30,6 +37,12 @@ public final class AuthenticationSystem {
         return false;
     }
 
+    /**
+     * Checks if username exists in list of users
+     * @param users ArrayList<User>
+     * @param username String
+     * @return true if username does exist in list, false if not
+     */
     public boolean checkExistingUsername(ArrayList<User> users, String username) {
        for (User user : users) {
            if (user.getUsername().equals(username)) {
