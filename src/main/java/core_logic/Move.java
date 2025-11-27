@@ -16,6 +16,5 @@ public class Move {
         BoardCell toCell = board.getCell(to);
         toCell.setPiece(movingPiece);
         fromCell.setPiece(null);
-        //different moves for chess** idk if needed for GO or TICTACTOE
     }
 }
