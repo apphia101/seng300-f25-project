@@ -6,4 +6,12 @@ public class Move {
     private Position to;
     private Piece pieceMoved;
     private Piece pieceCaptured;
+
+    public  Move(Position from, Position to) {
+        this.from = from;
+        this.to = to;
+        //NULL
+        this.pieceMoved = null;
+        this.pieceCaptured = null;
+    }
 }
