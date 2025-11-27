@@ -2,6 +2,7 @@ package core_logic;
 
 // Player profile
 
+import network.Client;
 import network.GameSession;
 import java.util.ArrayList;
 
@@ -12,6 +13,7 @@ public class Player {
     private ArrayList<GameSession> gameHistory;
     private Game selectedGame; // for GUI
     private GameSession currentGame;
+    private Client currentClient;
 
     // Constructor
     public Player(int playerId) {

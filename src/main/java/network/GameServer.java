@@ -5,12 +5,13 @@ import core_logic.Game;
 import leaderboard.Leaderboard;
 import leaderboard.MatchmakingSystem;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 // Coordinator class; Singleton
 
 public class GameServer {
     // Fields
-    private ArrayList<GameSession> activeSessions;
+    private HashMap<String, GameSession> activeSessions; // Map<sessionId, GameSession>
     private ArrayList<Client> connectedClients;
 
     private final MatchmakingSystem matchmakingSystem = MatchmakingSystem.getInstance();

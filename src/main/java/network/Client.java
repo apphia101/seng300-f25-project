@@ -5,7 +5,6 @@ import core_logic.Player;
 
 public class Client {
     // Fields
-    private Player player;
     private Game localGameState;
     private final GameServer server = GameServer.getInstance();
 
@@ -20,13 +19,6 @@ public class Client {
     }
     public void setLocalGameState(Game localGameState) {
         this.localGameState = localGameState;
-    }
-
-    public Player getPlayer() {
-        return player;
-    }
-    public void setPlayer(Player player) {
-        this.player = player;
     }
 
     // Methods
