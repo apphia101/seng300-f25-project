@@ -1,6 +1,7 @@
 package games.go;
 
 import core_logic.*;
+import games.chess.Chess;
 import network.GameSession;
 
 import java.util.ArrayList;
@@ -94,6 +95,11 @@ public class Go implements Game {
     }
 
     // Go Methods
+    // Creates a default game with a standard 8x8 go board to be used in GameLibrary
+    public static Go createDefaultGame() {
+        Board defaultBoard = new Board(8, 8);
+        return new Go(defaultBoard);
+    }
     public void passTurn(Player player) {
 
     }
