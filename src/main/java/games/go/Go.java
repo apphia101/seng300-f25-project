@@ -1,7 +1,7 @@
 package games.go;
 
 import core_logic.*;
-import network.*;
+import network.GameSession;
 
 import java.util.ArrayList;
 import games.PieceColour;
@@ -59,8 +59,7 @@ public class Go implements Game {
 
                 Piece piece = (cell != null) ? cell.getPiece() : null;
                 String symbol = "."; // empty
-                if (piece instanceof GoPiece) {
-                    GoPiece gp = (GoPiece) piece;
+                if (piece instanceof GoPiece gp) {
                     if (gp.getColour() == PieceColour.BLACK) {
                         symbol = "●"; // black stone
                     } else if (gp.getColour() == PieceColour.WHITE) {
