@@ -23,11 +23,13 @@ public class Go implements Game {
     }
     @Override
     public void endGame() {
-        //if captured
+        //if no more space to move on the board or if both players pass their turn
+        calculateTerritory();
+        calculatePiecesCaptured();
     }
     @Override
     public void displayBoard() {
-        //display board logic
+        //display board on GUI
 
     }
     @Override
@@ -61,6 +63,6 @@ public class Go implements Game {
 
     }
     public void calculatePiecesCaptured() {
-
+        //calculate captured pieces for each player after game ends
     }
 }
