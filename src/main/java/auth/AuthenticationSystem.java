@@ -1,6 +1,10 @@
 package auth;
+import network.Database;
+import core_logic.Player;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public final class AuthenticationSystem {
     // Private, unique instance
@@ -14,7 +18,16 @@ public final class AuthenticationSystem {
 
     // Methods
     public boolean authenticate(String username, String password) {
-        return true;
+        Database database = Database.getInstance();
+        HashMap <String, Player> players = database.getAllPlayers();
+        for (Map.Entry<String, Player> player : players.entrySet()) {
+            if (player.getKey().equals(username)) {
+                if (player.getValue().equals(password)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
     public boolean checkExistingUsername(ArrayList<User> users, String username) {
         return true;
