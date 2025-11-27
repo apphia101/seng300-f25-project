@@ -22,14 +22,20 @@ public final class AuthenticationSystem {
         HashMap <String, Player> players = database.getAllPlayers();
         for (Map.Entry<String, Player> player : players.entrySet()) {
             if (player.getKey().equals(username)) {
-                if (player.getValue().equals(password)) {
+                if (player.getValue().getPassword().equals(password)) {
                     return true;
                 }
             }
         }
         return false;
     }
+
     public boolean checkExistingUsername(ArrayList<User> users, String username) {
-        return true;
+       for (User user : users) {
+           if (user.getUsername().equals(username)) {
+               return true;
+           }
+       }
+       return false;
     }
 }
