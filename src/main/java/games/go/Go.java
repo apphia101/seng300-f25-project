@@ -1,7 +1,7 @@
 package games.go;
 
 import core_logic.*;
-import network.GameSession;
+import network.*;
 
 import java.util.ArrayList;
 
@@ -23,15 +23,17 @@ public class Go implements Game {
     }
     @Override
     public void endGame() {
-
+        //if captured
     }
     @Override
     public void displayBoard() {
+        //display board logic
 
     }
     @Override
     public void initializeBoard() {
-
+        // use 13x13 board for now
+        this.board = new Board(13, 13);
     }
     @Override
     public boolean updateBoard(Move move) {
@@ -55,6 +57,7 @@ public class Go implements Game {
 
     }
     public void calculateTerritory() {
+        //calculate territory logic for each player after game ends
 
     }
     public void calculatePiecesCaptured() {
