@@ -105,5 +105,6 @@ public class Go implements Game {
     }
     public void calculatePiecesCaptured() {
         //calculate captured pieces for each player after game ends
+        //if player surrounds opponent's pieces, those pieces are captured
     }
 }
