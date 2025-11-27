@@ -6,8 +6,8 @@ import core_logic.Player;
 public class Client {
     // Fields
     private Player player;
-    // pointer to the gameServer instance here
     private Game localGameState;
+    private final GameServer server = GameServer.getInstance();
 
     // Constructor
     public Client() {

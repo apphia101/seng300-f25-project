@@ -7,35 +7,35 @@ import java.util.HashMap;
 
 public class Database {
     // Fields
-    private final HashMap<String, Player> players; // Username (Key): Player (Value)
-    private final HashMap<Integer, GameSession> matches; // Username (Key): Player (Value)
+    private final HashMap<String, Player> allPlayers; // Username (Key): Player (Value)
+    private final HashMap<Integer, GameSession> allMatches; // Username (Key): Player (Value)
 
     // Private, unique instance
     private static final Database instance = new Database();
 
     // Private constructor
     private Database() {
-        players = new HashMap<>();
-        matches = new HashMap<>();
+        allPlayers = new HashMap<>();
+        allMatches = new HashMap<>();
     }
 
     // Return the unique instance
     public static synchronized Database getInstance() { return instance; }
 
     // Getters
-    public HashMap<String, Player> getPlayers() {
-        return players;
+    public HashMap<String, Player> getAllPlayers() {
+        return allPlayers;
     }
-    public HashMap<Integer, GameSession> getMatches() {
-        return matches;
+    public HashMap<Integer, GameSession> getAllMatches() {
+        return allMatches;
     }
 
     // Methods
-    public void addMatchData(GameSession match) {
-
+    public boolean addMatchData(GameSession match) {
+        return true;
     }
-    public void addPlayerData() {
-
+    public boolean addPlayerData(Player player) {
+        return true;
     }
 
     public GameSession getMatchData(int sessionId) {

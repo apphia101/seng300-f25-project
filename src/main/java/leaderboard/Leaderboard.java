@@ -3,10 +3,11 @@ package leaderboard;
 // Singleton
 
 import core_logic.Player;
+import network.GameServer;
 
 public class Leaderboard {
     private final Player[] topTenPlayers = new Player[10];
-    // pointer to the gameServer instance
+    private final GameServer server = GameServer.getInstance();
 
     // Private, unique instance
     private static final Leaderboard instance = new Leaderboard();
