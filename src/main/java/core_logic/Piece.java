@@ -7,6 +7,7 @@ public abstract class Piece {
 
     // Methods
     protected abstract ArrayList<Move> getValidMoves(Board board);
+
     protected void moveTo(Position newPosition) {
         position = newPosition;
     }
