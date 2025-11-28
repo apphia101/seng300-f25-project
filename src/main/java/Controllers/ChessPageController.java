@@ -45,17 +45,18 @@ public class ChessPageController {
             }
         }
     }
-    @FXML
-    private void handleQueue(javafx.event.ActionEvent event) {
-        System.out.println("Queue button clicked for Chess!");
-        // later: call matchmaking / queue logic here
-    }
+
     @FXML
     private void handleSquareClick(int row, int col) {
         // clear previous selection
 
 
         System.out.println("Clicked square at row " + row + ", col " + col);
+    }
+    @FXML
+    private void handleQueue(javafx.event.ActionEvent event) {
+        System.out.println("Queue button clicked for Chess!");
+        // later: call matchmaking / queue logic here
     }
 }
 

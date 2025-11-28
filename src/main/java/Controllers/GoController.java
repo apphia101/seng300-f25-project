@@ -13,6 +13,25 @@ public class GoController {
     private static final int SIZE = 19;
 
     @FXML
+    private void handleQueue13() {
+        System.out.println("Queue for 13×13 selected");
+        // Add matchmaking logic here
+    }
+
+    @FXML
+    private void handleQueue17() {
+        System.out.println("Queue for 17×17 selected");
+        // Add matchmaking logic here
+    }
+
+    @FXML
+    private void handleQueue19() {
+        System.out.println("Queue for 19×19 selected");
+        // Add matchmaking logic here
+    }
+
+
+    @FXML
     public void initialize() {
         // Redraw whenever the pane changes size
         goBoardPane.widthProperty().addListener((obs, oldVal, newVal) -> drawGoBoard());
@@ -50,6 +69,7 @@ public class GoController {
             line.setStrokeWidth(1.5);
             goBoardPane.getChildren().add(line);
         }
+
     }
 }
 

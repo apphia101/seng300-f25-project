@@ -15,6 +15,12 @@ public class TicTacToeController {
     @FXML private Button cell21;
     @FXML private Button cell22;
 
+    @FXML
+    private void handleQueue(javafx.event.ActionEvent event) {
+        System.out.println("Queue button clicked for TicTacToe!");
+        // later: call matchmaking / queue logic here
+    }
+
     // You can add game logic later (X/O turns, win check, reset, etc.)
 }
 
