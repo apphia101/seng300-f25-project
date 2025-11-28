@@ -17,4 +17,21 @@ public class Move {
         toCell.setPiece(movingPiece);
         fromCell.setPiece(null);
     }
+
+    //getters added for other games to inspect the move details
+    public Position getFrom() {
+        return from;
+    }
+
+    public Position getTo() {
+        return to;
+    }
+
+    public Piece getPieceMoved() {
+        return pieceMoved;
+    }
+
+    public Piece getPieceCaptured() {
+        return pieceCaptured;
+    }
 }
