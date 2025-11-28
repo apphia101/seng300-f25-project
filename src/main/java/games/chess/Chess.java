@@ -34,7 +34,8 @@ public class Chess implements Game {
     }
     @Override
     public void initializeBoard() {
-
+        int size = 8; //8x8 chess board
+        board = new Board(size, size);
     }
     @Override
     public boolean updateBoard(Move move) {
