@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.GridPane?>
+
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Button?>
+<BorderPane xmlns="http://javafx.com/javafx/25"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="Controllers.ChessPageController">
+
+    <!-- Headbar at the top -->
+    <top>
+        <fx:include source="Headbar.fxml"/>
+    </top>
+
+    <!-- CENTER: StackPane ensures chessboard stays centered -->
+    <center>
+        <VBox alignment="CENTER" spacing="15">
+            <!-- Chessboard centered -->
+            <StackPane alignment="CENTER">
+                <GridPane fx:id="chessGrid"
+                          hgap="0" vgap="0"
+                          maxWidth="480" maxHeight="480"
+                          style="-fx-border-color: black; -fx-border-width: 3;">
+                </GridPane>
+            </StackPane>
+
+            <!-- Queue button under the board -->
+            <Button fx:id="queueButton"
+                    text="Queue"
+                    onAction="#handleQueue"
+                    prefWidth="150"
+                    style="-fx-font-size: 16px;"/>
+        </VBox>
+    </center>
+
+</BorderPane>
+

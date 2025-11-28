@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.text.Text?>
+<?import javafx.geometry.Pos?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.fxml.FXML?>
+<?import javafx.fxml.FXMLLoader?>
+
+<BorderPane xmlns="http://javafx.com/javafx/25"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="Controllers.MPController">
+
+    <!-- Top: shared headbar -->
+    <top>
+        <fx:include source="Headbar.fxml"/>
+    </top>
+
+    <!-- Center: welcome text -->
+    <center>
+        <StackPane alignment="CENTER">
+            <Text text="Hi, welcome to our page"
+                  style="-fx-font-size: 36px; -fx-fill: #333;"/>
+        </StackPane>
+    </center>
+
+</BorderPane>

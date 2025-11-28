@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.image.Image?>
+
+<HBox xmlns="http://javafx.com/javafx/25"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="Controllers.MPController"
+      spacing="10"
+      alignment="CENTER_LEFT"
+      style="-fx-padding: 10; -fx-background-color: #333333;">
+
+    <children>
+
+        <!-- HOME BUTTON WITH IMAGE -->
+        <Button fx:id="homeButton"
+                onAction="#handleHome"
+                style="-fx-background-color: transparent; -fx-padding: 0;">
+            <graphic>
+                <ImageView fitHeight="30" fitWidth="30"
+                           preserveRatio="true">
+                    <image>
+                        <Image url="@../img.png"/>
+                    </image>
+                </ImageView>
+            </graphic>
+        </Button>
+
+        <!-- Leaderboard -->
+        <Button fx:id="leaderboardButton"
+                text="Leaderboard"
+                style="-fx-text-fill: white;"
+                onAction="#handleLeaderboard"/>
+
+        <!-- Games dropdown -->
+        <MenuButton fx:id="gamesMenuButton"
+                    text="Games"
+                    style="-fx-text-fill: white;">
+            <items>
+                <MenuItem fx:id="chessMenuItem" text="Chess" onAction="#handleChess"/>
+                <MenuItem fx:id="ticTacToeMenuItem" text="TicTacToe" onAction="#handleTicTacToe"/>
+                <MenuItem fx:id="goMenuItem" text="Go" onAction="#handleGo"/>
+            </items>
+        </MenuButton>
+
+    </children>
+</HBox>
+
+

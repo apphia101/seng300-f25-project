@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.control.Button?>
+
+<BorderPane xmlns="http://javafx.com/javafx/25"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="Controllers.TicTacToeController">
+
+    <!-- Top: shared headbar -->
+    <top>
+        <fx:include source="Headbar.fxml"/>
+    </top>
+
+    <!-- Center: classic-looking TicTacToe board -->
+    <center>
+        <StackPane alignment="CENTER">
+            <GridPane fx:id="boardGrid"
+                      hgap="4" vgap="4"
+                      maxWidth="312" maxHeight="312"
+                      style="-fx-padding: 4; -fx-background-color: black;">
+
+                <children>
+                    <!-- Row 0 -->
+                    <Button fx:id="cell00" text=""
+                            GridPane.rowIndex="0" GridPane.columnIndex="0"
+                            prefWidth="100" prefHeight="100"
+                            style="
+                                -fx-background-color: white;
+                                -fx-font-size: 48px;
+                                -fx-font-weight: bold;
+                                -fx-padding: 0;
+                                -fx-focus-color: transparent;
+                                -fx-faint-focus-color: transparent;
+                            "/>
+
+                    <Button fx:id="cell01" text=""
+                            GridPane.rowIndex="0" GridPane.columnIndex="1"
+                            prefWidth="100" prefHeight="100"
+                            style="
+                                -fx-background-color: white;
+                                -fx-font-size: 48px;
+                                -fx-font-weight: bold;
+                                -fx-padding: 0;
+                                -fx-focus-color: transparent;
+                                -fx-faint-focus-color: transparent;
+                            "/>
+
+                    <Button fx:id="cell02" text=""
+                            GridPane.rowIndex="0" GridPane.columnIndex="2"
+                            prefWidth="100" prefHeight="100"
+                            style="
+                                -fx-background-color: white;
+                                -fx-font-size: 48px;
+                                -fx-font-weight: bold;
+                                -fx-padding: 0;
+                                -fx-focus-color: transparent;
+                                -fx-faint-focus-color: transparent;
+                            "/>
+
+                    <!-- Row 1 -->
+                    <Button fx:id="cell10" text=""
+                            GridPane.rowIndex="1" GridPane.columnIndex="0"
+                            prefWidth="100" prefHeight="100"
+                            style="
+                                -fx-background-color: white;
+                                -fx-font-size: 48px;
+                                -fx-font-weight: bold;
+                                -fx-padding: 0;
+                                -fx-focus-color: transparent;
+                                -fx-faint-focus-color: transparent;
+                            "/>
+
+                    <Button fx:id="cell11" text=""
+                            GridPane.rowIndex="1" GridPane.columnIndex="1"
+                            prefWidth="100" prefHeight="100"
+                            style="
+                                -fx-background-color: white;
+                                -fx-font-size: 48px;
+                                -fx-font-weight: bold;
+                                -fx-padding: 0;
+                                -fx-focus-color: transparent;
+                                -fx-faint-focus-color: transparent;
+                            "/>
+
+                    <Button fx:id="cell12" text=""
+                            GridPane.rowIndex="1" GridPane.columnIndex="2"
+                            prefWidth="100" prefHeight="100"
+                            style="
+                                -fx-background-color: white;
+                                -fx-font-size: 48px;
+                                -fx-font-weight: bold;
+                                -fx-padding: 0;
+                                -fx-focus-color: transparent;
+                                -fx-faint-focus-color: transparent;
+                            "/>
+
+                    <!-- Row 2 -->
+                    <Button fx:id="cell20" text=""
+                            GridPane.rowIndex="2" GridPane.columnIndex="0"
+                            prefWidth="100" prefHeight="100"
+                            style="
+                                -fx-background-color: white;
+                                -fx-font-size: 48px;
+                                -fx-font-weight: bold;
+                                -fx-padding: 0;
+                                -fx-focus-color: transparent;
+                                -fx-faint-focus-color: transparent;
+                            "/>
+
+                    <Button fx:id="cell21" text=""
+                            GridPane.rowIndex="2" GridPane.columnIndex="1"
+                            prefWidth="100" prefHeight="100"
+                            style="
+                                -fx-background-color: white;
+                                -fx-font-size: 48px;
+                                -fx-font-weight: bold;
+                                -fx-padding: 0;
+                                -fx-focus-color: transparent;
+                                -fx-faint-focus-color: transparent;
+                            "/>
+
+                    <Button fx:id="cell22" text=""
+                            GridPane.rowIndex="2" GridPane.columnIndex="2"
+                            prefWidth="100" prefHeight="100"
+                            style="
+                                -fx-background-color: white;
+                                -fx-font-size: 48px;
+                                -fx-font-weight: bold;
+                                -fx-padding: 0;
+                                -fx-focus-color: transparent;
+                                -fx-faint-focus-color: transparent;
+                            "/>
+                </children>
+            </GridPane>
+        </StackPane>
+    </center>
+
+</BorderPane>
+
