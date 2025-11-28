@@ -29,15 +29,20 @@ public class Move {
     // Method
     public void execute(Board board) {
         if (from == null || to == null) return;
-        // take the piece from the "from" position
+        // Save cell state before move
         BoardCell fromCell = board.getCell(from);
-        if (fromCell == null) return;
-        Piece movingPiece = fromCell.getPiece();
-        // place it in the "to" position
         BoardCell toCell = board.getCell(to);
-        if (toCell == null) return;
-        toCell.setPiece(movingPiece);
-        fromCell.setPiece(null);
+        if (fromCell == null || toCell == null) return;
+        // get piece from cell where move started
+        Piece movingPiece = fromCell.getPiece();
+        this.pieceMoved = movingPiece;            // store what moved
+        this.pieceCaptured = toCell.getPiece();   // store what was in to cell if any
+        toCell.setPiece(movingPiece); // move piece to new cell
+        fromCell.setPiece(null); // remove piece from old cell
+
+        if (movingPiece != null) {
+            movingPiece.moveTo(to); // keep piece.position in sync
+        }
     }
 
     //getters added for other games to inspect the move details
