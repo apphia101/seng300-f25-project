@@ -14,7 +14,6 @@ public class Chess implements Game {
     // Constructor
     public Chess(Board board) {
         this.board = board;
-
         capturedPieces = new ArrayList<>();
         inCheck = false;
     }
@@ -77,6 +76,11 @@ public class Chess implements Game {
     }
 
     // Chess Methods
+    // Creates a default game with a standard 8x8 chess board to be used in GameLibrary
+    public static Chess createDefaultGame() {
+        Board defaultBoard = new Board(8, 8);
+        return new Chess(defaultBoard);
+    }
     public boolean isCheck() {
         // Checks if either king is in check based on the current state of the board
         return false;

@@ -2,11 +2,12 @@ package core_logic;
 
 // Player profile
 
+import auth.User;
 import network.Client;
 import network.GameSession;
 import java.util.ArrayList;
 
-public class Player {
+public class Player extends User {
     private final int playerId; // playerId does not change
     private Rank rank; // a rank is a range of ratings
     private int skillRating; // rating determines rank
@@ -16,8 +17,12 @@ public class Player {
     private Client currentClient;
 
     // Constructor
-    public Player(int playerId) {
+    public Player(int playerId, String username, String password) {
+        super(username, password);
         this.playerId = playerId;
+        this.rank = Rank.BRONZE;
+        this.skillRating = 0;
+        this.gameHistory = new ArrayList<>();
     }
 
     // Getters and setters
@@ -42,9 +47,6 @@ public class Player {
     public ArrayList<GameSession> getGameHistory() {
         return gameHistory;
     }
-    public void addGameToHistory(GameSession game) {
-        // todo: need to implement logic here, this is not a setter
-    }
 
     public Game getSelectedGame() {
         return selectedGame;
@@ -61,16 +63,47 @@ public class Player {
     }
 
     // Methods
+    public void addGameToHistory(GameSession game) {
+        if (game == null){return;}
+        this.gameHistory.add(game);
+    }
+
     public void updateRating(GameSession previousGame) {
-
+        if (previousGame == null) return;
+        Player winner = previousGame.getWinner();
+        Player loser  = previousGame.getLoser();  // TODO: implement a loser as well in GameSession
+        if (winner == null && loser == null) {
+            return; // could be draw or null game
+        }
+        if (this.equals(winner)) {
+            this.skillRating += 20;
+        } else if (this.equals(loser)) {
+            this.skillRating -= 10;
+        }
+        if (skillRating < 0) {
+            this.skillRating = 0; // don't let rating go negative'
+        }
+        updateRank(); // adjust tier based on the new rating
     }
+
     public void updateRank() {
-        // uses the rating field to update the rank
+        if (skillRating < 100) {
+            this.rank = Rank.BRONZE;
+        } else if (skillRating < 200) {
+            this.rank = Rank.SILVER;
+        } else {
+            this.rank = Rank.GOLD;
+        }
     }
-    public void QueueForGame(Game game) {
-        // maybe used in gui
-    }
-    public void makeMove(Move move) {
 
+    public void queueForGame(Game game) {
+        if (game == null) return;
+        this.selectedGame = game;
+        // TODO: send this player + selectedGame to MatchmakingSystem when it exists
+    }
+
+    public void makeMove(Move move) {
+        if (move == null) return;
+        // TODO: implement when game logic is defined
     }
 }
