@@ -7,6 +7,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
 import javafx.stage.Stage;
@@ -62,7 +63,17 @@ public class MPController {
         switchPage(event, "Go.fxml");
         // switchPage(event, "go.fxml");
     }
+    @FXML
+    private Label usernameLabel;
 
+    @FXML
+    public void initialize() {
+        if (usernameLabel != null) {
+            usernameLabel.setText(UserSession.getUsername());
+        } else{
+            usernameLabel = new Label("Guest");
+        }
+    }
 
     // ==========================
     //  PAGE SWITCHING

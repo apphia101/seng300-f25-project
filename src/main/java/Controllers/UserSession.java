@@ -1,7 +1,7 @@
 package Controllers;
 
 public class UserSession {
-    private static String username;
+    private static String username = "pp";
 
     public static void setUsername(String name) {
         username = name;

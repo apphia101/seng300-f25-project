@@ -19,7 +19,21 @@ public class LoginController {
     private PasswordField passwordField;
 
     @FXML
+    private void handleGuestLogin(ActionEvent event) throws Exception {
+        // Set the session name
+        UserSession.setUsername("Guest");
+
+        // Switch to the main page
+        Parent newRoot = FXMLLoader.load(getClass().getResource("/Controllers/Main-page.fxml"));
+
+        Scene scene = ((Node) event.getSource()).getScene();
+        scene.setRoot(newRoot);
+    }
+
+
+    @FXML
     private void handleLogin(ActionEvent event) throws Exception {
+
 
         // Save username in global session
         UserSession.setUsername(usernameField.getText());
