@@ -49,20 +49,27 @@ public class Chess implements Game {
         board.getCell(new Position(8, 3)).setPiece(new Queen(PieceColour.WHITE));
         board.getCell(new Position(8, 4)).setPiece(new King(PieceColour.WHITE));
 
+        for(int i=0; i<8; i++){
+            board.getCell(new Position(7, i)).setPiece(new Pawn(PieceColour.WHITE));
+        }
+
+
     //BLACK PIECES
-        board.getCell(new Position(0, 0)).setPiece(new Rook(PieceColour.WHITE));
-        board.getCell(new Position(0, 7)).setPiece(new Rook(PieceColour.WHITE));
+        board.getCell(new Position(0, 0)).setPiece(new Rook(PieceColour.BLACK));
+        board.getCell(new Position(0, 7)).setPiece(new Rook(PieceColour.BLACK));
 
-        board.getCell(new Position(0, 1)).setPiece(new Knight(PieceColour.WHITE));
-        board.getCell(new Position(0, 6)).setPiece(new Knight(PieceColour.WHITE));
+        board.getCell(new Position(0, 1)).setPiece(new Knight(PieceColour.BLACK));
+        board.getCell(new Position(0, 6)).setPiece(new Knight(PieceColour.BLACK));
 
-        board.getCell(new Position(0, 2)).setPiece(new Bishop(PieceColour.WHITE));
-        board.getCell(new Position(0, 5)).setPiece(new Bishop(PieceColour.WHITE));
+        board.getCell(new Position(0, 2)).setPiece(new Bishop(PieceColour.BLACK));
+        board.getCell(new Position(0, 5)).setPiece(new Bishop(PieceColour.BLACK));
 
-        board.getCell(new Position(0, 3)).setPiece(new Queen(PieceColour.WHITE));
-        board.getCell(new Position(0, 4)).setPiece(new King(PieceColour.WHITE));
+        board.getCell(new Position(0, 3)).setPiece(new Queen(PieceColour.BLACK));
+        board.getCell(new Position(0, 4)).setPiece(new King(PieceColour.BLACK));
 
-
+        for(int i=0; i<8; i++){
+            board.getCell(new Position(1, i)).setPiece(new Pawn(PieceColour.BLACK));
+        }
     }
     @Override
     public boolean updateBoard(Move move) {
