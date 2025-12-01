@@ -46,6 +46,7 @@ public class Chess implements Game {
         board.getCell(new Position(8, 2)).setPiece(new Bishop(PieceColour.WHITE));
         board.getCell(new Position(8, 5)).setPiece(new Bishop(PieceColour.WHITE));
 
+
         board.getCell(new Position(8, 3)).setPiece(new Queen(PieceColour.WHITE));
         board.getCell(new Position(8, 4)).setPiece(new King(PieceColour.WHITE));
 
