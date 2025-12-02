@@ -121,7 +121,7 @@ public class Go implements Game {
         lastScore = new GoScore(lastBlackTerritory, lastWhiteTerritory, lastBlackCaptured, lastWhiteCaptured, blackStones, whiteStones);
 
         //print a summary for now (UI/controller can query getLastScore())
-        System.out.println("Game ended. Score: " + lastScore.toString());
+        System.out.println("Game ended. Score: " + lastScore);
 
         notifyBoardChanged();
     }
@@ -239,9 +239,8 @@ public class Go implements Game {
         if (target == null) return false;
         if (!target.isEmpty()) return false;
         Piece pm = move.getPieceMoved();
-        if (!(pm instanceof GoPiece)) return false;
+        return pm instanceof GoPiece;
         //additional rules (ko, superko) not implemented.
-        return true;
     }
     @Override
     public Player checkWinner() {
