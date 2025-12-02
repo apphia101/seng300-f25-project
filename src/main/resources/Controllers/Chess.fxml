@@ -1,94 +1,98 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.image.*?>
-<?import javafx.scene.Cursor?>
-
-<BorderPane xmlns="http://javafx.com/javafx/25"
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx/17.0.12"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="Controllers.ChessPageController">
 
     <!-- Headbar -->
     <top>
-        <fx:include source="Headbar.fxml"/>
+        <fx:include source="Headbar.fxml" />
     </top>
 
-    <!-- Chess + Chat side-by-side -->
+    <!-- Center: Left box + Chess + Right box -->
     <center>
-        <HBox alignment="CENTER" spacing="20" style="-fx-padding: 20;">
+        <HBox alignment="CENTER" spacing="50" style="-fx-padding: 20;">
 
-            <!-- CHESSBOARD -->
-            <StackPane alignment="CENTER">
-                <GridPane fx:id="chessGrid"
-                          hgap="0" vgap="0"
-                          prefWidth="480" prefHeight="480"
-                          maxWidth="480" maxHeight="480"
-                          style="-fx-border-color: black; -fx-border-width: 3;">
-                </GridPane>
+            <!-- LEFT SIDE: Empty box same size as right panel -->
+            <StackPane prefWidth="400" style="-fx-background-color: transparent;">
+                <!-- Add anything here later if you want -->
             </StackPane>
 
-            <!-- CHAT PANEL  -->
-            <VBox alignment="TOP_LEFT"
-                  spacing="10"
-                  prefWidth="320"
-                  style="-fx-background-color: #f4f4f4;
-                         -fx-background-radius: 10;
-                         -fx-padding: 10;">
-
-                <!-- Opponent info header -->
-                <HBox alignment="CENTER_LEFT" spacing="10">
-                    <ImageView fitHeight="50" fitWidth="50" preserveRatio="true">
-                        <image>
-                            <Image url="@../pfp.png"/>
-                        </image>
-                    </ImageView>
-
-                    <!-- Opponent name -->
-                    <Label fx:id="opponentLabel"
-                           text="Opponent"
-                           style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
-                </HBox>
-
-                <!-- Chat title -->
-                <Label text="Chat"
-                       style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
-
-                <!-- Scrollable chat messages -->
-                <ScrollPane fitToWidth="true" prefHeight="300">
-                    <content>
-                        <VBox fx:id="chatMessagesBox"
-                              spacing="5"
-                              style="-fx-padding: 5;"/>
-                    </content>
-                </ScrollPane>
-
-                <!-- Send message row -->
-                <HBox spacing="5">
-                    <TextField fx:id="chatInputField"
-                               promptText="Type a message..."
-                               HBox.hgrow="ALWAYS"
-                               onAction="#handleSendChat"/>
-
-                    <Button text="Send"
-                            onAction="#handleSendChat"/>
-                </HBox>
-
-                <!-- Current user info -->
-                <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 10 0 0 0;">
-                    <ImageView fitHeight="50" fitWidth="50" preserveRatio="true">
-                        <image>
-                            <Image url="@../pfp.png"/>
-                        </image>
-                    </ImageView>
-
-                    <!-- Logged-in username -->
-                    <Label fx:id="userLabel"
-                           text="You"
-                           style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
-                </HBox>
-
+            <!-- CENTER: Chessboard -->
+            <VBox alignment="CENTER">
+                <StackPane>
+                    <GridPane fx:id="chessGrid"
+                              hgap="0" vgap="0"
+                              prefHeight="720" prefWidth="720"
+                              maxHeight="720" maxWidth="720"
+                              style="-fx-border-color: black; -fx-border-width: 3;" />
+                </StackPane>
             </VBox>
+
+            <!-- RIGHT SIDE: Chat area OR Queue button -->
+            <StackPane alignment="CENTER_LEFT" prefWidth="400">
+
+                <!-- CHAT PANEL -->
+                <VBox fx:id="chatPanel"
+                      alignment="CENTER_LEFT"
+                      managed="false"
+                      visible="false"
+                      spacing="15"
+                      style="-fx-background-color: #f4f4f4;
+                             -fx-background-radius: 10;
+                             -fx-padding: 15;">
+
+                    <!-- Opponent info -->
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <ImageView fitHeight="45" fitWidth="45" preserveRatio="true">
+                            <image><Image url="@../pfp.png"/></image>
+                        </ImageView>
+                        <Label fx:id="opponentLabel"
+                               text="Opponent"
+                               style="-fx-font-size: 18px; -fx-font-weight: bold;" />
+                    </HBox>
+
+                    <Label text="Chat" style="-fx-font-size: 20px; -fx-font-weight: bold;" />
+
+                    <!-- Chat messages -->
+                    <ScrollPane fitToWidth="true" prefHeight="450">
+                        <content>
+                            <VBox fx:id="chatMessagesBox" spacing="8" style="-fx-padding: 5;" />
+                        </content>
+                    </ScrollPane>
+
+                    <!-- Chat input -->
+                    <HBox spacing="8">
+                        <TextField fx:id="chatInputField"
+                                   promptText="Type a message..."
+                                   onAction="#handleSendChat"
+                                   HBox.hgrow="ALWAYS" />
+                        <Button text="Send" onAction="#handleSendChat" />
+                    </HBox>
+
+                    <!-- User info -->
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <ImageView fitHeight="45" fitWidth="45" preserveRatio="true">
+                            <image><Image url="@../pfp.png"/></image>
+                        </ImageView>
+                        <Label fx:id="userLabel"
+                               text="You"
+                               style="-fx-font-size: 18px; -fx-font-weight: bold;" />
+                    </HBox>
+
+                </VBox>
+
+                <!-- Queue Button -->
+                <Button fx:id="queueButton"
+                        text="Queue"
+                        prefWidth="200"
+                        style="-fx-font-size: 20px;"
+                        onAction="#handleQueue" />
+
+            </StackPane>
 
         </HBox>
     </center>
