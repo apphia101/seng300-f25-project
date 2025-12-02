@@ -58,23 +58,52 @@ public class Go implements Game {
         initializeBoard();
         notifyBoardChanged();
 
-        //attempt to instantiate GameSession
+        Class<?> gsClass = GameSession.class;
         try {
-            Class<?> gsClass = GameSession.class;
-            Constructor<?> ctor = null;
-            try { ctor = gsClass.getConstructor(Game.class); } catch (NoSuchMethodException ignored) {}
-            if (ctor != null) {
-                Object gsObj = ctor.newInstance(this);
+            //try constructor(Game)
+            try {
+                Constructor<?> constructor = gsClass.getConstructor(Game.class);
+                Object gsObj = constructor.newInstance(this);
                 if (gsObj instanceof GameSession) return (GameSession) gsObj;
-            }
-            try { ctor = gsClass.getConstructor(); } catch (NoSuchMethodException ignored) {}
-            if (ctor != null) {
-                Object gsObj = ctor.newInstance();
+            } catch (NoSuchMethodException ignored) {}
+
+            //try constructor(Board)
+            try {
+                Constructor<?> constructor = gsClass.getConstructor(Board.class);
+                Object gsObj = constructor.newInstance(this.board);
                 if (gsObj instanceof GameSession) return (GameSession) gsObj;
+            } catch (NoSuchMethodException ignored) {}
+
+            //try default constructor
+            try {
+                Constructor<?> constructor = gsClass.getConstructor();
+                Object gsObj = constructor.newInstance();
+                if (gsObj instanceof GameSession) return (GameSession) gsObj;
+            } catch (NoSuchMethodException ignored) {}
+
+            //if GameSession is an interface, return a no-op proxy to allow UI usage without a concrete implementation
+            if (gsClass.isInterface()) {
+                Object proxy = java.lang.reflect.Proxy.newProxyInstance(
+                        gsClass.getClassLoader(),
+                        new Class[]{gsClass},
+                        (proxyObj, method, args) -> {
+                            Class<?> ret = method.getReturnType();
+                            if (ret == void.class) return null;
+                            if (ret.isPrimitive()) {
+                                if (ret == boolean.class) return false;
+                                if (ret == byte.class || ret == short.class || ret == int.class || ret == long.class) return 0;
+                                if (ret == float.class || ret == double.class) return 0.0;
+                                if (ret == char.class) return '\0';
+                            }
+                            return null;
+                        }
+                );
+                return (GameSession) proxy;
             }
         } catch (Exception e) {
             System.err.println("Warning: could not instantiate GameSession: " + e.getMessage());
         }
+
         return null;
     }
     @Override
