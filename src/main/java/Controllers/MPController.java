@@ -86,6 +86,20 @@ public class MPController {
         scene.setRoot(newRoot);  // replaces only the root, same window
     }
 
+    @FXML
+    private void handleProfileClick(javafx.scene.input.MouseEvent event) throws Exception {
+        Parent profileRoot = FXMLLoader.load(getClass().getResource("Profile.fxml"));
+
+        // Get the current scene
+        Scene scene = ((Node) event.getSource()).getScene();
+
+        // Replace root (same window)
+        scene.setRoot(profileRoot);
+
+        System.out.println("Profile page opened!");
+    }
+
+
     /**
      * Resolves the Scene from either a Node (e.g. Button) or a MenuItem.
      */
@@ -104,6 +118,8 @@ public class MPController {
                 return stage.getScene();
             }
         }
+
+
 
         throw new IllegalStateException("Unsupported event source: " + source);
     }

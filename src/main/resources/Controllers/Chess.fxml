@@ -1,39 +1,96 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.Cursor?>
 
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.control.Button?>
 <BorderPane xmlns="http://javafx.com/javafx/25"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="Controllers.ChessPageController">
 
-    <!-- Headbar at the top -->
+    <!-- Headbar -->
     <top>
         <fx:include source="Headbar.fxml"/>
     </top>
 
-    <!-- CENTER: StackPane ensures chessboard stays centered -->
+    <!-- Chess + Chat side-by-side -->
     <center>
-        <VBox alignment="CENTER" spacing="15">
-            <!-- Chessboard centered -->
+        <HBox alignment="CENTER" spacing="20" style="-fx-padding: 20;">
+
+            <!-- CHESSBOARD -->
             <StackPane alignment="CENTER">
                 <GridPane fx:id="chessGrid"
                           hgap="0" vgap="0"
+                          prefWidth="480" prefHeight="480"
                           maxWidth="480" maxHeight="480"
                           style="-fx-border-color: black; -fx-border-width: 3;">
                 </GridPane>
             </StackPane>
 
-            <!-- Queue button under the board -->
-            <Button fx:id="queueButton"
-                    text="Queue"
-                    onAction="#handleQueue"
-                    prefWidth="150"
-                    style="-fx-font-size: 16px;"/>
-        </VBox>
+            <!-- CHAT PANEL  -->
+            <VBox alignment="TOP_LEFT"
+                  spacing="10"
+                  prefWidth="320"
+                  style="-fx-background-color: #f4f4f4;
+                         -fx-background-radius: 10;
+                         -fx-padding: 10;">
+
+                <!-- Opponent info header -->
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <ImageView fitHeight="50" fitWidth="50" preserveRatio="true">
+                        <image>
+                            <Image url="@../pfp.png"/>
+                        </image>
+                    </ImageView>
+
+                    <!-- Opponent name -->
+                    <Label fx:id="opponentLabel"
+                           text="Opponent"
+                           style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+                </HBox>
+
+                <!-- Chat title -->
+                <Label text="Chat"
+                       style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+                <!-- Scrollable chat messages -->
+                <ScrollPane fitToWidth="true" prefHeight="300">
+                    <content>
+                        <VBox fx:id="chatMessagesBox"
+                              spacing="5"
+                              style="-fx-padding: 5;"/>
+                    </content>
+                </ScrollPane>
+
+                <!-- Send message row -->
+                <HBox spacing="5">
+                    <TextField fx:id="chatInputField"
+                               promptText="Type a message..."
+                               HBox.hgrow="ALWAYS"
+                               onAction="#handleSendChat"/>
+
+                    <Button text="Send"
+                            onAction="#handleSendChat"/>
+                </HBox>
+
+                <!-- Current user info -->
+                <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 10 0 0 0;">
+                    <ImageView fitHeight="50" fitWidth="50" preserveRatio="true">
+                        <image>
+                            <Image url="@../pfp.png"/>
+                        </image>
+                    </ImageView>
+
+                    <!-- Logged-in username -->
+                    <Label fx:id="userLabel"
+                           text="You"
+                           style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+                </HBox>
+
+            </VBox>
+
+        </HBox>
     </center>
 
 </BorderPane>

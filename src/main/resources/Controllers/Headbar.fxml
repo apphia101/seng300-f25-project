@@ -54,12 +54,14 @@
 
                 <Label fx:id="usernameLabel"
                        text="Guest"
-                       style="-fx-text-fill: white; -fx-font-size: 16px;"/>
+                       style="-fx-text-fill: white; -fx-font-size: 16px;"
+                       onMouseClicked="#handleProfileClick"/>
 
                 <ImageView fx:id="profilePic"
                            fitHeight="35"
                            fitWidth="35"
-                           preserveRatio="true">
+                           preserveRatio="true"
+                           onMouseClicked="#handleProfileClick">
                     <image>
                         <Image url="@../pfp.png"/>
                     </image>

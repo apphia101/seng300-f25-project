@@ -1,7 +1,10 @@
 package Controllers;
 
 import javafx.fxml.FXML;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 
@@ -9,6 +12,12 @@ public class ChessPageController {
 
     @FXML
     private GridPane chessGrid;
+
+    @FXML
+    private VBox chatMessagesBox;
+
+    @FXML
+    private TextField chatInputField;
 
     private static final int SIZE = 8;
     private static final double TILE_SIZE = 60;
@@ -44,6 +53,37 @@ public class ChessPageController {
                 chessGrid.add(square, col, row);
             }
         }
+
+    }
+
+    // -----------------------
+    // CHAT HANDLING
+    // -----------------------
+
+    @FXML
+    private void handleSendChat(javafx.event.ActionEvent event) {
+        if (chatInputField == null || chatMessagesBox == null) return;
+
+        String text = chatInputField.getText();
+        if (text == null || text.trim().isEmpty()) {
+            return; // ignore empty
+        }
+
+        addChatMessage(UserSession.getUsername(), text.trim());
+        chatInputField.clear();
+    }
+
+
+    private void addChatMessage(String sender, String message) {
+        Label label = new Label(sender + ": " + message);
+        label.setWrapText(true);
+        chatMessagesBox.getChildren().add(label);
+
+        //NOT NEEDED
+        label = new Label("Opponent: beep boop");
+        label.setWrapText(true);
+        chatMessagesBox.getChildren().add(label);
+
     }
 
     @FXML
