@@ -3,13 +3,20 @@ package games.go;
 import core_logic.*;
 import network.GameSession;
 
+import java.lang.reflect.Constructor;
 import java.util.ArrayList;
+import java.util.List;
 import games.PieceColour;
 
 public class Go implements Game {
     // Fields
     private final ArrayList<GoPiece> capturedPieces;
     private Board board;
+
+    public interface BoardChangeListener {
+        void onBoardChanged(Go game);
+    }
+    private final List<BoardChangeListener> listeners = new ArrayList<>();
 
     //last-computed scoring values so when game ends/whole board is populated and scored :P
     private int lastBlackTerritory = 0;
@@ -28,9 +35,46 @@ public class Go implements Game {
         this.passTracker = new PassTracker();
     }
 
+    //listener registration
+    public void addBoardChangeListener(BoardChangeListener l) {
+        if (l == null) return;
+        listeners.add(l);
+    }
+    public void removeBoardChangeListeners(BoardChangeListener l) {
+        listeners.remove(l);
+    }
+    private void notifyBoardChanged() {
+        for (BoardChangeListener l : new ArrayList<>(listeners)) {
+            try {
+                l.onBoardChanged(this);
+            } catch (Exception ignored) {}
+        }
+    }
+
     // Interface Methods
     @Override
     public GameSession startGame() {
+        //initialize basic game state and notify UI; attempt to create a GameSession if available.
+        initializeBoard();
+        notifyBoardChanged();
+
+        //attempt to instantiate GameSession
+        try {
+            Class<?> gsClass = GameSession.class;
+            Constructor<?> ctor = null;
+            try { ctor = gsClass.getConstructor(Game.class); } catch (NoSuchMethodException ignored) {}
+            if (ctor != null) {
+                Object gsObj = ctor.newInstance(this);
+                if (gsObj instanceof GameSession) return (GameSession) gsObj;
+            }
+            try { ctor = gsClass.getConstructor(); } catch (NoSuchMethodException ignored) {}
+            if (ctor != null) {
+                Object gsObj = ctor.newInstance();
+                if (gsObj instanceof GameSession) return (GameSession) gsObj;
+            }
+        } catch (Exception e) {
+            System.err.println("Warning: could not instantiate GameSession: " + e.getMessage());
+        }
         return null;
     }
     @Override
@@ -49,6 +93,8 @@ public class Go implements Game {
 
         //print a summary for now (UI/controller can query getLastScore())
         System.out.println("Game ended. Score: " + lastScore.toString());
+
+        notifyBoardChanged();
     }
     @Override
     public void displayBoard() {
@@ -100,6 +146,7 @@ public class Go implements Game {
         this.capturedPieces.clear();
         this.passTracker.reset();
         this.lastScore = null;
+        notifyBoardChanged();
     }
     @Override
     public boolean updateBoard(Move move) {
@@ -157,6 +204,7 @@ public class Go implements Game {
 
         //move accepted; reset pass tracking
         this.passTracker.reset();
+        notifyBoardChanged();
         return true;
     }
     @Override
@@ -194,6 +242,7 @@ public class Go implements Game {
         if (player == null) return;
         boolean shouldEnd = this.passTracker.recordPass(player);
         if (shouldEnd) endGame();
+        notifyBoardChanged();
     }
 
     //simple accessor for captured pieces (may be populated by future logic)
