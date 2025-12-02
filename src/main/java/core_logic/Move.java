@@ -6,9 +6,4 @@ public class Move {
     private Position to;
     private Piece pieceMoved;
     private Piece pieceCaptured;
-
-    // Method
-    public void execute(Board board) {
-
-    }
 }
