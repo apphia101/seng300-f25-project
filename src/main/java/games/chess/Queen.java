@@ -42,15 +42,17 @@ public class Queen extends ChessPiece {
 
                     if (cell.isEmpty()) {//cell is empty
                         moves.add(new Move(this.position, to, this));
+                    } else if (!cell.isEmpty()){//piece is in cell that queen wants to move to -->capture
+                        //capture logic:
 
-                    } else {//piece is in cell that queen wants to move to
-                        //TODO will edit this capture logic later
-
-//                    if (chessPiece.getColour() != this.colour) {
-//                        moves.add(new Move(this.position, to, this));
-//                    }
+                        if (chessPiece.getColour() != this.colour) { //capture piece
+                            moves.add(new Move(this.position, to, this));
+                            //TODO add this to captured pieces array^^^^^^
+                        } else if (chessPiece.getColour() == this.colour) {
+                            break; //don't add this moveset
+                        }
                         //stop moving in this direction after hitting any piece
-                        break;
+
                     }
                 }
             }
