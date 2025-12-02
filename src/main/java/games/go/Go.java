@@ -150,22 +150,16 @@ public class Go implements Game {
     }
     @Override
     public boolean updateBoard(Move move) {
-        //place a stone at move.to, detect captures, and prevent suicide.
-        if (this.board == null || move == null) return false;
+        //reuse existing validation to avoid duplicate checks
+        if (!isValidMove(move)) return false;
 
         Position to = move.getTo();
-        if (to == null) return false;
-
         BoardCell target = board.getCell(to);
-        if (target == null) return false; //out of bounds
-        if (!target.isEmpty()) return false; //cannot place on occupied cell
+        if (target == null) return false; // defensive check
 
-        Piece pm = move.getPieceMoved();
-        if (!(pm instanceof GoPiece)) {
-            //require the Move to carry a GoPiece to determine colour.
-            return false;
-        }
-        PieceColour colour = ((GoPiece) pm).getColour();
+        //safe cast because isValidMove already confirmed the piece is a GoPiece
+        GoPiece pm = (GoPiece) move.getPieceMoved();
+        PieceColour colour = pm.getColour();
 
         //place the stone provisionally
         GoPiece placed = new GoPiece(colour);
