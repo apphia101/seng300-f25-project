@@ -21,6 +21,8 @@ public class King extends ChessPiece {
         int[] drow = {0, 1, 1, 1, 0, -1, -1, -1};
         int[] dcol = {1, 1, 0, -1, -1, -1, 0, 1};
 
+        // Castling :(
+
         for (int dir = 0; dir < 8; dir++) {
             int newRow = row + drow[dir];
             int newColumn = column + dcol[dir];
@@ -34,8 +36,11 @@ public class King extends ChessPiece {
             if (p != null) {
                 ChessPiece chessPiece = (ChessPiece) p;
 
+                if (cell.isEmpty()){
+                    // Loop through all opponent pieces, check if their valid moves is the new position king is moving to
+                }
                 // If cell is empty
-                // If other position is in line of opponent piece can't move
+                // If other position is in attack line of opponent piece can't move
                 // Else add to moves
 
                 if (chessPiece.getColour() == this.getColour()) {
