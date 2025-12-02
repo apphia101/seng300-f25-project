@@ -170,8 +170,8 @@ public class Go implements Game {
     }
     @Override
     public void initializeBoard() {
-        //use 9x9 board for now
-        this.board = new Board(9, 9);
+        //use 19x19 board for now
+        this.board = new Board(19, 19);
         this.capturedPieces.clear();
         this.passTracker.reset();
         this.lastScore = null;
@@ -256,9 +256,9 @@ public class Go implements Game {
     }
 
     // Go Methods
-    //creates a default game with a standard 13x13 go board to be used in GameLibrary
+    //creates a default game with a standard 19x19 go board to be used in GameLibrary
     public static Go createDefaultGame() {
-        Board defaultBoard = new Board(13, 13);
+        Board defaultBoard = new Board(19, 19);
         return new Go(defaultBoard);
     }
     public void passTurn(Player player) {
