@@ -12,6 +12,8 @@ public class Go implements Game {
     // Fields
     private final ArrayList<GoPiece> capturedPieces;
     private Board board;
+    private Position lastMovePosition = null;
+    private ArrayList<Position> lastCapturedPositions = new ArrayList<>();
 
     public interface BoardChangeListener {
         void onBoardChanged(Go game);
@@ -127,7 +129,6 @@ public class Go implements Game {
     }
     @Override
     public void displayBoard() {
-        //console/text representation of the board
         if (board == null) {
             System.out.println("Board not initialized.");
             return;
@@ -137,7 +138,6 @@ public class Go implements Game {
         int cols = board.getColumns();
         BoardCell[][] grid = board.getBoard();
 
-        //column labels (A, B, C, ...)
         System.out.print("   ");
         for (int c = 0; c < cols; c++) {
             char label = (c < 26) ? (char)('A' + c) : '?';
@@ -145,24 +145,21 @@ public class Go implements Game {
         }
         System.out.println();
 
-        //rows
         for (int r = 0; r < rows; r++) {
             System.out.printf("%2d ", r + 1);
             for (int c = 0; c < cols; c++) {
-                BoardCell cell = null;
-                if (grid != null && grid.length > r && grid[r] != null && grid[r].length > c) {
-                    cell = grid[r][c];
+                BoardCell cell = (grid != null && grid.length > r && grid[r] != null && grid[r].length > c) ? grid[r][c] : null;
+                Piece piece = (cell != null) ? cell.getPiece() : null;
+                Position pos = new Position(r, c);
+                String symbol = "."; // empty
+
+                if (deadGroups.contains(pos)) {
+                    symbol = "x"; // dead stone
+                } else if (piece instanceof GoPiece gp) {
+                    if (gp.getColour() == PieceColour.BLACK) symbol = "●";
+                    else if (gp.getColour() == PieceColour.WHITE) symbol = "○";
                 }
 
-                Piece piece = (cell != null) ? cell.getPiece() : null;
-                String symbol = "."; // empty
-                if (piece instanceof GoPiece gp) {
-                    if (gp.getColour() == PieceColour.BLACK) {
-                        symbol = "●"; // black stone
-                    } else if (gp.getColour() == PieceColour.WHITE) {
-                        symbol = "○"; // white stone
-                    }
-                }
                 System.out.print(" " + symbol);
             }
             System.out.println();
@@ -179,55 +176,85 @@ public class Go implements Game {
     }
     @Override
     public boolean updateBoard(Move move) {
-        //reuse existing validation to avoid duplicate checks
         if (!isValidMove(move)) return false;
 
         Position to = move.getTo();
         BoardCell target = board.getCell(to);
-        if (target == null) return false; // defensive check
+        if (target == null) return false;
 
-        //safe cast because isValidMove already confirmed the piece is a GoPiece
         GoPiece pm = (GoPiece) move.getPieceMoved();
         PieceColour colour = pm.getColour();
 
-        //place the stone provisionally
+        // --- simple ko: forbid move if it repeats last single-capture position
+        if (lastMovePosition != null && to.equals(lastMovePosition) && !lastCapturedPositions.isEmpty()) {
+            return false;
+        }
+
+        // place stone provisionally
         GoPiece placed = new GoPiece(colour);
         target.setPiece(placed);
 
         boolean anyCaptures = false;
-        //check four neighbors for opponent groups that have zero liberties
+        ArrayList<Position> capturedThisMove = new ArrayList<>();
         int[][] deltas = {{-1,0},{1,0},{0,-1},{0,1}};
+
+        // check neighbors for opponent captures
         for (int[] d : deltas) {
             int nr = to.getRow() + d[0];
             int nc = to.getColumn() + d[1];
             Position neighborPos = new Position(nr, nc);
             BoardCell neighborCell = board.getCell(neighborPos);
             if (neighborCell == null) continue;
+
             Piece neighborPiece = neighborCell.getPiece();
-            if (neighborPiece instanceof GoPiece ngp) {
-                if (ngp.getColour() != colour) {
-                    ArrayList<Position> group = collectGroup(neighborPos);
-                    int liberties = countLiberties(group);
-                    if (liberties == 0) {
-                        removeGroup(group);
-                        anyCaptures = true;
+            if (neighborPiece instanceof GoPiece ngp && ngp.getColour() != colour) {
+                ArrayList<Position> group = collectGroup(neighborPos);
+                int liberties = countLiberties(group);
+                if (liberties == 0) {
+                    removeGroup(group);
+                    capturedThisMove.addAll(group);
+                    anyCaptures = true;
+                }
+            }
+        }
+
+        // check if own group is dead (suicide)
+        ArrayList<Position> ourGroup = collectGroup(to);
+        int ourLiberties = countLiberties(ourGroup);
+        if (ourLiberties == 0 && !anyCaptures) {
+            target.setPiece(null);
+            return false;
+        }
+
+        // --- automatic dead group detection for all stones (opponent or self)
+        for (int r = 0; r < board.getRows(); r++) {
+            for (int c = 0; c < board.getColumns(); c++) {
+                Position pos = new Position(r,c);
+                BoardCell cell = board.getCell(pos);
+                if (cell == null || cell.isEmpty()) continue;
+                Piece piece = cell.getPiece();
+                if (!(piece instanceof GoPiece)) continue;
+
+                ArrayList<Position> group = collectGroup(pos);
+                if (countLiberties(group) == 0) {
+                    removeGroup(group);
+                    if (!capturedThisMove.containsAll(group)) {
+                        capturedThisMove.addAll(group);
                     }
                 }
             }
         }
 
-        //after removing opponent groups, check if our placed group has liberties
-        ArrayList<Position> ourGroup = collectGroup(to);
-        int ourLiberties = countLiberties(ourGroup);
-        if (ourLiberties == 0 && !anyCaptures) {
-            //revert placement and reject
-            target.setPiece(null);
-            return false;
-        }
-
-        //move accepted; reset pass tracking
+        // move accepted
+        calculatePiecesCaptured();
+        calculateTerritory();
         this.passTracker.reset();
         notifyBoardChanged();
+
+        // update ko info
+        lastMovePosition = to;
+        lastCapturedPositions = capturedThisMove;
+
         return true;
     }
     @Override
@@ -392,4 +419,35 @@ public class Go implements Game {
         }
         return new int[]{black, white};
     }
+
+    public int getLastBlackTerritory() {
+        return lastBlackTerritory;
+    }
+
+    public int getLastWhiteTerritory() {
+        return lastWhiteTerritory;
+    }
+
+    private final ArrayList<Position> deadGroups = new ArrayList<>();
+    private void markDeadGroups() {
+        deadGroups.clear(); // reset
+
+        for (int r = 0; r < board.getRows(); r++) {
+            for (int c = 0; c < board.getColumns(); c++) {
+                Position pos = new Position(r, c);
+                BoardCell cell = board.getCell(pos);
+                if (cell == null || cell.isEmpty()) continue;
+
+                Piece piece = cell.getPiece();
+                if (!(piece instanceof GoPiece)) continue;
+
+                ArrayList<Position> group = collectGroup(pos);
+                if (countLiberties(group) == 0) {
+                    // mark as dead
+                    deadGroups.addAll(group);
+                }
+            }
+        }
+    }
+
 }
