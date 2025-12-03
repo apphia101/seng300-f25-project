@@ -2,11 +2,13 @@ package games.go;
 
 import core_logic.*;
 import network.GameSession;
+import games.PieceColour;
 
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import games.PieceColour;
+import java.util.Set;
 
 public class Go implements Game {
     // Fields
@@ -248,6 +250,7 @@ public class Go implements Game {
         // move accepted
         calculatePiecesCaptured();
         calculateTerritory();
+        markDeadGroups(); // mark dead stones as "x" for display
         this.passTracker.reset();
         notifyBoardChanged();
 
@@ -302,15 +305,25 @@ public class Go implements Game {
     public GoScore getLastScore() { return lastScore; }
 
     public void calculateTerritory() {
-        int[] t = TerritoryCalculator.computeTerritory(this.board);
+        Set<Position> deadPositions = new HashSet<>(deadGroups);
+        int[] t = TerritoryCalculator.computeTerritory(this.board, deadPositions);
         this.lastBlackTerritory = t[0];
         this.lastWhiteTerritory = t[1];
     }
 
     public void calculatePiecesCaptured() {
         int[] c = CapturedPiecesCounter.countCaptured(this.capturedPieces);
-        this.lastBlackCaptured = c[0];
-        this.lastWhiteCaptured = c[1];
+        int black = c[0];
+        int white = c[1];
+
+        // add dead stones as captured
+        for (PieceColour colour : deadGroupColours) {
+            if (colour == PieceColour.BLACK) black++;
+            else if (colour == PieceColour.WHITE) white++;
+        }
+
+        this.lastBlackCaptured = black;
+        this.lastWhiteCaptured = white;
     }
 
     //helper methods for group/liberty capture detection
@@ -429,8 +442,10 @@ public class Go implements Game {
     }
 
     private final ArrayList<Position> deadGroups = new ArrayList<>();
+    private final ArrayList<PieceColour> deadGroupColours = new ArrayList<>();
     private void markDeadGroups() {
-        deadGroups.clear(); // reset
+        deadGroups.clear();
+        deadGroupColours.clear();
 
         for (int r = 0; r < board.getRows(); r++) {
             for (int c = 0; c < board.getColumns(); c++) {
@@ -443,8 +458,12 @@ public class Go implements Game {
 
                 ArrayList<Position> group = collectGroup(pos);
                 if (countLiberties(group) == 0) {
-                    // mark as dead
-                    deadGroups.addAll(group);
+                    for (Position p : group) {
+                        if (!deadGroups.contains(p)) {
+                            deadGroups.add(p);
+                            deadGroupColours.add(((GoPiece) board.getCell(p).getPiece()).getColour());
+                        }
+                    }
                 }
             }
         }
