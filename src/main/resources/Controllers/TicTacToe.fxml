@@ -92,6 +92,7 @@
 
                 <!-- Queue Button -->
                 <Button fx:id="queueButton" onAction="#handleQueue" prefWidth="200" style="-fx-font-size: 20px;" text="Queue" />
+                <Label fx:id="searchLabel" text="" visible="false" managed="false"/>
 
             </StackPane>
 

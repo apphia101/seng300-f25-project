@@ -1,5 +1,6 @@
 package Controllers;
 
+import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -14,6 +15,10 @@ import javafx.scene.shape.Rectangle;
 import javafx.scene.layout.StackPane;
 import javafx.scene.Node;
 import javafx.scene.effect.DropShadow;
+import javafx.util.Duration;
+import javafx.animation.Timeline;
+import javafx.animation.KeyFrame;
+
 
 
 public class ChessPageController {
@@ -22,8 +27,13 @@ public class ChessPageController {
     private Integer selectedRow = null;
     private Integer selectedCol = null;
     private Rectangle selectedPiece = null;
+    private Timeline dotAnimation;
+
 
     @FXML private GridPane chessGrid;
+
+    @FXML private Label searchLabel;
+
 
     @FXML private Button queueButton;
     @FXML private VBox chatPanel;
@@ -42,11 +52,17 @@ public class ChessPageController {
     public void initialize() {
         generateChessBoard();
 
+        // board should not be interactable at the start
+        if (chessGrid != null) {
+            chessGrid.setDisable(true);
+        }
+
         // ensure initial visibility matches FXML
         if (chatPanel != null) {
             chatPanel.setVisible(false);
             chatPanel.setManaged(false);
         }
+
     }
 
     private void generateChessBoard() {
@@ -106,17 +122,6 @@ public class ChessPageController {
         }
     }
 
-    private Rectangle getHighlight(int row, int col) {
-        StackPane cell = (StackPane) getNodeFromGridPane(chessGrid, col, row);
-
-        for (Node n : cell.getChildren()) {
-            if (n instanceof Rectangle rect && String.valueOf(rect.getUserData())
-                    .equals("HL-" + row + "-" + col)) {
-                return rect;
-            }
-        }
-        return null;
-    }
 
     private javafx.scene.Node getNodeFromGridPane(GridPane gridPane, int col, int row) {
         for (javafx.scene.Node node : gridPane.getChildren()) {
@@ -163,6 +168,7 @@ public class ChessPageController {
     }
 
     // Move the piece's ImageView from one cell to another
+    //TODO make it so you can only move your turns piece
     private void movePiece(int fromRow, int fromCol, int toRow, int toCol) {
         StackPane fromCell = getCell(fromRow, fromCol);
         StackPane toCell   = getCell(toRow, toCol);
@@ -231,7 +237,7 @@ public class ChessPageController {
             //  highlight the PIECE
             DropShadow glow = new DropShadow();
             glow.setColor(Color.RED);
-            glow.setRadius(50);
+            glow.setRadius(25);
             selectedPiece.setEffect(glow);
 
             System.out.println("Selected FROM square: (" + row + ", " + col + ")");
@@ -245,7 +251,7 @@ public class ChessPageController {
         int toCol   = col;
 
         movePiece(fromRow, fromCol, toRow, toCol);
-
+        //TODO check for win
         System.out.println("Move from (" + fromRow + ", " + fromCol + ") to (" + toRow + ", " + toCol + ")");
 
         // remove highlight from piece after move
@@ -275,22 +281,51 @@ public class ChessPageController {
             queueButton.setVisible(false);
             queueButton.setManaged(false);
         }
+        // show searching label
+        searchLabel.setText("Looking for game...");
+        searchLabel.setVisible(true);
+        searchLabel.setManaged(true);
 
-        // show the chat panel
-        if (chatPanel != null) {
-            chatPanel.setVisible(true);
-            chatPanel.setManaged(true);
-        }
+        // DOT-DOT-DOT animation (updates every 400ms) plays while looking for match
+        dotAnimation = new Timeline(
+                new KeyFrame(Duration.ZERO, e -> searchLabel.setText("Looking for game")),
+                new KeyFrame(Duration.millis(400), e -> searchLabel.setText("Looking for game.")),
+                new KeyFrame(Duration.millis(800), e -> searchLabel.setText("Looking for game..")),
+                new KeyFrame(Duration.millis(1200), e -> searchLabel.setText("Looking for game..."))
+        );
+        dotAnimation.setCycleCount(Timeline.INDEFINITE);
+        dotAnimation.play();
 
-        // set names
-        if (userLabel != null) {
-            userLabel.setText(UserSession.getUsername());  // assuming UserSession exists
-        }
-        if (opponentLabel != null) {
-            opponentLabel.setText("Opponent");
-        }
+        //"SEARCHS" FOR GAME                DONT WANT TO WAIT, SET TO 0 \/
+        PauseTransition pause = new PauseTransition(Duration.seconds(2));
+        pause.setOnFinished(e -> {
+            searchLabel.setVisible(false);
+            searchLabel.setManaged(false);
 
-        System.out.println("Queued! Chat opened.");
+            // stop animation
+            dotAnimation.stop();
+
+            // show the chat panel
+            if (chatPanel != null) {
+                chatPanel.setVisible(true);
+                chatPanel.setManaged(true);
+            }
+
+            // set names
+            if (userLabel != null) {
+                userLabel.setText(UserSession.getUsername());  // assuming UserSession exists
+            }
+            if (opponentLabel != null) {
+                opponentLabel.setText("Opponent");
+            }
+            // now allow interacting with the board
+            if (chessGrid != null) {
+                chessGrid.setDisable(false);
+            }
+
+            System.out.println("Queued! Chat opened.");
+        });
+        pause.play();
     }
 
     @FXML

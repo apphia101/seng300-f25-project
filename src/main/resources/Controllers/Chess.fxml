@@ -91,6 +91,7 @@
                         prefWidth="200"
                         style="-fx-font-size: 20px;"
                         onAction="#handleQueue" />
+                <Label fx:id="searchLabel" text="" visible="false" managed="false"/>
 
             </StackPane>
 

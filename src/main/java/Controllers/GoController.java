@@ -29,6 +29,7 @@ public class GoController {
         System.out.println("Queue for 19×19 selected");
         // Add matchmaking logic here
     }
+    //TODO add what the other boards have
 
 
     @FXML
