@@ -140,7 +140,7 @@ public class Go implements Game {
         int cols = board.getColumns();
         BoardCell[][] grid = board.getBoard();
 
-        // Column labels
+        //column labels
         System.out.print("   ");
         for (int c = 0; c < cols; c++) {
             char label = (c < 26) ? (char)('A' + c) : '?';
@@ -148,7 +148,7 @@ public class Go implements Game {
         }
         System.out.println();
 
-        // Rows
+        //rows
         for (int r = 0; r < rows; r++) {
             System.out.printf("%2d ", r + 1);
             for (int c = 0; c < cols; c++) {
@@ -189,12 +189,12 @@ public class Go implements Game {
         GoPiece pm = (GoPiece) move.getPieceMoved();
         PieceColour colour = pm.getColour();
 
-        // --- simple ko: forbid move if it repeats last single-capture position
+        //simple ko: forbid move if it repeats last single-capture position
         if (lastMovePosition != null && to.equals(lastMovePosition) && !lastCapturedPositions.isEmpty()) {
             return false;
         }
 
-        // place stone provisionally
+        //place stone provisionally
         GoPiece placed = new GoPiece(colour);
         target.setPiece(placed);
 
@@ -202,7 +202,7 @@ public class Go implements Game {
         ArrayList<Position> capturedThisMove = new ArrayList<>();
         int[][] deltas = {{-1,0},{1,0},{0,-1},{0,1}};
 
-        // check neighbors for opponent captures
+        //check neighbors for opponent captures
         for (int[] d : deltas) {
             int nr = to.getRow() + d[0];
             int nc = to.getColumn() + d[1];
@@ -222,7 +222,7 @@ public class Go implements Game {
             }
         }
 
-        // check if own group is dead (suicide)
+        //check if own group is dead (suicide)
         ArrayList<Position> ourGroup = collectGroup(to);
         int ourLiberties = countLiberties(ourGroup);
         if (ourLiberties == 0 && !anyCaptures) {
@@ -230,7 +230,7 @@ public class Go implements Game {
             return false;
         }
 
-        // --- automatic dead group detection for all stones (opponent or self)
+        //automatic dead group detection for all stones (opponent or self)
         for (int r = 0; r < board.getRows(); r++) {
             for (int c = 0; c < board.getColumns(); c++) {
                 Position pos = new Position(r,c);
@@ -249,14 +249,14 @@ public class Go implements Game {
             }
         }
 
-        // move accepted
+        //move accepted
         calculatePiecesCaptured();
         calculateTerritory();
-        markDeadGroups(); // mark dead stones as "x" for display
+        markDeadGroups(); //mark dead stones as "x" for display
         this.passTracker.reset();
         notifyBoardChanged();
 
-        // update ko info
+        //update ko info
         lastMovePosition = to;
         lastCapturedPositions = capturedThisMove;
 
