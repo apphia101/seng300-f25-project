@@ -8,30 +8,18 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.ListView;
-import javafx.scene.Node;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.TextFormatter;
 import javafx.event.ActionEvent;
-import javafx.scene.control.TextInputControl;
-import javafx.scene.control.Control;
-import javafx.scene.control.Labeled;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.ListView;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
-import javafx.scene.control.ListCell;
-import javafx.scene.text.Text;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.HBox;
+import javafx.scene.Node;
 
 public class ChessPageController {
 
     // For two-click selection
     private Integer selectedRow = null;
     private Integer selectedCol = null;
+    private Rectangle selectedHighlight = null;
 
     @FXML private GridPane chessGrid;
 
@@ -60,18 +48,26 @@ public class ChessPageController {
     }
 
     private void generateChessBoard() {
+        chessGrid.getChildren().clear();
         for (int row = 0; row < SIZE; row++) {
             for (int col = 0; col < SIZE; col++) {
 
-                Rectangle square = new Rectangle(TILE_SIZE, TILE_SIZE);
+                Rectangle base = new Rectangle(TILE_SIZE, TILE_SIZE);
                 boolean light = (row + col) % 2 == 0;
-                square.setFill(light ? Color.BEIGE : Color.SADDLEBROWN);
+                base.setFill(light ? Color.BEIGE : Color.SADDLEBROWN);
 
-                squares[row][col] = square;
+                squares[row][col] = base;
 
-                // Wrap the rectangle in a StackPane
-                StackPane cell = new StackPane();
-                cell.getChildren().add(square);
+                // Highlight overlay (same size, transparent, inside the StackPane)
+                Rectangle highlight = new Rectangle(TILE_SIZE, TILE_SIZE);
+                highlight.setFill(Color.TRANSPARENT);
+                highlight.setStroke(null);
+                highlight.setStrokeWidth(3);
+
+                // Store overlay using userData
+                highlight.setUserData("HL-" + row + "-" + col);
+
+                StackPane cell = new StackPane(base, highlight);
 
                 final int r = row;
                 final int c = col;
@@ -81,91 +77,183 @@ public class ChessPageController {
             }
         }
 
-        placePiece("/ChessPieces/white-rook.png", 7, 0);
+        // White pieces
+        placePiece("/ChessPieces/white-rook.png",   7, 0);
         placePiece("/ChessPieces/white-knight.png", 7, 1);
         placePiece("/ChessPieces/white-bishop.png", 7, 2);
-        placePiece("/ChessPieces/white-queen.png", 7, 3);
-        placePiece("/ChessPieces/white-king.png", 7, 4);
+        placePiece("/ChessPieces/white-queen.png",  7, 3);
+        placePiece("/ChessPieces/white-king.png",   7, 4);
         placePiece("/ChessPieces/white-bishop.png", 7, 5);
         placePiece("/ChessPieces/white-knight.png", 7, 6);
-        placePiece("/ChessPieces/white-rook.png", 7, 7);
+        placePiece("/ChessPieces/white-rook.png",   7, 7);
         for (int col = 0; col < SIZE; col++) {
             placePiece("/ChessPieces/white-pawn.png", 6, col);
         }
 
         // Black pieces
-        placePiece("/ChessPieces/black-rook.png", 0, 0);
+        placePiece("/ChessPieces/black-rook.png",   0, 0);
         placePiece("/ChessPieces/black-knight.png", 0, 1);
         placePiece("/ChessPieces/black-bishop.png", 0, 2);
-        placePiece("/ChessPieces/black-queen.png", 0, 3);
-        placePiece("/ChessPieces/black-king.png", 0, 4);
+        placePiece("/ChessPieces/black-queen.png",  0, 3);
+        placePiece("/ChessPieces/black-king.png",   0, 4);
         placePiece("/ChessPieces/black-bishop.png", 0, 5);
         placePiece("/ChessPieces/black-knight.png", 0, 6);
-        placePiece("/ChessPieces/black-rook.png", 0, 7);
+        placePiece("/ChessPieces/black-rook.png",   0, 7);
         for (int col = 0; col < SIZE; col++) {
             placePiece("/ChessPieces/black-pawn.png", 1, col);
         }
-
-
-
     }
+
+    private Rectangle getHighlight(int row, int col) {
+        StackPane cell = (StackPane) getNodeFromGridPane(chessGrid, col, row);
+
+        for (Node n : cell.getChildren()) {
+            if (n instanceof Rectangle rect && String.valueOf(rect.getUserData())
+                    .equals("HL-" + row + "-" + col)) {
+                return rect;
+            }
+        }
+        return null;
+    }
+
     private javafx.scene.Node getNodeFromGridPane(GridPane gridPane, int col, int row) {
         for (javafx.scene.Node node : gridPane.getChildren()) {
-            if (GridPane.getColumnIndex(node) == col && GridPane.getRowIndex(node) == row) {
+            Integer c = GridPane.getColumnIndex(node);
+            Integer r = GridPane.getRowIndex(node);
+            if (c != null && r != null && c == col && r == row) {
                 return node;
             }
         }
         return null;
     }
 
+    // Convenience: get the StackPane cell at (row, col)
+    private StackPane getCell(int row, int col) {
+        return (StackPane) getNodeFromGridPane(chessGrid, col, row);
+    }
+
     public void placePiece(String imagePath, int row, int col) {
         // Load the square from the GridPane
-        StackPane square = (StackPane) getNodeFromGridPane(chessGrid, col, row);
-
-        // Clear old piece if any
-        //square.getChildren().clear();
+        StackPane cell = getCell(row, col);
+        if (cell == null) {
+            System.err.println("No cell at (" + row + "," + col + ")");
+            return;
+        }
 
         // Create image view
-        ImageView imageView = new ImageView(new Image(imagePath));
+        //
+        Image img;
+        try {
+            img = new Image(getClass().getResourceAsStream(imagePath));
+        } catch (Exception e) {
+            System.err.println("Could not load image: " + imagePath);
+            e.printStackTrace();
+            return;
+        }
+
+        ImageView imageView = new ImageView(img);
         imageView.setFitWidth(TILE_SIZE);
         imageView.setFitHeight(TILE_SIZE);
         imageView.setPreserveRatio(true);
 
         // Put the image on the square
-        square.getChildren().add(imageView);
+        cell.getChildren().add(imageView);
     }
-    // Load image from resources
+
+    // Move the piece's ImageView from one cell to another
+    private void movePiece(int fromRow, int fromCol, int toRow, int toCol) {
+        StackPane fromCell = getCell(fromRow, fromCol);
+        StackPane toCell   = getCell(toRow, toCol);
+
+        if (fromCell == null || toCell == null) {
+            System.out.println("Invalid cell in movePiece");
+            return;
+        }
+
+        // Find the piece on the FROM cell
+        ImageView piece = null;
+        for (Node child : fromCell.getChildren()) {
+            if (child instanceof ImageView) {
+                piece = (ImageView) child;
+                break;
+            }
+        }
+
+        if (piece == null) {
+            System.out.println("No piece on the selected FROM square.");
+            return;
+        }
 
 
+        // Remove any existing piece on the DESTINATION cell
+        toCell.getChildren().removeIf(n -> n instanceof ImageView);
 
+        // Move piece: remove from fromCell, add to toCell
+        fromCell.getChildren().remove(piece);
+        toCell.getChildren().add(piece);
 
-
-
-
+        System.out.println("Moved piece from (" + fromRow + ", " + fromCol + ") to (" + toRow + ", " + toCol + ")");
+    }
 
     private void handleSquareClick(int row, int col) {
-        // First click: store starting square
+
+        Rectangle square = squares[row][col];
+        StackPane cell = getCell(row, col);
+
+        // FIRST CLICK: select FROM square (must have a piece)
         if (selectedRow == null || selectedCol == null) {
+
+            boolean hasPiece = cell.getChildren().stream().anyMatch(n -> n instanceof ImageView);
+            if (!hasPiece) {
+                System.out.println("Clicked empty square at (" + row + ", " + col + "), nothing selected.");
+                return;
+            }
+
+            // remove previous highlight
+            if (selectedHighlight != null) {
+                selectedHighlight.setStroke(null);
+                selectedHighlight.setStrokeWidth(0);
+            }
+
             selectedRow = row;
             selectedCol = col;
+            selectedHighlight = square;
+
+            // highlight FROM square
+            square.setStroke(Color.RED);
+            square.setStrokeWidth(1); // keep small so board doesn't visually grow
+
             System.out.println("Selected FROM square: (" + row + ", " + col + ")");
             return;
         }
 
-        // Second click: we now have FROM and TO
+        // SECOND CLICK: TO square
         int fromRow = selectedRow;
         int fromCol = selectedCol;
-        int toRow = row;
-        int toCol = col;
+        int toRow   = row;
+        int toCol   = col;
 
-        System.out.println("Move from (" + fromRow + ", " + fromCol + ") to (" + toRow + ", " + toCol + ")");
+        // Move the piece
+        if (checkMovePiece(fromRow, fromCol, toRow, toCol)) {
+            movePiece(fromRow, fromCol, toRow, toCol);
+            System.out.println("Move from (" + fromRow + ", " + fromCol + ") to (" + toRow + ", " + toCol + ")");
+        }
 
 
+        // Remove highlight
+        if (selectedHighlight != null) {
+            selectedHighlight.setStroke(null);
+            selectedHighlight.setStrokeWidth(0);
+        }
 
-
-        // Reset selection so the next click starts a new pair
+        selectedHighlight = null;
         selectedRow = null;
         selectedCol = null;
+    }
+    //TODO MAKE IT CHECK IF MOVES LEGAL
+    private Boolean checkMovePiece(int fromRow, int fromCol, int toRow, int toCol) {
+
+        return Boolean.TRUE;
     }
 
     // -----------------------
@@ -204,13 +292,14 @@ public class ChessPageController {
         String msg = chatInputField.getText();
         if (msg == null || msg.trim().isEmpty()) return;
 
-        Label messageLabel = new Label("You: " + msg.trim());
+        Label messageLabel = new Label( UserSession.getUsername()+ ": " + msg.trim());
         messageLabel.setWrapText(true);
 
         chatMessagesBox.getChildren().add(messageLabel);
         chatInputField.clear();
     }
 }
+
 
 
 
