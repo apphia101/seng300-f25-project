@@ -1,50 +1,205 @@
 package games.tictactoe;
 
-import core_logic.Game;
-import core_logic.Move;
-import core_logic.Player;
+import core_logic.*;
 import network.GameSession;
 
 public class TicTacToe implements Game {
+    // Fields
+    private Board board;
+    private Player Player1;
+    private Player Player2;
+    private Player CurrentTurn;
+
     // Interface Methods
     @Override
     public GameSession startGame() {
-        return null;
+        initializeBoard();
+        GameSession session =new GameSession(Player1, Player2, null);
+        CurrentTurn = Player1;
+        return session;
     }
-    @Override
-    public void endGame() {
 
-    }
+
+    @Override
+    public void endGame() {}
+
+
     @Override
     public void displayBoard() {
 
-    }
-    @Override
-    public void initializeBoard() {
+        if (board == null) {
+            System.out.println("Board not initialized.");
+            return;
+        }
+
+        BoardCell[][] grid = board.getBoard();
+        int rows = board.getRows();
+        int cols = board.getColumns();
+
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                BoardCell cell = grid[r][c];
+                Piece piece = cell.getPiece();
+                if (piece instanceof TicTacToePiece t) {
+                    System.out.print(" " + t.getSymbol());
+                } else {
+                    System.out.print(" _");
+                }
+            }
+            System.out.println();
+        }
 
     }
+
+
+    @Override
+    public void initializeBoard() {
+        board = new Board(3, 3);
+    }
+
     @Override
     public boolean updateBoard(Move move) {
-        return false;
+        if (!isValidMove(move) ) return false;
+
+        Position to = move.getTo();
+        BoardCell cell = board.getCell(to);
+
+        cell.setPiece(move.getPieceMoved());
+
+        if (move.getPieceMoved() instanceof TicTacToePiece tp) {
+            if (tp.getSymbol() == TicTacToeSymbol.X) {
+                CurrentTurn = Player1;
+            } else {
+                CurrentTurn = Player2;
+            }
+        }
+
+        return true;
     }
     @Override
     public boolean isValidMove(Move move) {
-        return false;
+
+        if (board == null || move == null) return false;
+
+        Position to = move.getTo();
+        if (to == null) return false;
+
+        BoardCell cell = board.getCell(to);
+        if (cell == null) return false;
+
+        if (!cell.isEmpty()) return false;
+
+        if (!(move.getPieceMoved() instanceof TicTacToePiece)) return false;
+
+        return true;
     }
     @Override
     public Player checkWinner() {
-        return null;
+
+        if (!checkLineWin() && !checkDiagonalWin()) {
+            return null;
+        }
+
+        if (CurrentTurn == Player1) { // if its player1's turn => player2 just won
+            return Player2;
+        } else {
+            return Player1;
+        }
+
     }
+
+
     @Override
     public boolean validateMove(Move move) {
+
         return false;
     }
 
     // TicTacToe Methods
     public boolean checkLineWin() {
+        if (board == null) return false;
+
+        BoardCell[][] g = board.getBoard();
+        for (int r = 0; r < 3; r++) {
+            Piece p1 = g[r][0].getPiece();
+            Piece p2 = g[r][1].getPiece();
+            Piece p3 = g[r][2].getPiece();
+
+            if (p1 instanceof TicTacToePiece &&
+                    p2 instanceof TicTacToePiece &&
+                    p3 instanceof TicTacToePiece) {
+
+                TicTacToeSymbol s1 = ((TicTacToePiece)p1).getSymbol();
+                TicTacToeSymbol s2 = ((TicTacToePiece)p2).getSymbol();
+                TicTacToeSymbol s3 = ((TicTacToePiece)p3).getSymbol();
+
+                if (s1 == s2 && s2 == s3) return true;
+            }
+
+        }
+
+        for (int c = 0; c < 3; c++) {
+            Piece p1 = g[0][c].getPiece();
+            Piece p2 = g[1][c].getPiece();
+            Piece p3 = g[2][c].getPiece();
+
+            if (p1 instanceof TicTacToePiece &&
+                    p2 instanceof TicTacToePiece &&
+                    p3 instanceof TicTacToePiece) {
+
+                TicTacToeSymbol s1 = ((TicTacToePiece)p1).getSymbol();
+                TicTacToeSymbol s2 = ((TicTacToePiece)p2).getSymbol();
+                TicTacToeSymbol s3 = ((TicTacToePiece)p3).getSymbol();
+
+                if (s1 == s2 && s2 == s3) return true;
+            }
+        }
+
         return false;
     }
+
+
     public boolean checkDiagonalWin() {
+        if (board == null) return false;
+
+        BoardCell[][] g = board.getBoard();
+        Piece p1 = g[0][0].getPiece();
+        Piece p2 = g[1][1].getPiece();
+        Piece p3 = g[2][2].getPiece();
+
+        // main
+        if (p1 instanceof TicTacToePiece &&
+                p2 instanceof TicTacToePiece &&
+                p3 instanceof TicTacToePiece) {
+
+            TicTacToeSymbol s1 = ((TicTacToePiece)p1).getSymbol();
+            TicTacToeSymbol s2 = ((TicTacToePiece)p2).getSymbol();
+            TicTacToeSymbol s3 = ((TicTacToePiece)p3).getSymbol();
+
+            if (s1 == s2 && s2 == s3) {
+                return true;
+            }
+        }
+
+
+        // anti diagonal
+        p1 = g[0][2].getPiece();
+        p2 = g[1][1].getPiece();
+        p3 = g[2][0].getPiece();
+
+        if (p1 instanceof TicTacToePiece &&
+                p2 instanceof TicTacToePiece &&
+                p3 instanceof TicTacToePiece) {
+
+            TicTacToeSymbol s1 = ((TicTacToePiece)p1).getSymbol();
+            TicTacToeSymbol s2 = ((TicTacToePiece)p2).getSymbol();
+            TicTacToeSymbol s3 = ((TicTacToePiece)p3).getSymbol();
+
+            if (s1 == s2 && s2 == s3) {
+                return true;
+            }
+        }
+
         return false;
     }
 }
