@@ -140,6 +140,7 @@ public class Go implements Game {
         int cols = board.getColumns();
         BoardCell[][] grid = board.getBoard();
 
+        // Column labels
         System.out.print("   ");
         for (int c = 0; c < cols; c++) {
             char label = (c < 26) ? (char)('A' + c) : '?';
@@ -147,19 +148,20 @@ public class Go implements Game {
         }
         System.out.println();
 
+        // Rows
         for (int r = 0; r < rows; r++) {
             System.out.printf("%2d ", r + 1);
             for (int c = 0; c < cols; c++) {
                 BoardCell cell = (grid != null && grid.length > r && grid[r] != null && grid[r].length > c) ? grid[r][c] : null;
                 Piece piece = (cell != null) ? cell.getPiece() : null;
                 Position pos = new Position(r, c);
-                String symbol = "."; // empty
+
+                String symbol = "."; // empty by default
 
                 if (deadGroups.contains(pos)) {
                     symbol = "x"; // dead stone
                 } else if (piece instanceof GoPiece gp) {
-                    if (gp.getColour() == PieceColour.BLACK) symbol = "●";
-                    else if (gp.getColour() == PieceColour.WHITE) symbol = "○";
+                    symbol = (gp.getColour() == PieceColour.BLACK) ? "●" : "○";
                 }
 
                 System.out.print(" " + symbol);
