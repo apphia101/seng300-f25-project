@@ -1,26 +1,22 @@
 package games.go;
 
-import core_logic.Board;
-import core_logic.BoardCell;
-import core_logic.Position;
-import core_logic.Piece;
+import core_logic.*;
 import games.PieceColour;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.Queue;
-import java.util.Set;
+import java.util.*;
 
-/**
- * to compute territory on a Go board
- * returns an int[2] where index 0 = black territory points, index 1 = white territory points
- */
 public class TerritoryCalculator {
-    public static int[] computeTerritory(Board board) {
+    /**
+     * Computes territory for a Go board.
+     * @param board the Go board
+     * @param deadStones positions of dead stones (to be treated as captured)
+     * @return int[2] where index 0 = black territory points, 1 = white territory points
+     */
+    public static int[] computeTerritory(Board board, Set<Position> deadStones) {
         int black = 0;
         int white = 0;
         if (board == null) return new int[]{0,0};
+
         int rows = board.getRows();
         int cols = board.getColumns();
         boolean[][] visited = new boolean[rows][cols];
@@ -32,7 +28,9 @@ public class TerritoryCalculator {
                 Position pos = new Position(r, c);
                 BoardCell cell = board.getCell(pos);
                 if (cell == null) continue;
-                if (!cell.isEmpty()) {
+
+                // Treat dead stones as occupied by opponent
+                if (!cell.isEmpty() || deadStones.contains(pos)) {
                     visited[r][c] = true;
                     continue;
                 }
@@ -56,16 +54,27 @@ public class TerritoryCalculator {
                         int nc = pc + d[1];
                         if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
                         if (visited[nr][nc]) continue;
+
                         Position np = new Position(nr, nc);
-                        BoardCell ncCell = board.getCell(np);
-                        if (ncCell == null) continue;
-                        if (ncCell.isEmpty()) {
+                        BoardCell neighbor = board.getCell(np);
+                        if (neighbor == null) continue;
+
+                        if (neighbor.isEmpty() && !deadStones.contains(np)) {
                             visited[nr][nc] = true;
                             q.add(np);
                         } else {
-                            Piece npiece = ncCell.getPiece();
-                            if (npiece instanceof GoPiece gp) {
+                            Piece piece = neighbor.getPiece();
+                            if (piece instanceof GoPiece gp) {
                                 bordering.add(gp.getColour());
+                            } else if (deadStones.contains(np)) {
+                                // treat dead stone as opponent
+                                BoardCell deadCell = board.getCell(np);
+                                if (deadCell != null) {
+                                    Piece deadPiece = deadCell.getPiece();
+                                    if (deadPiece instanceof GoPiece dgp) {
+                                        bordering.add(dgp.getColour() == PieceColour.BLACK ? PieceColour.WHITE : PieceColour.BLACK);
+                                    }
+                                }
                             }
                         }
                     }
@@ -78,6 +87,7 @@ public class TerritoryCalculator {
                 }
             }
         }
+
         return new int[]{black, white};
     }
 }
