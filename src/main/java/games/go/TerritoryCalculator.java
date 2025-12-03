@@ -41,6 +41,7 @@ public class TerritoryCalculator {
                 Queue<Position> q = new LinkedList<>();
                 ArrayList<Position> region = new ArrayList<>();
                 Set<PieceColour> bordering = new HashSet<>();
+                boolean touchesEdge = false;
 
                 q.add(pos);
                 visited[r][c] = true;
@@ -50,6 +51,12 @@ public class TerritoryCalculator {
                     region.add(p);
                     int pr = p.getRow();
                     int pc = p.getColumn();
+
+                    // mark if this region touches the board edge
+                    if (pr == 0 || pr == rows - 1 || pc == 0 || pc == cols - 1) {
+                        touchesEdge = true;
+                    }
+
                     for (int[] d : deltas) {
                         int nr = pr + d[0];
                         int nc = pc + d[1];
@@ -70,7 +77,8 @@ public class TerritoryCalculator {
                     }
                 }
 
-                if (bordering.size() == 1) {
+                // only award territory if region is bordered by exactly one colour and does not touch the board edge
+                if (!touchesEdge && bordering.size() == 1) {
                     PieceColour owner = bordering.iterator().next();
                     if (owner == PieceColour.BLACK) black += region.size();
                     else if (owner == PieceColour.WHITE) white += region.size();
@@ -80,4 +88,3 @@ public class TerritoryCalculator {
         return new int[]{black, white};
     }
 }
-
