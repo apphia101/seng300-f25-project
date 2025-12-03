@@ -13,13 +13,15 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.layout.StackPane;
 import javafx.scene.Node;
+import javafx.scene.effect.DropShadow;
+
 
 public class ChessPageController {
 
     // For two-click selection
     private Integer selectedRow = null;
     private Integer selectedCol = null;
-    private Rectangle selectedHighlight = null;
+    private Rectangle selectedPiece = null;
 
     @FXML private GridPane chessGrid;
 
@@ -195,33 +197,42 @@ public class ChessPageController {
         System.out.println("Moved piece from (" + fromRow + ", " + fromCol + ") to (" + toRow + ", " + toCol + ")");
     }
 
+    // TODO make it send locations to chess code
     private void handleSquareClick(int row, int col) {
 
-        Rectangle square = squares[row][col];
         StackPane cell = getCell(row, col);
+
+        // Find piece (ImageView) in this cell, if any
+        Rectangle pieceInCell = null;
+        for (Node child : cell.getChildren()) {
+            if (child instanceof Rectangle iv) {
+                pieceInCell = iv;
+                break;
+            }
+        }
 
         // FIRST CLICK: select FROM square (must have a piece)
         if (selectedRow == null || selectedCol == null) {
 
-            boolean hasPiece = cell.getChildren().stream().anyMatch(n -> n instanceof ImageView);
-            if (!hasPiece) {
+            if (pieceInCell == null) {
                 System.out.println("Clicked empty square at (" + row + ", " + col + "), nothing selected.");
                 return;
             }
 
-            // remove previous highlight
-            if (selectedHighlight != null) {
-                selectedHighlight.setStroke(null);
-                selectedHighlight.setStrokeWidth(0);
+            // remove highlight from previously selected piece
+            if (selectedPiece != null) {
+                selectedPiece.setEffect(null);
             }
 
             selectedRow = row;
             selectedCol = col;
-            selectedHighlight = square;
+            selectedPiece = pieceInCell;
 
-            // highlight FROM square
-            square.setStroke(Color.RED);
-            square.setStrokeWidth(1); // keep small so board doesn't visually grow
+            //  highlight the PIECE
+            DropShadow glow = new DropShadow();
+            glow.setColor(Color.RED);
+            glow.setRadius(50);
+            selectedPiece.setEffect(glow);
 
             System.out.println("Selected FROM square: (" + row + ", " + col + ")");
             return;
@@ -233,20 +244,17 @@ public class ChessPageController {
         int toRow   = row;
         int toCol   = col;
 
-        // Move the piece
-        if (checkMovePiece(fromRow, fromCol, toRow, toCol)) {
-            movePiece(fromRow, fromCol, toRow, toCol);
-            System.out.println("Move from (" + fromRow + ", " + fromCol + ") to (" + toRow + ", " + toCol + ")");
+        movePiece(fromRow, fromCol, toRow, toCol);
+
+        System.out.println("Move from (" + fromRow + ", " + fromCol + ") to (" + toRow + ", " + toCol + ")");
+
+        // remove highlight from piece after move
+        if (selectedPiece != null) {
+            selectedPiece.setEffect(null);
+            selectedPiece = null;
         }
 
-
-        // Remove highlight
-        if (selectedHighlight != null) {
-            selectedHighlight.setStroke(null);
-            selectedHighlight.setStrokeWidth(0);
-        }
-
-        selectedHighlight = null;
+        // reset for next selection
         selectedRow = null;
         selectedCol = null;
     }
