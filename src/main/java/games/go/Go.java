@@ -5,10 +5,7 @@ import network.GameSession;
 import games.PieceColour;
 
 import java.lang.reflect.Constructor;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class Go implements Game {
     // Fields
@@ -113,6 +110,11 @@ public class Go implements Game {
     @Override
     public void endGame() {
         //compute final scoring when game ends
+        markDeadGroups();
+        for (Position p : deadGroups) {
+            BoardCell cell = board.getCell(p);
+            if (cell != null) cell.setPiece(null);
+        }
         calculatePiecesCaptured();
         calculateTerritory();
 
@@ -124,10 +126,58 @@ public class Go implements Game {
         //build final score
         lastScore = new GoScore(lastBlackTerritory, lastWhiteTerritory, lastBlackCaptured, lastWhiteCaptured, blackStones, whiteStones);
 
+        displayTerritory();
+
         //print a summary for now (UI/controller can query getLastScore())
         System.out.println("Game ended. Score: " + lastScore);
-
         notifyBoardChanged();
+    }
+
+    public void displayTerritory() {
+        if (board == null) {
+            System.out.println("Board not initialized.");
+            return;
+        }
+
+        Set<Position> deadPositions = new HashSet<>(deadGroups);
+        Map<Position, PieceColour> territoryMap = TerritoryCalculator.computeTerritoryMap(board, deadPositions);
+
+        int rows = board.getRows();
+        int cols = board.getColumns();
+        BoardCell[][] grid = board.getBoard();
+
+        // column labels
+        System.out.print("   ");
+        for (int c = 0; c < cols; c++) {
+            char label = (c < 26) ? (char)('A' + c) : '?';
+            System.out.print(" " + label);
+        }
+        System.out.println();
+        for (int r = 0; r < rows; r++) {
+            System.out.printf("%2d ", r + 1);
+            for (int c = 0; c < cols; c++) {
+                Position pos = new Position(r, c);
+                BoardCell cell = (grid != null && grid.length > r && grid[r] != null && grid[r].length > c) ? grid[r][c] : null;
+                Piece piece = (cell != null) ? cell.getPiece() : null;
+
+                String symbol = "."; // default neutral empty
+
+                if (deadGroups.contains(pos)) {
+                    symbol = "x";
+                } else if (piece instanceof GoPiece gp) {
+                    symbol = (gp.getColour() == PieceColour.WHITE) ? "●" : "○";
+                } else if (territoryMap.containsKey(pos)) {
+                    PieceColour owner = territoryMap.get(pos);
+                    symbol = (owner == PieceColour.WHITE) ? "●" : "○";
+                }
+
+                System.out.print(" " + symbol);
+            }
+            System.out.println();
+        }
+
+        // summary line for territories (use last computed values)
+        System.out.println("Territory - BLACK: " + lastBlackTerritory + " WHITE: " + lastWhiteTerritory);
     }
     @Override
     public void displayBoard() {
@@ -161,7 +211,8 @@ public class Go implements Game {
                 if (deadGroups.contains(pos)) {
                     symbol = "x"; // dead stone
                 } else if (piece instanceof GoPiece gp) {
-                    symbol = (gp.getColour() == PieceColour.BLACK) ? "●" : "○";
+                    // NOTE: white should be displayed as "●" and black as "○" (swapped from previous mapping)
+                    symbol = (gp.getColour() == PieceColour.WHITE) ? "●" : "○";
                 }
 
                 System.out.print(" " + symbol);
@@ -318,10 +369,16 @@ public class Go implements Game {
         int black = c[0];
         int white = c[1];
 
+        //count actual captured stones stored in capturedPieces
+        for (GoPiece gp : this.capturedPieces) {
+            if (gp == null) continue;
+            if (gp.getColour() == PieceColour.BLACK) white++;
+            else if (gp.getColour() == PieceColour.WHITE) black++;
+        }
         // add dead stones as captured
         for (PieceColour colour : deadGroupColours) {
-            if (colour == PieceColour.BLACK) black++;
-            else if (colour == PieceColour.WHITE) white++;
+            if (colour == PieceColour.BLACK) white++;
+            else if (colour == PieceColour.WHITE) black++;
         }
 
         this.lastBlackCaptured = black;
