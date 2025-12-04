@@ -1,6 +1,7 @@
 package network;
 
 import core_logic.Game;
+import core_logic.Player;
 
 
 import auth.AuthenticationSystem;
@@ -17,7 +18,7 @@ import java.util.HashMap;
 
 public class GameServer {
     // Fields
-    private HashMap<String, GameSession> activeSessions; // Map<sessionId, GameSession>
+    private HashMap<Integer, GameSession> activeSessions; // Map<sessionId, GameSession>
     private ArrayList<Client> connectedClients;
     private final ArrayList<Listeners> listeners;
 
@@ -67,6 +68,20 @@ public class GameServer {
         for (Listeners l : listeners) l.onClientDisconnected(client);
     }
 
+    // -------------------------------
+    // Session management
+    // -------------------------------
+    public GameSession createSession(Player p1, Player p2, Game game) {
+        GameSession session = new GameSession(p1, p2, game);
+        activeSessions.put(session.getSessionId(), session);
+        return session;
+    }
+
+    private GameSession findSessionById(int sessionId) {
+        return activeSessions.get(sessionId);
+    }
+
+
 
     // Methods
     public boolean authenticateClient(Client client) {
@@ -97,10 +112,6 @@ public class GameServer {
 
     }
 
-    // Used in updateGameState to find the session to-update
-    private GameSession findSessionById(int sessionId) {
-        return null;
-    }
 
     // Sends the updated true game state to the opponent client
     public void sendGameState(int sessionId) {
