@@ -1,5 +1,7 @@
 package core_logic;
 
+import java.util.Objects;
+
 public class Move {
     // Fields
     private Position from;
@@ -26,6 +28,11 @@ public class Move {
         this.pieceCaptured = null;
     }
 
+    public Move(Position posFrom, Position posTo) {
+        this.from = posFrom;
+        this.to = posTo;
+    }
+
     // Method
     public void execute(Board board) {
         if (from == null || to == null) return;
@@ -47,11 +54,11 @@ public class Move {
 
     //getters added for other games to inspect the move details
     public Position getFrom() {
-        return from;
+        return this.from;
     }
 
     public Position getTo() {
-        return to;
+        return this.to;
     }
 
     public Piece getPieceMoved() {
@@ -78,4 +85,24 @@ public class Move {
     public void setPieceCaptured(Piece pieceCaptured) {
         this.pieceCaptured = pieceCaptured;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) {
+
+            return false;
+        }
+        Move other = (Move) obj;
+        System.out.println("MOVE FALSE1");
+//        return Objects.equals(this.from, other.from) &&
+//                Objects.equals(this.to, other.to);
+        return this.from.equals(other.from) && this.to.equals(other.to);
+
+    }
+//
+//    @Override
+//    public int hashCode() {
+//        return Objects.hash(from, to);
+//    }
 }

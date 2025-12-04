@@ -6,7 +6,7 @@ public abstract class Piece {
     protected Position position;
 
     // Methods
-    protected abstract ArrayList<Move> getValidMoves(Board board);
+    public abstract ArrayList<Move> getValidMoves(Board board);
 
     protected void moveTo(Position newPosition) {
         position = newPosition;

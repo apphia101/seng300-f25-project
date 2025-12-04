@@ -17,7 +17,7 @@ public class GoPiece extends Piece {
     }
 
     @Override
-    protected ArrayList<Move> getValidMoves(Board board) {
+    public ArrayList<Move> getValidMoves(Board board) {
         //for now, return an empty list to avoid returning null.
         return new ArrayList<>();
     }

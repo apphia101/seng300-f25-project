@@ -1,7 +1,6 @@
 package network;
 
 import core_logic.Game;
-import core_logic.Player;
 
 public class Client {
     // Fields
