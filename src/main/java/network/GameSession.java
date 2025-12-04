@@ -1,3 +1,6 @@
+// Game Session
+// Last edited by @ZEEL on 5:30 AM, 4th Dec :(
+// Pizzas?
 package network;
 
 import core_logic.Game;
@@ -30,9 +33,9 @@ public class GameSession {
     private final List<SessionListener> listeners = new ArrayList<>();
 
 
-    // --------------------------------------------------------------------
+    // ---------------
     // Constructor
-    // --------------------------------------------------------------------
+    // ----------------
     public GameSession(Player p1, Player p2, Game startingState) {
         this.playerOne = p1;
         this.playerTwo = p2;
@@ -44,16 +47,14 @@ public class GameSession {
     }
 
 
-    // --------------------------------------------------------------------
     // Listener support (for tests)
-    // --------------------------------------------------------------------
     public void addListener(SessionListener l) {
         listeners.add(l);
     }
 
-    // --------------------------------------------------------------------
+    // ------------------------------
     // Basic queries
-    // --------------------------------------------------------------------
+    // -------------------------------------------------
     public int getSessionId()       { return sessionId; }
     public Player getPlayerOne()    { return playerOne; }
     public Player getPlayerTwo()    { return playerTwo; }
@@ -109,9 +110,9 @@ public class GameSession {
 
 
 
-    // --------------------------------------------------------------------
+    // ~~~~~~~~~~~~
     // Listener interfaces for testing
-    // --------------------------------------------------------------------
+    // ~~~~~~~~~~~~
     public interface SessionListener {
 
         void onStateUpdated(GameSession session,
