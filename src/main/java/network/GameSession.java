@@ -9,11 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Multiplayer-testable session stub.
- * The network layer will eventually call into this, but this version
- * lets the server simulate two players making moves in real time.
- */
 public class GameSession {
 
     // Core players
@@ -31,7 +26,7 @@ public class GameSession {
     private Player winner;
     private boolean finished;
 
-    // Server-side observers for testing (no networking needed)
+    // Server observers
     private final List<SessionListener> listeners = new ArrayList<>();
 
 
@@ -50,7 +45,7 @@ public class GameSession {
 
 
     // --------------------------------------------------------------------
-    // Listener support (for local server-side tests)
+    // Listener support (for tests)
     // --------------------------------------------------------------------
     public void addListener(SessionListener l) {
         listeners.add(l);
@@ -95,7 +90,7 @@ public class GameSession {
             swapTurn(); // next player's turn
         }
 
-        // Here you could notify clients if using listeners
+        // notify clients
         broadcastState();
 
         if (finished) broadcastEnd();

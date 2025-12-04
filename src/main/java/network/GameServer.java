@@ -52,7 +52,20 @@ public class GameServer {
     private final AuthenticationSystem authenticationSystem = AuthenticationSystem.getInstance();
     private final Database database = Database.getInstance();
 
-    // Private constructor
+    // -------------------------------
+    // Client management
+    // -------------------------------
+    public boolean registerClient(Client client) {
+        if (connectedClients.contains(client)) return false;
+        connectedClients.add(client);
+        for (Listeners l : listeners) l.onClientConnected(client);
+        return true;
+    }
+
+    public void unregisterClient(Client client) {
+        connectedClients.remove(client);
+        for (Listeners l : listeners) l.onClientDisconnected(client);
+    }
 
 
     // Methods
