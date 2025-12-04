@@ -141,7 +141,8 @@ public class Chess implements Game {
         return capturedPieces;
     }
     public void addCapturedPiece(ChessPiece piece) {
-        // todo: logic for adding a piece to the list of captured pieces
+        capturedPieces.add(piece);
+        alivePieces.remove(piece);
     }
 
     // Chess Methods
