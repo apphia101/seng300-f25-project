@@ -37,18 +37,25 @@ public final class AuthenticationSystem {
         return false;
     }
 
-    /**
-     * Checks if username exists in list of users
-     * @param users ArrayList<User>
-     * @param username String
-     * @return true if username does exist in list, false if not
-     */
-    public boolean checkExistingUsername(ArrayList<User> users, String username) {
-       for (User user : users) {
-           if (user.getUsername().equals(username)) {
-               return true;
-           }
-       }
-       return false;
+
+    public boolean checkExistingUsername(String username) {
+       Database database = Database.getInstance();
+       return database.getAllPlayers().containsKey(username); //check
+    }
+
+    // Register user
+    public User registerUser(String username, String password) {
+        Database database = Database.getInstance();
+        //username and password cannot be null or empty
+        if (username == null || username.isEmpty() || password == null || password.isEmpty()) {return null;}
+        if (checkExistingUsername(username)) {return null;} //check if username already used
+
+        // Randomly generate a playerid of 5 digits
+        int playerId = (int)(Math.random() * 90000) + 10000;
+        // Create a new player
+        Player newPlayer = new Player(playerId, username, password);
+
+        // Return player
+        return newPlayer;
     }
 }
