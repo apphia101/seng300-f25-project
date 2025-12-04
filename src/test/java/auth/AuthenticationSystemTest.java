@@ -48,6 +48,23 @@ class AuthenticationSystemTest {
         assertFalse(auth.authenticate("nobody", "pw"));
     }
 
+    // Either username or password is null
+    @Test
+    void testAuthenticate_NullUsername() {
+        assertFalse(auth.authenticate(null, "pw"));
+    }
+
+    @Test
+    void testAuthenticate_NullPassword() {
+        fakeDb.getAllPlayers().put("hanish", new Player(11111, "hanish", "pw123"));
+        assertFalse(auth.authenticate("hanish", null));
+    }
+
+    @Test
+    void testAuthenticate_BothNull() {
+        assertFalse(auth.authenticate(null, null));
+    }
+
     // Check if username exists
     @Test
     void testCheckExistingUsername_True() {
@@ -59,6 +76,12 @@ class AuthenticationSystemTest {
     @Test
     void testCheckExistingUsername_False() {
         assertFalse(auth.checkExistingUsername("random"));
+    }
+
+    // Check if username is null
+    @Test
+    void testCheckExistingUsername_Null() {
+        assertFalse(auth.checkExistingUsername(null));
     }
 
     // Register user
