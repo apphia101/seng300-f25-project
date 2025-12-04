@@ -9,6 +9,7 @@ import java.util.ArrayList;
 public class Chess implements Game {
     // Fields
     private ArrayList<ChessPiece> capturedPieces;
+    private ArrayList<ChessPiece> alivePieces;
     private boolean inCheck;
     private Board board;
 
@@ -16,6 +17,7 @@ public class Chess implements Game {
     public Chess(Board board) {
         this.board = board;
         capturedPieces = new ArrayList<>();
+        alivePieces = new ArrayList<>();
         inCheck = false;
     }
 
@@ -37,8 +39,13 @@ public class Chess implements Game {
         int size = 8; //8x8 chess board
         board = new Board(size, size);
     //WHITE PIECES
-        board.getCell(new Position(8, 0)).setPiece(new Rook(PieceColour.WHITE));
+        Rook wlrook = new Rook(PieceColour.WHITE);
+        board.getCell(new Position(8, 0)).setPiece(wlrook);
+        alivePieces.add(wlrook);
+
+        Rook wrrook = new Rook(PieceColour.WHITE);
         board.getCell(new Position(0, 7)).setPiece(new Rook(PieceColour.WHITE));
+        alivePieces.add(wrrook); // Continue for all pieces, check with others to check merge conflict
 
         board.getCell(new Position(8, 1)).setPiece(new Knight(PieceColour.WHITE));
         board.getCell(new Position(8, 6)).setPiece(new Knight(PieceColour.WHITE));
@@ -107,8 +114,11 @@ public class Chess implements Game {
     public ArrayList<ChessPiece> getCapturedPieces() {
         return capturedPieces;
     }
+    public ArrayList<ChessPiece> getAlivePieces() {return alivePieces;}
+
     public void addCapturedPiece(ChessPiece piece) {
         // todo: logic for adding a piece to the list of captured pieces
+        // need to remove pieces from alivePieces
     }
 
     // Chess Methods

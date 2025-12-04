@@ -10,8 +10,9 @@ public class King extends ChessPiece {
         super(colour);
     }
 
+    // Need arraylist of alive pieces for king, need to extend for all pieces
     @Override
-    public ArrayList<Move> getValidMoves(Board board) {
+    public ArrayList<Move> getValidMoves(Board board, ArrayList<ChessPiece> alivePieces) {
         ArrayList<Move> moves = new ArrayList<>();
 
         int row = this.position.getRow();
@@ -35,22 +36,31 @@ public class King extends ChessPiece {
             Piece p = cell.getPiece();
             if (p != null) {
                 ChessPiece chessPiece = (ChessPiece) p;
+                boolean protected_cell = false;
 
-                if (cell.isEmpty()){
-                    // Loop through all opponent pieces, check if their valid moves is the new position king is moving to
+                // Loops through all pieces on board
+                for(ChessPiece piece : alivePieces){
+                    // If piece is opponent piece
+                    if(piece.getColour() != this.getColour()){
+                        // Check all moves for that piece
+                        for(Move move : piece.getValidMoves(board, alivePieces)) {
+                            // If one of those moves hits to position, King can't move there
+                            if(move.getTo().equals(to)){
+                                protected_cell = true;
+                            }
+                        }
+                    }
                 }
-                // If cell is empty
-                // If other position is in attack line of opponent piece can't move
-                // Else add to moves
 
                 if (chessPiece.getColour() == this.getColour()) {
                     continue;
                 }
 
-                if (chessPiece.getColour() != this.getColour()) {
-                    // If piece is protected, can't take
-                    // Else, add to moves
+                if (protected_cell){
+                    continue;
                 }
+
+                moves.add(new Move(this.position, to, this));
             }
         }
         return moves;
