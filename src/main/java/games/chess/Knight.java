@@ -45,8 +45,6 @@ public class Knight extends ChessPiece {
                     if (chessPiece.getColour() != this.colour) { //capture piece
                         moves.add(new Move(this.position, to, this));
                         //TODO add this to captured pieces array^^^^^^
-                    } else if (chessPiece.getColour() == this.colour) {
-                        break; //don't add this moveset
                     }
                 }
             }
