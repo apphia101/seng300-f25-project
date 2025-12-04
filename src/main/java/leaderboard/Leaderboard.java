@@ -60,13 +60,26 @@ public class Leaderboard {
      * Checks for the matching player in the leaderboard using their playerId
      * Assumes that the leaderboard is already sorted
      * @param player: The player to search for
-     * @return -1, indicating that the player was not found in the leaderboard at all
+     * @return The player's index in the leaderboard list +1 (e.g., 0th position returns 1)
+     * Returns a -1 otherwise, indicating that the player was not found in the leaderboard at all
      */
     public int getPlayerLeaderboardRank(Player player) {
         // Loop through the leaderboard to get the player's position
         for (int i = 0; i < leaderboard.size(); i++) {
             if (player.getPlayerId() == leaderboard.get(i).getPlayerId()) {
-                // Return their ranking
+                // Return their ranking; ranking is plus one so that the first place isn't "0th" place
+                return i+1;
+            }
+        }
+
+        return -1; // player not found in the leaderboard
+    }
+    // This overloaded version takes in a playerId rather than a pointer to a Player
+    public int getPlayerLeaderboardRank(int playerId) {
+        // Loop through the leaderboard to get the player's position
+        for (int i = 0; i < leaderboard.size(); i++) {
+            if (playerId == leaderboard.get(i).getPlayerId()) {
+                // Return their ranking; ranking is plus one so that the first place isn't "0th" place
                 return i+1;
             }
         }
