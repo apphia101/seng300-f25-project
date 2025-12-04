@@ -12,7 +12,6 @@
 // Every client connected to this match would be reading from same shared object
 
 package network;
-
 import core_logic.Game;
 import core_logic.Player;
 import core_logic.Move;

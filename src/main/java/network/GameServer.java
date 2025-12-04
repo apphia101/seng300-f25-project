@@ -63,11 +63,6 @@ public class GameServer {
 
 
 
-    private final MatchmakingSystem matchmakingSystem = MatchmakingSystem.getInstance();
-    private final Leaderboard leaderboard = Leaderboard.getInstance();
-    private final AuthenticationSystem authenticationSystem = AuthenticationSystem.getInstance();
-    private final Database database = Database.getInstance();
-
     // ---------------
     // Client management
     // -------------------------------
@@ -138,11 +133,20 @@ public class GameServer {
     }
 
 // NOT IMPLEMENTED YET
+    private final MatchmakingSystem matchmakingSystem = MatchmakingSystem.getInstance();
+    private final Leaderboard leaderboard = Leaderboard.getInstance();
+    private final AuthenticationSystem authenticationSystem = AuthenticationSystem.getInstance();
+    private final Database database = Database.getInstance();
+
 
     // Authentication & DB stubs
     // -------------------------------
     public boolean authenticateClient(Client client) {
-        return true;
+        Player localPlayer = client.getLocalPlayer();
+        String username = localPlayer.getUsername();
+        String password = localPlayer.getPassword();
+
+        return authenticationSystem.authenticate(username, password);
     }
 
     public boolean addPlayerToDB() {

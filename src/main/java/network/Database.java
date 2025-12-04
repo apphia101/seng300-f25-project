@@ -8,7 +8,7 @@ import java.util.HashMap;
 public class Database {
     // Fields
     private final HashMap<String, Player> allPlayers; // Username (Key): Player (Value)
-    private final HashMap<Integer, GameSession> allMatches; // Username (Key): Player (Value)
+    private final HashMap<Integer,  GameSession> allMatches; // Username (Key): Player (Value)
 
     // Private, unique instance
     private static final Database instance = new Database();
