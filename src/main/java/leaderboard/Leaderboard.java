@@ -22,7 +22,7 @@ public class Leaderboard {
     // Return the unique instance
     public static synchronized Leaderboard getInstance() { return instance; }
 
-    // Getter and setter
+    // Getters and setters
     public ArrayList<Player> getLeaderboardList() {
         return leaderboard;
     }
@@ -30,15 +30,52 @@ public class Leaderboard {
         leaderboard = newLeaderboard;
     }
 
-    // Methods
     public Player[] getTopTenPlayers() {
-        // add the top ten players from the leaderboard into the array
-
         return topTenPlayers;
     }
 
+    // Methods
     /**
-     * Points the Leaderboard field to a list of sorted Players
+     * Assumes that the leaderboard is already sorted
+     * Adds the top ten players from the leaderboard into the array
+     * If the leaderboard has less than 10 players, the rest of the spots in the array are filled with NULL
+     */
+    public void fillTopTen() {
+        int i = 0;
+
+        // Copy players over from the leaderboard to the array
+        while (i < leaderboard.size() && i < 10) {
+            topTenPlayers[i] = leaderboard.get(i);
+            i++;
+        }
+
+        // Fill in the rest of the array if the leaderboard had less than 10 players
+        while (i < 10) {
+            topTenPlayers[i] = null;
+            i++;
+        }
+    }
+
+    /**
+     * Checks for the matching player in the leaderboard using their playerId
+     * Assumes that the leaderboard is already sorted
+     * @param player: The player to search for
+     * @return -1, indicating that the player was not found in the leaderboard at all
+     */
+    public int getPlayerLeaderboardRank(Player player) {
+        // Loop through the leaderboard to get the player's position
+        for (int i = 0; i < leaderboard.size(); i++) {
+            if (player.getPlayerId() == leaderboard.get(i).getPlayerId()) {
+                // Return their ranking
+                return i+1;
+            }
+        }
+
+        return -1; // player not found in the leaderboard
+    }
+
+    /**
+     * Points the leaderboard field to a new list of sorted Players
      * @param allPlayers: Map of players from the database
      */
     public void sortLeaderboard(HashMap<String, Player> allPlayers) {
