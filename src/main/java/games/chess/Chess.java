@@ -9,6 +9,7 @@ import java.util.ArrayList;
 public class Chess implements Game {
     // Fields
     private ArrayList<ChessPiece> capturedPieces;
+    private ArrayList<ChessPiece> alivePieces;
     private boolean inCheck;
     private Board board;
 
@@ -99,7 +100,7 @@ public class Chess implements Game {
 
         int currentRow = from.getRow();
         int currentCol = from.getColumn();
-        for (Move m : cp.getValidMoves(board, currentRow, currentCol)) {
+        for (Move m : cp.getValidMoves(board, currentRow, currentCol, alivePieces)) {
 //            Position position1 = new Position(7,3);
 //            Position position = new Position(5,3); //hardcoded to test stuff
 

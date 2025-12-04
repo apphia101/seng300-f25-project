@@ -11,7 +11,7 @@ public class Rook extends ChessPiece {
     }
 
     @Override
-    public ArrayList<Move> getValidMoves(Board board, int row, int col) {
+    public ArrayList<Move> getValidMoves(Board board, int row, int col, ArrayList<ChessPiece> alivePieces) {
         return null;
     }
 

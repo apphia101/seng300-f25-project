@@ -23,7 +23,7 @@ public abstract class ChessPiece extends Piece {
         return colour;
     }
 
-    public abstract ArrayList<Move> getValidMoves(Board board, int row, int col);
+    public abstract ArrayList<Move> getValidMoves(Board board, int row, int col, ArrayList<ChessPiece> alivePieces);
 
     public abstract String getImage();
 }
