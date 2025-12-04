@@ -5,6 +5,8 @@ package network;
 import core_logic.Game;
 import core_logic.Player;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 public class GameSession {
     // Fields
     private final Player playerOne;
@@ -13,15 +15,17 @@ public class GameSession {
     private Game canonState;
     private Player winner;
     private Player currentTurn;
+    private boolean finished;
 
     // Constructor
     public GameSession(Player p1, Player p2, Game startingState) {
-        playerOne = p1;
-        playerTwo = p2;
-        sessionId = 0; //TODO: change to a random number, 0 is just a placeholder for now
-        canonState = startingState;
-        winner = null;
-        currentTurn = p1;
+        this.playerOne = p1;
+        this.playerTwo = p2;
+        this.sessionId = ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999);
+        this.canonState = startingState;
+        this.winner = null;
+        this.currentTurn = p1;
+        this.finished = false;
     }
 
     // Getters and setters
