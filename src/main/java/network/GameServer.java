@@ -1,32 +1,59 @@
 package network;
 
-import auth.AuthenticationSystem;
 import core_logic.Game;
+
+
+import auth.AuthenticationSystem;
 import leaderboard.Leaderboard;
 import leaderboard.MatchmakingSystem;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-// Coordinator class; Singleton
+
+/**
+ * Coordinator class
+ * Handles local sessions, clients, and notifies listeners.
+ */
 
 public class GameServer {
     // Fields
     private HashMap<String, GameSession> activeSessions; // Map<sessionId, GameSession>
     private ArrayList<Client> connectedClients;
+    private final ArrayList<Listeners> listeners;
+
+    // Singleton instance
+    private static final GameServer instance = new GameServer();
+
+    private GameServer() {
+        activeSessions = new HashMap<>();
+        connectedClients = new ArrayList<>();
+        listeners = new ArrayList<>();
+    }
+
+    public static synchronized GameServer getInstance(){
+        return instance;
+    }
+
+    // -------------------------------
+    // Listener support
+    // -------------------------------
+    public void addListener(Listeners listener) {
+        if (listener != null && !listeners.contains(listener)) listeners.add(listener);
+    }
+
+    public void removeListener(Listeners listener) {
+        listeners.remove(listener);
+    }
+
+
 
     private final MatchmakingSystem matchmakingSystem = MatchmakingSystem.getInstance();
     private final Leaderboard leaderboard = Leaderboard.getInstance();
     private final AuthenticationSystem authenticationSystem = AuthenticationSystem.getInstance();
     private final Database database = Database.getInstance();
 
-    // Private, unique instance
-    private static final GameServer instance = new GameServer();
-
     // Private constructor
-    private GameServer() {}
 
-    // Return the unique instance
-    public static synchronized GameServer getInstance() { return instance; }
 
     // Methods
     public boolean authenticateClient(Client client) {
@@ -35,6 +62,21 @@ public class GameServer {
     public boolean addPlayerToDB() {
         return true;
     }
+    public void sendGame(Game game) {
+        return;
+    }
+    public void receiveGame(Game game) {
+        return;
+    }
+
+    public void broadcastGame(Game game) {
+        return;
+    }
+
+    private void listener(){
+        return;
+    }
+
 
     // Takes the local game state of a client and the sessionId of its true game state,
     // Then updates the true game state
