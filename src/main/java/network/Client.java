@@ -1,15 +1,18 @@
+// Client
+// Edited by @zeel (Is it really necessary to add this?, like fr)
+// -------------
+
 package network;
 
 
 
 import core_logic.Game;
 import core_logic.Player;
-import core_logic.Move;
 public class Client {
     // Fields
     private Game localGameState;
     private final GameServer server = GameServer.getInstance();
-    private Integer currentSessionID;
+    private Integer currentSessionId;
     // Changing this from String to Int so that I can do more operations with the session ID
     // Instead of converting str to int every time which increases dependencies on external libraries
 
@@ -21,7 +24,7 @@ public class Client {
     public Client(Player player) {
         this.localPlayer = player;
         this.localGameState = null;
-        this.currentSessionID = null;
+        this.currentSessionId = null;
     }
 
     // Getters and setters
@@ -36,8 +39,8 @@ public class Client {
     }
 
     // Methods
-    // -------------------------------
-    // Connection management
+    // ------------
+    // Connection management methoooods
     // -------------------------------
     public boolean connectToServer() {
         return server.registerClient(this);
@@ -47,23 +50,31 @@ public class Client {
 
     }
 
-    // -------------------------------
-    // Session management
+    // -------------------------
+    // Session management mthods
     // -------------------------------
 
     public void joinSession(int sessionID, Game intitalState) {
-        this.currentSessionID = sessionID;
+        this.currentSessionId = sessionID;
         this.localGameState = intitalState;
     }
 
-    public boolean updateLocalGameState() {
-        return true;
+    public void retrieveGameState() {
+        if (currentSessionId == null) {
+            return;
+        }
+        GameSession session = server.findSessionById(currentSessionId);
+        if (session != null) {
+            this.localGameState = session.getCanonState();
+        }
     }
-    public boolean sendLocalGameState() {
-        return true;
-    }
-    // Retrieves the true game state from the server
-    public boolean retrieveGameState(Game updatedState) {
-        return true;
+
+    public void updateLocalGameState() {
+        if (currentSessionId == null) return;
+        GameSession session = server.findSessionById(currentSessionId);
+        if (session != null) {
+            this.localGameState = session.getCanonState();
+        }
     }
 }
+
