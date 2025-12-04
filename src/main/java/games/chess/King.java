@@ -12,14 +12,14 @@ public class King extends ChessPiece {
     }
 
     @Override
-    public ArrayList<Move> getValidMoves(Board board, int row, int col) {
-        return null;
-    }
-
-    @Override
     public ArrayList<Move> getValidMoves(Board board) {
         return null;
     }
+
+//    @Override
+//    public ArrayList<Move> getValidMoves(Board board) {
+//        return null;
+//    }
 
     @Override
     public String getImage() {

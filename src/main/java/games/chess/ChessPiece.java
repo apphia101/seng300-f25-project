@@ -17,7 +17,7 @@ public abstract class ChessPiece extends Piece {
     }
 
     // Method
-    public abstract ArrayList<Move> getValidMoves(Board board, int row, int col);
+    //public abstract ArrayList<Move> getValidMoves(Board board, int row, int col);
 
     public PieceColour getColour() {
         return colour;

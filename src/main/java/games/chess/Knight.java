@@ -13,19 +13,19 @@ public class Knight extends ChessPiece {
     }
 
     @Override
-    public ArrayList<Move> getValidMoves(Board board, int row, int col) {
+    public ArrayList<Move> getValidMoves(Board board) {
         return null;
     }
-
-    @Override
-    public ArrayList<Move> getValidMoves(Board board) {
-        ArrayList<Move> validMoves = new ArrayList<>();
-        Position f = new Position(5,5);
-        Position t = new Position(3,6);
-
-        //validMoves.add(new Move(f, t));
-        return validMoves;
-    }
+//
+//    @Override
+//    public ArrayList<Move> getValidMoves(Board board) {
+//        ArrayList<Move> validMoves = new ArrayList<>();
+//        Position f = new Position(5,5);
+//        Position t = new Position(3,6);
+//
+//        //validMoves.add(new Move(f, t));
+//        return validMoves;
+//    }
     @Override
     public String getImage() {
         if(getColour() == PieceColour.WHITE) {

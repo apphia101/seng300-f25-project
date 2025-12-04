@@ -11,13 +11,13 @@ public class Rook extends ChessPiece {
     }
 
     @Override
-    public ArrayList<Move> getValidMoves(Board board, int row, int col) {
+    public ArrayList<Move> getValidMoves(Board board) {
         ArrayList<Move> moves = new ArrayList<>();
 
-        int r = this.position.getRow();
-        int c = this.position.getColumn();
-        System.out.println(r);
-        System.out.println(c);
+//        int r = this.position.getRow();
+//        int c = this.position.getColumn();
+//        System.out.println(r);
+//        System.out.println(c);
         //8 directions: N, NE, E, SE, S, SW, W, NW
 //        int[] dr = {-1, 0, 1, 0};
 //        int[] dc = {0, 1, 0, -1};
@@ -97,8 +97,8 @@ public class Rook extends ChessPiece {
         }
     }
 
-    @Override
-    public ArrayList<Move> getValidMoves(Board board) {
-        return null;
-    }
+//    @Override
+//    public ArrayList<Move> getValidMoves(Board board) {
+//        return null;
+//    }
 }

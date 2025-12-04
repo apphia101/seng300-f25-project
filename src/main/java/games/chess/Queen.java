@@ -10,7 +10,7 @@ public class Queen extends ChessPiece {
     }
 
     @Override
-    public ArrayList<Move> getValidMoves(Board board, int row, int col) {
+    public ArrayList<Move> getValidMoves(Board board) {
         ArrayList<Move> moves = new ArrayList<>();
 
 //
@@ -85,8 +85,8 @@ public class Queen extends ChessPiece {
             return "/ChessPieces/black-queen.png";
         }
     }
-    @Override
-    public ArrayList<Move> getValidMoves(Board board) {
-        return null;
-    }
+//    @Override
+//    public ArrayList<Move> getValidMoves(Board board) {
+//        return null;
+//    }
 }
