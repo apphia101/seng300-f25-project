@@ -13,6 +13,10 @@ public class Chess implements Game {
     private Board board;
 
     // Constructor
+    public Chess() {
+        this.board = board;
+    }
+
     public Chess(Board board) {
         this.board = board;
         capturedPieces = new ArrayList<>();
