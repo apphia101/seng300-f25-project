@@ -95,10 +95,11 @@ public class Chess implements Game {
 //        }
         System.out.println("CHESS3");
         Piece piece = board.getCell(from).getPiece();
+        ChessPiece cp = (ChessPiece) piece;
 
         int currentRow = from.getRow();
         int currentCol = from.getColumn();
-        for (Move m : piece.getValidMoves(board)) {
+        for (Move m : cp.getValidMoves(board, currentRow, currentCol)) {
 //            Position position1 = new Position(7,3);
 //            Position position = new Position(5,3); //hardcoded to test stuff
 

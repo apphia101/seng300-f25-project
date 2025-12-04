@@ -12,18 +12,23 @@ public class Knight extends ChessPiece {
 
     @Override
     public ArrayList<Move> getValidMoves(Board board) {
+        return null;
+    }
+
+    @Override
+    public ArrayList<Move> getValidMoves(Board board, int row, int col) {
         ArrayList<Move> moves = new ArrayList<>();
 
-        int r = this.position.getRow();
-        int c = this.position.getColumn();
+//        int r = this.position.getRow();
+//        int c = this.position.getColumn();
 
         //8 positions: up2l1, up2r1, up1r2, ... etc
         int[] dr = {-2, -2, -1, 1, 2, 2, 1, -1};
         int[] dc = {-1, 1, 2, 2, 1, -1, -2, -2};
 
         for (int dir = 0; dir < 8; dir++) {
-            int newRow = r;
-            int newCol = c;
+            int newRow = row;
+            int newCol = col;
 
             newRow += dr[dir];
             newCol += dc[dir];
