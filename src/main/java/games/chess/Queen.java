@@ -65,4 +65,12 @@ public class Queen extends ChessPiece {
 //            //return this.position.getColumn();
 //        }
     }
+    @Override
+    public String getImage() {
+        if(getColour() == PieceColour.WHITE) {
+            return "/ChessPieces/white-queen.png";
+        } else {
+            return "/ChessPieces/black-queen.png";
+        }
+    }
 }

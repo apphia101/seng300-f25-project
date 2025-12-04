@@ -22,4 +22,5 @@ public abstract class ChessPiece extends Piece {
     public PieceColour getColour() {
         return colour;
     }
+    public abstract String getImage();
 }

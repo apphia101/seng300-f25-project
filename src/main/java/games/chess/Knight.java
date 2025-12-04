@@ -18,7 +18,15 @@ public class Knight extends ChessPiece {
         Position f = new Position(5,5);
         Position t = new Position(3,6);
 
-        validMoves.add(new Move(f, t));
+        //validMoves.add(new Move(f, t));
         return validMoves;
+    }
+    @Override
+    public String getImage() {
+        if(getColour() == PieceColour.WHITE) {
+            return "/ChessPieces/white-knight.png";
+        } else {
+            return "/ChessPieces/black-knight.png";
+        }
     }
 }

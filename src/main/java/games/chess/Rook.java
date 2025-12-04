@@ -65,4 +65,12 @@ public class Rook extends ChessPiece {
 //            //return this.position.getColumn();
 //        }
     }
+    @Override
+    public String getImage() {
+        if(getColour() == PieceColour.WHITE) {
+            return "/ChessPieces/white-rook.png";
+        } else {
+            return "/ChessPieces/black-rook.png";
+        }
+    }
 }
