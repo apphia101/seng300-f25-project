@@ -153,6 +153,30 @@ public class Chess implements Game {
     }
     public boolean isCheck() {
         // Checks if either king is in check based on the current state of the board
+        // Gets for all kings on the board
+        for (ChessPiece king : alivePieces){
+            if(king instanceof King){
+
+                Position position = king.getPosition(); // get position of the king
+                // Loops through all pieces on the board
+                for (ChessPiece piece : alivePieces){
+                    // Check valid moves of opponent pieces
+                    if(piece.getColour() != king.getColour()){
+                        ArrayList<Move> moves = piece.getValidMoves(board, piece.getPosition().getRow(), piece.getPosition().getColumn(), alivePieces);
+                        // Check if moves hits king position
+                        for(Move m : moves){
+
+                            int pieceRow = m.getTo().getRow();
+                            int pieceCol = m.getTo().getColumn();
+
+                            if(pieceRow == position.getRow() && pieceCol == position.getColumn()){
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
         return false;
     }
     public boolean isCheckMate() {
