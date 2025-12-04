@@ -2,6 +2,16 @@
 // Edited by Zeel (Sleep-deprived)
 // Changed SessionID from String->Int (coz Reasons)
 
+// This is the Authority for the session.
+// ITS THE SOURCE OF TRUTH (it knows the secret of One Piece)
+// It stores all active sessions
+// It stores all connected clients
+// It owns the real game state (Canon event)
+// Controls validation (apply move)
+// Notifies listeners when something changes
+// I made it look like network callbacks
+
+
 package network;
 
 import core_logic.Game;
@@ -146,4 +156,5 @@ public class GameServer {
     public void broadcastGame(Game game) { }
 
 }
+// True One Piece was the friends we made along the way
 

@@ -1,6 +1,16 @@
 // Game Session
 // Last edited by @ZEEL on 5:30 AM, 4th Dec :(
 // Pizzas?
+
+
+// Each session contains
+// Canon State (true board/game state)
+// Player (p1, p2)
+// current turn
+// finished/winner
+// apply move
+// Every client connected to this match would be reading from same shared object
+
 package network;
 
 import core_logic.Game;
