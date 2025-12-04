@@ -11,6 +11,14 @@ public class Board {
         this.rows = rows;
         this.columns = columns;
         grid = new BoardCell[this.rows][this.columns];
+
+        for (int i = 0; i < rows; i++) {
+            for (int j= 0; j < columns; j++) {
+                Position p = new Position(i, j);
+                this.grid[i][j] = new BoardCell(p);
+            }
+        }
+
     }
 
     // Methods
