@@ -12,7 +12,7 @@ public class Pawn extends ChessPiece {
     }
 
     @Override
-    public ArrayList<Move> getValidMoves(Board board) {
+    public ArrayList<Move> getValidMoves(Board board, ArrayList<ChessPiece> alivePieces) {
         return null;
     }
 }

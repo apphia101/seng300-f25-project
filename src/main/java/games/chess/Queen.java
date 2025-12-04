@@ -11,7 +11,7 @@ public class Queen extends ChessPiece {
     }
 
     @Override
-    public ArrayList<Move> getValidMoves(Board board) {
+    public ArrayList<Move> getValidMoves(Board board, ArrayList<ChessPiece> alivePieces) {
         ArrayList<Move> moves = new ArrayList<>();
 
         int r = this.position.getRow();

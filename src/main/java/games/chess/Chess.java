@@ -40,25 +40,37 @@ public class Chess implements Game {
         board = new Board(size, size);
     //WHITE PIECES
         Rook wlrook = new Rook(PieceColour.WHITE);
-        board.getCell(new Position(8, 0)).setPiece(wlrook);
-        alivePieces.add(wlrook);
-
         Rook wrrook = new Rook(PieceColour.WHITE);
-        board.getCell(new Position(0, 7)).setPiece(new Rook(PieceColour.WHITE));
+        board.getCell(new Position(7, 0)).setPiece(wlrook);
+        board.getCell(new Position(7, 7)).setPiece(wrrook);
+        alivePieces.add(wlrook);
         alivePieces.add(wrrook); // Continue for all pieces, check with others to check merge conflict
 
-        board.getCell(new Position(8, 1)).setPiece(new Knight(PieceColour.WHITE));
-        board.getCell(new Position(8, 6)).setPiece(new Knight(PieceColour.WHITE));
+        Knight wlknight = new Knight(PieceColour.WHITE);
+        Knight wrknight = new Knight(PieceColour.WHITE);
+        board.getCell(new Position(7, 1)).setPiece(wlknight);
+        board.getCell(new Position(7, 6)).setPiece(wrknight);
+        alivePieces.add(wlknight);
+        alivePieces.add(wrknight);
 
-        board.getCell(new Position(8, 2)).setPiece(new Bishop(PieceColour.WHITE));
-        board.getCell(new Position(8, 5)).setPiece(new Bishop(PieceColour.WHITE));
+        Bishop wlbishop = new Bishop(PieceColour.WHITE);
+        Bishop wrbishop = new Bishop(PieceColour.WHITE);
+        board.getCell(new Position(7, 2)).setPiece(wlbishop);
+        board.getCell(new Position(7, 5)).setPiece(wrbishop);
+        alivePieces.add(wlbishop);
+        alivePieces.add(wrbishop);
 
-
-        board.getCell(new Position(8, 3)).setPiece(new Queen(PieceColour.WHITE));
-        board.getCell(new Position(8, 4)).setPiece(new King(PieceColour.WHITE));
+        Queen whitequeen = new Queen(PieceColour.WHITE);
+        King whiteking = new King(PieceColour.WHITE);
+        board.getCell(new Position(7, 3)).setPiece(whitequeen);
+        board.getCell(new Position(7, 4)).setPiece(whiteking);
+        alivePieces.add(whitequeen);
+        alivePieces.add(whiteking);
 
         for(int i=0; i<8; i++){
-            board.getCell(new Position(7, i)).setPiece(new Pawn(PieceColour.WHITE));
+            Pawn pawn = new Pawn(PieceColour.WHITE);
+            board.getCell(new Position(6, i)).setPiece(pawn);
+            alivePieces.add(pawn);
         }
 
 

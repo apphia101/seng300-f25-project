@@ -65,4 +65,9 @@ public class King extends ChessPiece {
         }
         return moves;
     }
+
+    @Override
+    protected ArrayList<Move> getValidMoves(Board board) {
+        return null;
+    }
 }

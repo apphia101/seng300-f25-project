@@ -11,7 +11,7 @@ public class Bishop extends ChessPiece {
     }
 
     @Override
-    public ArrayList<Move> getValidMoves(Board board) {
+    public ArrayList<Move> getValidMoves(Board board, ArrayList<ChessPiece> alivePieces, int row, int col) {
         ArrayList<Move> moves = new ArrayList<>();
         // Get current position
         int row = this.position.getRow();
@@ -56,4 +56,7 @@ public class Bishop extends ChessPiece {
         }
         return moves;
     }
-}
+
+    public ArrayList<Move> getValidMoves(Board board) {
+        return null;
+    }

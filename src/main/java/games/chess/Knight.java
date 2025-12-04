@@ -13,7 +13,7 @@ public class Knight extends ChessPiece {
     }
 
     @Override
-    public ArrayList<Move> getValidMoves(Board board) {
+    public ArrayList<Move> getValidMoves(Board board, ArrayList<ChessPiece> alivePieces) {
         ArrayList<Move> validMoves = new ArrayList<>();
         Position f = new Position(5,5);
         Position t = new Position(3,6);
