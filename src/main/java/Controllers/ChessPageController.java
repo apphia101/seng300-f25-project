@@ -1,7 +1,9 @@
 package Controllers;
 
+import core_logic.*;
+import games.chess.Chess;
+import games.chess.ChessPiece;
 import javafx.animation.PauseTransition;
-import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -23,10 +25,11 @@ import javafx.animation.KeyFrame;
 
 
 public class ChessPageController {
-
+    private Chess chess;
+    private Board board;
     // For two-click selection
-    private Integer selectedRow = null;
-    private Integer selectedCol = null;
+    private Integer selectedRow = -1;
+    private Integer selectedCol = -1;
     private Rectangle selectedPiece = null;
     private Timeline dotAnimation;
 
@@ -45,6 +48,9 @@ public class ChessPageController {
     @FXML private VBox chatMessagesBox;
     @FXML private TextField chatInputField;
 
+//    Chess chess = new Chess();
+//    Board board = chess.getBoard();
+
     private static final int SIZE = 8;
     private static final double TILE_SIZE = 90;
     private Rectangle[][] squares = new Rectangle[SIZE][SIZE];
@@ -52,7 +58,10 @@ public class ChessPageController {
     @FXML
     public void initialize() {
         generateChessBoard();
-
+        chess = new Chess();
+        chess.initializeBoard();
+        //Chess chess = new Chess();
+        board = chess.getBoard();
         // board should not be interactable at the start
         if (chessGrid != null) {
             chessGrid.setDisable(true);
@@ -167,6 +176,10 @@ public class ChessPageController {
         // Put the image on the square
         cell.getChildren().add(imageView);
     }
+    public void removePiece(int row, int col) {
+        StackPane toCell = getCell(row, col);
+        toCell.getChildren().removeIf(n->n instanceof ImageView);
+    }
 
     // Move the piece's ImageView from one cell to another
     //TODO make it so you can only move your turns piece
@@ -205,66 +218,139 @@ public class ChessPageController {
     }
 
     // TODO make it send locations to chess code
+
     private void handleSquareClick(int row, int col) {
+        System.out.println("Clicked square at row " + row + ", col " + col);
+        // First click: store starting square
 
-        StackPane cell = getCell(row, col);
-
-        // Find piece (ImageView) in this cell, if any
-        Rectangle pieceInCell = null;
-        for (Node child : cell.getChildren()) {
-            if (child instanceof Rectangle iv) {
-                pieceInCell = iv;
-                break;
-            }
-        }
-
-        // FIRST CLICK: select FROM square (must have a piece)
-        if (selectedRow == null || selectedCol == null) {
-
-            if (pieceInCell == null) {
-                System.out.println("Clicked empty square at (" + row + ", " + col + "), nothing selected.");
-                return;
-            }
-
-            // remove highlight from previously selected piece
-            if (selectedPiece != null) {
-                selectedPiece.setEffect(null);
-            }
-
+        if (selectedRow == -1 || selectedCol == -1) {
             selectedRow = row;
             selectedCol = col;
-            selectedPiece = pieceInCell;
 
-            //  highlight the PIECE
-            DropShadow glow = new DropShadow();
-            glow.setColor(Color.RED);
-            glow.setRadius(25);
-            selectedPiece.setEffect(glow);
-
+            //   Position posFrom = new Position(row, col);
+            //  BoardCell cell = board.getCell(posFrom);
+            //maybe check if it's empty first*****
             System.out.println("Selected FROM square: (" + row + ", " + col + ")");
+
             return;
+
         }
 
-        // SECOND CLICK: TO square
+        // Second click: we now have FROM and TO
         int fromRow = selectedRow;
         int fromCol = selectedCol;
-        int toRow   = row;
-        int toCol   = col;
+        int toRow = row;
+        int toCol = col;
 
-        movePiece(fromRow, fromCol, toRow, toCol);
-        //TODO check for win
         System.out.println("Move from (" + fromRow + ", " + fromCol + ") to (" + toRow + ", " + toCol + ")");
 
-        // remove highlight from piece after move
-        if (selectedPiece != null) {
-            selectedPiece.setEffect(null);
-            selectedPiece = null;
+//        Position posFrom = new Position(fromRow, fromCol);
+//        Position posTo = new Position(toRow, toCol);
+        Position posFrom = new Position(fromRow,fromCol); //hardcoded to test stuff
+        Position posTo = new Position(toRow,toCol);
+        Move move = new Move(posFrom, posTo);
+        BoardCell cell = board.getCell(posFrom);
+
+        Piece piece = cell.getPiece();
+
+
+        ChessPiece chessPiece = (ChessPiece) piece;
+        if (!board.getCell(posTo).isEmpty()){
+            System.out.println("HELLO1111");
+            //first check if it's valid move. If valid:
+            if(chess.isValidMove(move)){
+                //place piece in new cell
+                System.out.println("HELLO");
+                removePiece(row, col);
+                placePiece(chessPiece.getImage(),row,col); //TODO removePiece currently removes everything. not just the piece#needs fixing
+                removePiece(fromRow, fromCol);
+                System.out.println(chessPiece.getImage());
+
+                //delete piece from original cell
+
+
+            } else {
+                System.out.println("BYE");
+            }
+
+
+
+        } else {
+            if(chess.isValidMove(move)) {
+                placePiece(chessPiece.getImage(), row, col);
+                System.out.println("BYE2");
+            }
+
         }
 
-        // reset for next selection
-        selectedRow = null;
-        selectedCol = null;
+
+
+
+        // Reset selection so the next click starts a new pair
+        selectedRow = -1;
+        selectedCol = -1;
     }
+
+    //    private void handleSquareClick(int row, int col) {
+//
+//        StackPane cell = getCell(row, col);
+//
+//        // Find piece (ImageView) in this cell, if any
+//        Rectangle pieceInCell = null;
+//        for (Node child : cell.getChildren()) {
+//            if (child instanceof Rectangle iv) {
+//                pieceInCell = iv;
+//                break;
+//            }
+//        }
+//
+//        // FIRST CLICK: select FROM square (must have a piece)
+//        if (selectedRow == null || selectedCol == null) {
+//
+//            if (pieceInCell == null) {
+//                System.out.println("Clicked empty square at (" + row + ", " + col + "), nothing selected.");
+//                return;
+//            }
+//
+//            // remove highlight from previously selected piece
+//            if (selectedPiece != null) {
+//                selectedPiece.setEffect(null);
+//            }
+//
+//            selectedRow = row;
+//            selectedCol = col;
+//            selectedPiece = pieceInCell;
+//
+//            //  highlight the PIECE
+//            DropShadow glow = new DropShadow();
+//            glow.setColor(Color.RED);
+//            glow.setRadius(25);
+//            selectedPiece.setEffect(glow);
+//
+//            System.out.println("Selected FROM square: (" + row + ", " + col + ")");
+//            return;
+//        }
+//
+//        // SECOND CLICK: TO square
+//        int fromRow = selectedRow;
+//        int fromCol = selectedCol;
+//        int toRow   = row;
+//        int toCol   = col;
+//
+//        movePiece(fromRow, fromCol, toRow, toCol);
+//        //TODO check for win
+//        System.out.println("Move from (" + fromRow + ", " + fromCol + ") to (" + toRow + ", " + toCol + ")");
+//
+//        // remove highlight from piece after move
+//        if (selectedPiece != null) {
+//            selectedPiece.setEffect(null);
+//            selectedPiece = null;
+//        }
+//
+//        // reset for next selection
+//        selectedRow = null;
+//        selectedCol = null;
+//    }
     //TODO MAKE IT CHECK IF MOVES LEGAL
     private Boolean checkMovePiece(int fromRow, int fromCol, int toRow, int toCol) {
 
@@ -278,6 +364,7 @@ public class ChessPageController {
     @FXML
     private void handleQueue(ActionEvent event) {
         // hide the queue button
+
         if (queueButton != null) {
             queueButton.setVisible(false);
             queueButton.setManaged(false);
@@ -327,19 +414,6 @@ public class ChessPageController {
             System.out.println("Queued! Chat opened.");
         });
         pause.play();
-
-        // safely show/enable the quitGame button after the scene is ready
-        Platform.runLater(() -> {
-            if (chessGrid == null || chessGrid.getScene() == null) return;
-            Node n = chessGrid.getScene().lookup("#quitGame");
-            if (n instanceof Button quitBtn) {
-                // make it visible and managed so layout and hit-testing work
-                quitBtn.setVisible(true);
-                quitBtn.setManaged(true);
-                // ensure it's enabled (not disabled by a parent or previous code)
-                quitBtn.setDisable(false);
-            }
-        });
     }
 
     @FXML
@@ -356,7 +430,3 @@ public class ChessPageController {
         chatInputField.clear();
     }
 }
-
-
-
-

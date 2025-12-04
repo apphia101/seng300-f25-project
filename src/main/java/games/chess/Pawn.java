@@ -12,6 +12,11 @@ public class Pawn extends ChessPiece {
     }
 
     @Override
+    public ArrayList<Move> getValidMoves(Board board, int row, int col) {
+        return null;
+    }
+
+    @Override
     public ArrayList<Move> getValidMoves(Board board) {
         return null;
     }
