@@ -11,7 +11,9 @@ public class GameSession {
     // Fields
     private final Player playerOne;
     private final Player playerTwo;
+
     private final int sessionId;
+
     private Game canonState;
     private Player winner;
     private Player currentTurn;
@@ -28,10 +30,17 @@ public class GameSession {
         this.finished = false;
     }
 
-    // Getters and setters
+    // ------------------------------------------------------------
+    // BASIC GETTERS
+    // ------------------------------------------------------------
+    public int getSessionId() {
+        return sessionId;
+    }
+
     public Player getPlayerOne() {
         return playerOne;
     }
+
     public Player getPlayerTwo() {
         return playerTwo;
     }
@@ -39,26 +48,38 @@ public class GameSession {
     public Game getCanonState() {
         return canonState;
     }
-    // "UpdateState" method
-    public void setCanonState(Game canonState) {
-        this.canonState = canonState;
+
+    public Player getCurrentTurn() {
+        return currentTurn;
     }
 
     public Player getWinner() {
         return winner;
     }
-    public void setWinner(Player winner) {
-        this.winner = winner;
+
+    public boolean isFinished() {
+        return finished;
     }
 
-    public int getSessionId() {
-        return sessionId;
+
+
+    // Getters and setters
+
+    // "UpdateState" method
+    public void setCanonState(Game newState) {
+        this.canonState = newState;
     }
 
-    public Player getCurrentTurn() {
-        return currentTurn;
+    public void setWinner(Player p) {
+        this.winner = p;
+        this.finished = true;
     }
-    public void setCurrentTurn(Player currentTurn) {
-        this.currentTurn = currentTurn;
+
+    public void swapTurn() {
+        currentTurn = (currentTurn == playerOne) ? playerTwo : playerOne;
+    }
+
+    public boolean containsPlayer(Player p) {
+        return p == playerOne || p == playerTwo;
     }
 }
