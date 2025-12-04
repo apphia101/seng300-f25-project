@@ -1,6 +1,7 @@
 package games.chess;
 
 import core_logic.*;
+import games.PieceColour;
 import network.GameSession;
 
 import java.util.ArrayList;
@@ -12,9 +13,12 @@ public class Chess implements Game {
     private Board board;
 
     // Constructor
+    public Chess() {
+        this.board = board;
+    }
+
     public Chess(Board board) {
         this.board = board;
-
         capturedPieces = new ArrayList<>();
         inCheck = false;
     }
@@ -34,7 +38,43 @@ public class Chess implements Game {
     }
     @Override
     public void initializeBoard() {
+        int size = 8; //8x8 chess board
+        board = new Board(size, size);
+    //WHITE PIECES
+        board.getCell(new Position(8, 0)).setPiece(new Rook(PieceColour.WHITE));
+        board.getCell(new Position(0, 7)).setPiece(new Rook(PieceColour.WHITE));
 
+        board.getCell(new Position(8, 1)).setPiece(new Knight(PieceColour.WHITE));
+        board.getCell(new Position(8, 6)).setPiece(new Knight(PieceColour.WHITE));
+
+        board.getCell(new Position(8, 2)).setPiece(new Bishop(PieceColour.WHITE));
+        board.getCell(new Position(8, 5)).setPiece(new Bishop(PieceColour.WHITE));
+
+
+        board.getCell(new Position(8, 3)).setPiece(new Queen(PieceColour.WHITE));
+        board.getCell(new Position(8, 4)).setPiece(new King(PieceColour.WHITE));
+
+        for(int i=0; i<8; i++){
+            board.getCell(new Position(7, i)).setPiece(new Pawn(PieceColour.WHITE));
+        }
+
+
+    //BLACK PIECES
+        board.getCell(new Position(0, 0)).setPiece(new Rook(PieceColour.BLACK));
+        board.getCell(new Position(0, 7)).setPiece(new Rook(PieceColour.BLACK));
+
+        board.getCell(new Position(0, 1)).setPiece(new Knight(PieceColour.BLACK));
+        board.getCell(new Position(0, 6)).setPiece(new Knight(PieceColour.BLACK));
+
+        board.getCell(new Position(0, 2)).setPiece(new Bishop(PieceColour.BLACK));
+        board.getCell(new Position(0, 5)).setPiece(new Bishop(PieceColour.BLACK));
+
+        board.getCell(new Position(0, 3)).setPiece(new Queen(PieceColour.BLACK));
+        board.getCell(new Position(0, 4)).setPiece(new King(PieceColour.BLACK));
+
+        for(int i=0; i<8; i++){
+            board.getCell(new Position(1, i)).setPiece(new Pawn(PieceColour.BLACK));
+        }
     }
     @Override
     public boolean updateBoard(Move move) {
@@ -76,6 +116,11 @@ public class Chess implements Game {
     }
 
     // Chess Methods
+    // Creates a default game with a standard 8x8 chess board to be used in GameLibrary
+    public static Chess createDefaultGame() {
+        Board defaultBoard = new Board(8, 8);
+        return new Chess(defaultBoard);
+    }
     public boolean isCheck() {
         // Checks if either king is in check based on the current state of the board
         return false;

@@ -15,4 +15,13 @@ public class King extends ChessPiece {
     public ArrayList<Move> getValidMoves(Board board) {
         return null;
     }
+
+    @Override
+    public String getImage() {
+        if(getColour() == PieceColour.WHITE) {
+            return "/ChessPieces/white-king.png";
+        } else {
+            return "/ChessPieces/black-king.png";
+        }
+    }
 }
