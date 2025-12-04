@@ -22,24 +22,38 @@ public class Leaderboard {
     // Return the unique instance
     public static synchronized Leaderboard getInstance() { return instance; }
 
+    // Getter and setter
+    public ArrayList<Player> getLeaderboardList() {
+        return leaderboard;
+    }
+    public void setLeaderboardList(ArrayList<Player> newLeaderboard) {
+        leaderboard = newLeaderboard;
+    }
+
+    // Methods
     public Player[] getTopTenPlayers() {
-        // add the top ten players in the leaderboard
+        // add the top ten players from the leaderboard into the array
 
         return topTenPlayers;
     }
 
     /**
-     *
+     * Points the Leaderboard field to a list of sorted Players
      * @param allPlayers: Map of players from the database
      */
     public void sortLeaderboard(HashMap<String, Player> allPlayers) {
-        // Get the list of players from the map
+        leaderboard = new ArrayList<>(allPlayers.values());
 
-        // Sort the list
-        leaderboard = mSort((ArrayList<Player>) allPlayers.values());
+        // Sort the list of players given from the map
+        leaderboard = mSort(leaderboard);
     }
 
-
+    /**
+     * Uses merge sort to sort a given list of players by their rating
+     * Returns back the given list if it is empty
+     * @param list: List of Player objects
+     * @return a sorted list of Players
+     */
     private ArrayList<Player> mSort(ArrayList<Player> list) {
         // Check if the base case has been reached; stop splitting
         if (list.size() <= 1) {
@@ -49,7 +63,7 @@ public class Leaderboard {
         // Split the list
         int mid = list.size() / 2;
         ArrayList<Player> left = new ArrayList<>(list.subList(0, mid));
-        ArrayList<Player> right = new ArrayList<>(list.subList(0, mid));
+        ArrayList<Player> right = new ArrayList<>(list.subList(mid, list.size()));
 
         // Split the sub-lists further
         left = mSort(left);
@@ -59,6 +73,7 @@ public class Leaderboard {
         return mSortMerge(left, right);
     }
 
+    // Merges two sub-lists and returns the sorted total list
     private ArrayList<Player> mSortMerge(ArrayList<Player> left, ArrayList<Player> right) {
         ArrayList<Player> mergedList = new ArrayList<>();
 
@@ -81,7 +96,7 @@ public class Leaderboard {
             mergedList.add(left.get(i++));
         }
         while (j < right.size()) {
-            mergedList.add(left.get(j++));
+            mergedList.add(right.get(j++));
         }
 
         // Return the sorted, merged list
