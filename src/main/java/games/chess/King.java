@@ -39,11 +39,11 @@ public class King extends ChessPiece {
                     // If piece is opponent piece
                     if(piece.getColour() != this.getColour()){
 
-                        // Check all moves for that piece
-                        // Need to get row and col for that piece somehow (hardcoded to test if anywork)
-                        // Position piecePosition = piece.position.getRow();
 
-                        for(Move move : piece.getValidMoves(board, 1, 1, alivePieces)) {
+                        int pieceRow = piece.getPosition().getRow();
+                        int pieceCol = piece.getPosition().getColumn();
+
+                        for(Move move : piece.getValidMoves(board, pieceRow, pieceCol, alivePieces)) {
                             // If one of those moves hits to position, King can't move there
                             if(move.getTo().equals(to)){
                                 protected_cell = true;

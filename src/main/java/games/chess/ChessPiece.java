@@ -3,6 +3,7 @@ package games.chess;
 import core_logic.Board;
 import core_logic.Move;
 import core_logic.Piece;
+import core_logic.Position;
 import games.PieceColour;
 
 import java.util.ArrayList;
@@ -24,6 +25,8 @@ public abstract class ChessPiece extends Piece {
     }
 
     public abstract ArrayList<Move> getValidMoves(Board board, int row, int col, ArrayList<ChessPiece> alivePieces);
+
+    public Position getPosition() {return position;}
 
     public abstract String getImage();
 }
