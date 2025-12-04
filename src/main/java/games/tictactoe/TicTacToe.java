@@ -10,12 +10,16 @@ public class TicTacToe implements Game {
     private Player Player2;
     private Player CurrentTurn;
 
+
+
     // Interface Methods
     @Override
     public GameSession startGame() {
         initializeBoard();
+        this.Player1 = new Player(1);
+        this.Player2 = new Player(2);
         GameSession session =new GameSession(Player1, Player2, null);
-        CurrentTurn = Player1;
+        this.CurrentTurn = Player1;
         return session;
     }
 
@@ -48,13 +52,12 @@ public class TicTacToe implements Game {
             }
             System.out.println();
         }
-
     }
 
 
     @Override
     public void initializeBoard() {
-        board = new Board(3, 3);
+        this.board = new Board(3, 3);
     }
 
     @Override
@@ -73,9 +76,10 @@ public class TicTacToe implements Game {
                 CurrentTurn = Player2;
             }
         }
-
         return true;
     }
+
+
     @Override
     public boolean isValidMove(Move move) {
 
@@ -201,5 +205,10 @@ public class TicTacToe implements Game {
         }
 
         return false;
+    }
+
+    //getter
+    public Board getBoard() {
+        return this.board;
     }
 }
