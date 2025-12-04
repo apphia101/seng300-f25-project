@@ -1,7 +1,13 @@
+// Game Server
+// Edited by Zeel (Sleep-deprived)
+// Changed SessionID from String->Int (coz Reasons)
+
 package network;
 
 import core_logic.Game;
 import core_logic.Player;
+import core_logic.Move;
+
 
 
 import auth.AuthenticationSystem;
@@ -11,16 +17,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 
-/**
- * Coordinator class
- * Handles local sessions, clients, and notifies listeners.
- */
+// Coordinator class
+// Handles local sessions, clients, and notifies listeners.
+
 
 public class GameServer {
     // Fields
     private HashMap<Integer, GameSession> activeSessions; // Map<sessionId, GameSession>
     private ArrayList<Client> connectedClients;
     private final ArrayList<Listeners> listeners;
+    // Changed sessionID from String to Integer to reduce dependencies and increase potential for future expansion
 
     // Singleton instance
     private static final GameServer instance = new GameServer();
@@ -35,9 +41,8 @@ public class GameServer {
         return instance;
     }
 
-    // -------------------------------
+
     // Listener support
-    // -------------------------------
     public void addListener(Listeners listener) {
         if (listener != null && !listeners.contains(listener)) listeners.add(listener);
     }
@@ -53,7 +58,7 @@ public class GameServer {
     private final AuthenticationSystem authenticationSystem = AuthenticationSystem.getInstance();
     private final Database database = Database.getInstance();
 
-    // -------------------------------
+    // ---------------
     // Client management
     // -------------------------------
     public boolean registerClient(Client client) {
@@ -68,7 +73,7 @@ public class GameServer {
         for (Listeners l : listeners) l.onClientDisconnected(client);
     }
 
-    // -------------------------------
+    // -------------------------------------------
     // Session management
     // -------------------------------
     public GameSession createSession(Player p1, Player p2, Game game) {
@@ -77,45 +82,68 @@ public class GameServer {
         return session;
     }
 
-    private GameSession findSessionById(int sessionId) {
+    public GameSession findSessionById(int sessionId) {
         return activeSessions.get(sessionId);
     }
 
 
 
     // Methods
-    public boolean authenticateClient(Client client) {
-        return true;
-    }
-    public boolean addPlayerToDB() {
-        return true;
-    }
-    public void sendGame(Game game) {
-        return;
-    }
-    public void receiveGame(Game game) {
-        return;
-    }
-
-    public void broadcastGame(Game game) {
-        return;
-    }
 
     private void listener(){
         return;
     }
 
 
-    // Takes the local game state of a client and the sessionId of its true game state,
-    // Then updates the true game state
-    public void updateGameState(int trueStateSessionId, Game updatedLocalState) {
 
+    // Game state updates
+    // Helper
+    private void notifyGameStateUpdate(int sessionId) {
+        for (Listeners l : listeners) {
+            l.onGameStateUpdated(sessionId);
+        }
     }
 
 
-    // Sends the updated true game state to the opponent client
+    public boolean playerMakeMove(int sessionId, Player actor, Move move) {
+        GameSession session = findSessionById(sessionId);
+        if (session == null) return false;
+
+        boolean success = session.applyMove(actor, move);
+
+        // Notify listeners about the updated state
+        notifyGameStateUpdate(sessionId);
+
+        return success;
+    }
+
+
     public void sendGameState(int sessionId) {
+        GameSession session = findSessionById(sessionId);
+        if (session == null) return;
 
+        for (Listeners l : listeners) {
+            l.onGameStateUpdated(sessionId);
+        }
     }
+
+// NOT IMPLEMENTED YET
+
+    // Authentication & DB stubs
+    // -------------------------------
+    public boolean authenticateClient(Client client) {
+        return true;
+    }
+
+    public boolean addPlayerToDB() {
+        return true;
+    }
+
+    public void sendGame(Game game) { }
+
+    public void receiveGame(Game game) { }
+
+    public void broadcastGame(Game game) { }
 
 }
+
