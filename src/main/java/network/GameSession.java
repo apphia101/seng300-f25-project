@@ -57,4 +57,8 @@ public class GameSession {
     public void setCurrentTurn(Player currentTurn) {
         this.currentTurn = currentTurn;
     }
+
+    public Player getLoser() {
+        return null;
+    }
 }

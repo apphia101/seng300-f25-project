@@ -41,22 +41,22 @@ public class Chess implements Game {
         int size = 8; //8x8 chess board
         board = new Board(size, size);
     //WHITE PIECES
-        board.getCell(new Position(8, 0)).setPiece(new Rook(PieceColour.WHITE));
-        board.getCell(new Position(0, 7)).setPiece(new Rook(PieceColour.WHITE));
+        board.getCell(new Position(7, 0)).setPiece(new Rook(PieceColour.WHITE));
+        board.getCell(new Position(7, 7)).setPiece(new Rook(PieceColour.WHITE));
 
-        board.getCell(new Position(8, 1)).setPiece(new Knight(PieceColour.WHITE));
-        board.getCell(new Position(8, 6)).setPiece(new Knight(PieceColour.WHITE));
+        board.getCell(new Position(7, 1)).setPiece(new Knight(PieceColour.WHITE));
+        board.getCell(new Position(7, 6)).setPiece(new Knight(PieceColour.WHITE));
 
-        board.getCell(new Position(8, 2)).setPiece(new Bishop(PieceColour.WHITE));
-        board.getCell(new Position(8, 5)).setPiece(new Bishop(PieceColour.WHITE));
+        board.getCell(new Position(7, 2)).setPiece(new Bishop(PieceColour.WHITE));
+        board.getCell(new Position(7, 5)).setPiece(new Bishop(PieceColour.WHITE));
 
 
-        board.getCell(new Position(8, 3)).setPiece(new Queen(PieceColour.WHITE));
-        board.getCell(new Position(8, 4)).setPiece(new King(PieceColour.WHITE));
+        board.getCell(new Position(7, 3)).setPiece(new Queen(PieceColour.WHITE));
+        board.getCell(new Position(7, 4)).setPiece(new King(PieceColour.WHITE));
 
-        for(int i=0; i<8; i++){
-            board.getCell(new Position(7, i)).setPiece(new Pawn(PieceColour.WHITE));
-        }
+        //for(int i=0; i<8; i++){
+           // board.getCell(new Position(7, i)).setPiece(new Pawn(PieceColour.WHITE));
+       // }
 
 
     //BLACK PIECES
@@ -82,7 +82,34 @@ public class Chess implements Game {
     }
     @Override
     public boolean isValidMove(Move move) {
-        return true;
+        System.out.println("CHESS1");
+        if (move == null) {
+            System.out.println("FALSE1");
+            return false;
+        }
+        System.out.println("CHESS2");
+        Position from = move.getFrom();
+//        if (from == null) {
+//            System.out.println("FALSE2");
+//            return false;
+//        }
+        System.out.println("CHESS3");
+        Piece piece = board.getCell(from).getPiece();
+
+        int currentRow = from.getRow();
+        int currentCol = from.getColumn();
+        for (Move m : piece.getValidMoves(board)) {
+//            Position position1 = new Position(7,3);
+//            Position position = new Position(5,3); //hardcoded to test stuff
+
+         //   Move move2 = new Move(position1, position);
+            System.out.println("LOOPING");
+            if (m.equals(move)) { //.equals works
+                System.out.println("returning true");
+                return true;
+            }
+        } //####MAIN ERROR NEED TO FIX TODO
+        return false;
     }
     @Override
     public Player checkWinner() {

@@ -55,6 +55,16 @@ public class Knight extends ChessPiece {
 //            //return this.position.getColumn();
 //        }
     }
+//
+//    @Override
+//    public ArrayList<Move> getValidMoves(Board board) {
+//        ArrayList<Move> validMoves = new ArrayList<>();
+//        Position f = new Position(5,5);
+//        Position t = new Position(3,6);
+//
+//        //validMoves.add(new Move(f, t));
+//        return validMoves;
+//    }
     @Override
     public String getImage() {
         if(getColour() == PieceColour.WHITE) {
