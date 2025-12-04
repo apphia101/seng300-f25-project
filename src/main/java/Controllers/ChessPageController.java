@@ -271,14 +271,17 @@ public class ChessPageController {
 
             } else {
                 System.out.println("BYE");
+
             }
 
 
 
         } else {
             if(chess.isValidMove(move)) {
-                placePiece(chessPiece.getImage(), row, col);
+
                 System.out.println("BYE2");
+                placePiece(chessPiece.getImage(),row,col); //TODO removePiece currently removes everything. not just the piece#needs fixing
+                removePiece(fromRow, fromCol);
             }
 
         }

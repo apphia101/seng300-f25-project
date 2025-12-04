@@ -35,22 +35,21 @@ public class Knight extends ChessPiece {
 
             //check bounds
             if (newRow < 0 || newRow >= 8 || newCol < 0 || newCol >= 8) continue;
-
             Position to = new Position(newRow, newCol);
             BoardCell cell = board.getCell(to);
             Piece p = board.getCell(to).getPiece();
-            if (p != null) {
-                //chesspiece p in order to get getColour later
-                ChessPiece chessPiece = (ChessPiece) p;
 
-                if (cell.isEmpty()) {//cell is empty
-                    moves.add(new Move(this.position, to, this));
-                } else if (!cell.isEmpty()){//piece is in cell that queen wants to move to -->capture
-                    //capture logic:
-                    if (chessPiece.getColour() != this.colour) { //capture piece
-                        moves.add(new Move(this.position, to, this));
-                        //TODO add this to captured pieces array^^^^^^
-                    }
+            //chesspiece p in order to get getColour later
+            ChessPiece chessPiece = (ChessPiece) p;
+            Position position = new Position(row, col);
+
+            if (cell.isEmpty()) {//cell is empty
+                moves.add(new Move(position, to));
+            } else if (!cell.isEmpty()){//piece is in cell that queen wants to move to -->capture
+                //capture logic:
+                if (chessPiece.getColour() != chessPiece.colour) { //capture piece
+                    moves.add(new Move(position, to));
+                    //TODO add this to captured pieces array^^^^^^
                 }
             }
         }
