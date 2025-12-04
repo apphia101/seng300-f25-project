@@ -11,16 +11,11 @@ public class Queen extends ChessPiece {
 
     @Override
     public ArrayList<Move> getValidMoves(Board board, int row, int col) {
-        return null;
-    }
-
-    @Override
-    public ArrayList<Move> getValidMoves(Board board) {
         ArrayList<Move> moves = new ArrayList<>();
 
 //
-        int r = this.position.getRow();
-        int c = this.position.getColumn();
+//        int r = this.position.getRow();
+//        int c = this.position.getColumn();
 //        System.out.println(r);
 //        System.out.println(c);
 //        //8 directions: N, NE, E, SE, S, SW, W, NW
@@ -89,5 +84,9 @@ public class Queen extends ChessPiece {
         } else {
             return "/ChessPieces/black-queen.png";
         }
+    }
+    @Override
+    public ArrayList<Move> getValidMoves(Board board) {
+        return null;
     }
 }
