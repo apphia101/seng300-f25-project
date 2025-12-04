@@ -1,6 +1,7 @@
 package Controllers;
 
 import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -326,6 +327,19 @@ public class ChessPageController {
             System.out.println("Queued! Chat opened.");
         });
         pause.play();
+
+        // safely show/enable the quitGame button after the scene is ready
+        Platform.runLater(() -> {
+            if (chessGrid == null || chessGrid.getScene() == null) return;
+            Node n = chessGrid.getScene().lookup("#quitGame");
+            if (n instanceof Button quitBtn) {
+                // make it visible and managed so layout and hit-testing work
+                quitBtn.setVisible(true);
+                quitBtn.setManaged(true);
+                // ensure it's enabled (not disabled by a parent or previous code)
+                quitBtn.setDisable(false);
+            }
+        });
     }
 
     @FXML
