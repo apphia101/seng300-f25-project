@@ -25,4 +25,10 @@ public class TicTacToePiece extends Piece {
     public TicTacToeSymbol getSymbol() {
         return symbol;
     }
+
+    @Override
+    public String toString() {
+        // enum TicTacToeSymbol.X / O -> "X" / "O"
+        return symbol.toString();
+    }
 }
