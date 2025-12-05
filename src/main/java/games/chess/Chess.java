@@ -222,7 +222,7 @@ public class Chess implements Game {
                 for (ChessPiece piece : alivePieces){
                     // Check valid moves of opponent pieces
                     if(piece.getColour() != king.getColour()){
-                        ArrayList<Move> moves = piece.getValidMoves(board, piece.getPosition().getRow(), piece.getPosition().getColumn(), alivePieces);
+                        ArrayList<Move> moves = piece.getAttackingMoves(board, piece.getPosition().getRow(), piece.getPosition().getColumn());
                         // Check if moves hits king position
                         for(Move m : moves){
 
@@ -239,9 +239,37 @@ public class Chess implements Game {
         }
         return false;
     }
+
+    public ArrayList<ChessPiece> isCheckArray(){
+        ArrayList<ChessPiece> pieces = new ArrayList<>();
+        for (ChessPiece piece : alivePieces){
+            if(piece instanceof King){
+                // somehow only add king that is being checked
+                Position position = piece.getPosition();
+
+                for (ChessPiece piece2 : alivePieces){
+                    if(piece2.getColour() != piece.getColour()){
+                        for(Move m : piece2.getAttackingMoves(board, position.getRow(), position.getColumn())){
+                            int pieceRow = m.getTo().getRow();
+                            int pieceCol = m.getTo().getColumn();
+                            if(pieceRow == position.getRow() && pieceCol == position.getColumn()){
+                                pieces.add(piece);
+                            }
+                        }
+                    }
+                }
+            }
+            if (pieces.size() != 0){
+                pieces.add(piece);
+            }
+        }
+        return pieces;
+    }
+
     public boolean isCheckMate() {
         return false;
     }
+
 
     public boolean isStalemate() {
         for(ChessPiece piece : alivePieces){
