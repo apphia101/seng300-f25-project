@@ -1,7 +1,7 @@
-package games;
+package games.go;
 
 import core_logic.*;
-import games.go.*;
+import games.PieceColour;
 import org.junit.Test;
 
 import java.io.ByteArrayOutputStream;
