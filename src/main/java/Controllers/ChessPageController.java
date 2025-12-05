@@ -264,7 +264,7 @@ public class ChessPageController {
             ChessPiece chessPieceNew = (ChessPiece) newPiece;
 
             //create Move
-            Move move = new Move(posFrom, posTo);
+            Move move = new Move(posFrom, posTo,chessPieceCurrent);
 
             if (board.getCell(posTo).isEmpty()) { //first click: Piece, second click: empty
                 if(chess.isValidMove(move)){
