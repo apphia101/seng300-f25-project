@@ -10,6 +10,11 @@ public class PassTracker {
     private Player lastPasser = null;
     private boolean lastWasPass = false;
 
+    /**
+     * record a pass by the given player
+     * @param player the player who passed
+     * @return true if both players have passed consecutively, false otherwise
+     */
     public boolean recordPass(Player player) {
         if (lastWasPass && lastPasser != null && !lastPasser.equals(player)) {
             // both players passed consecutively
@@ -23,6 +28,9 @@ public class PassTracker {
         }
     }
 
+    /**
+     * reset the pass tracker (e.g., after a non-pass move)
+     */
     public void reset() {
         lastWasPass = false;
         lastPasser = null;
