@@ -90,6 +90,7 @@ public class MatchmakingSystem {
      * Dequeues the first two players with matching rank of the given queue to create a match
      * @param queue: The queue to check
      * @return A gameSession with both players and the initial state of the game
+     * Returns a null pointer if the queue size is less than 2 or if no two players of the same rank are in the queue
      */
     public GameSession createMatch(Queue<Player> queue) {
         // Check if the given queue has at least two players
