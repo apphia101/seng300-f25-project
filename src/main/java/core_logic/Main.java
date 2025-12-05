@@ -26,6 +26,7 @@ public class Main {
         Client currentClient = null;
         GameSession activeSession = null;
 
+
         boolean running = true;
         boolean gameStarted = false;
         boolean loggedIn = false;
@@ -131,7 +132,10 @@ public class Main {
                             selectedGame = new Chess();
                             break;
                         case 2:
-//                            selectedGame = new Go();
+                            int userInput;
+
+                            Board selectedBoard = new Board(userInput, userInput);
+                            selectedGame = new Go(selectedBoard);
                             break;
                         case 3:
                             selectedGame = new TicTacToe();
@@ -156,6 +160,8 @@ public class Main {
                     }
                     break;
                 case IN_GAME:
+                    activeSession.getCanonState().displayBoard();
+                    Move playerMove = activeSession.getCanonState().validateMove(m)
                     break;
                 case WAITING:
                     break;
