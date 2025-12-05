@@ -271,6 +271,7 @@ public class ChessPageController {
 
                     newCell.setPiece(piece);
                     placePiece(chessPieceCurrent.getImage(),row,col);
+                    ((ChessPiece) piece).callMoveTo(posTo);
 
                     currentCell.removePiece();
                     removePiece(currentRow,currentCol);
