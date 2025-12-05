@@ -26,10 +26,11 @@ public final class AuthenticationSystem {
      */
     public boolean authenticate(String username, String password) {
         Database database = Database.getInstance();
-        HashMap <String, Player> players = database.getAllPlayers();
-        for (Map.Entry<String, Player> player : players.entrySet()) {
-            if (player.getKey().equals(username)) {
-                if (player.getValue().getPassword().equals(password)) {
+        HashMap <Integer, Player> players = database.getAllPlayers();
+
+        for (Map.Entry<Integer, Player> entry : players.entrySet()) {
+            if (entry.getValue().getUsername().equals(username)) {
+                if (entry.getValue().getPassword().equals(password)) {
                     return true;
                 }
             }
@@ -37,18 +38,35 @@ public final class AuthenticationSystem {
         return false;
     }
 
-    /**
-     * Checks if username exists in list of users
-     * @param users ArrayList<User>
-     * @param username String
-     * @return true if username does exist in list, false if not
-     */
-    public boolean checkExistingUsername(ArrayList<User> users, String username) {
-       for (User user : users) {
-           if (user.getUsername().equals(username)) {
-               return true;
-           }
-       }
-       return false;
+
+    public boolean checkExistingUsername(String username) {
+        Database database = Database.getInstance();
+        HashMap <Integer, Player> players = database.getAllPlayers();
+
+        // Check all existing players for a matching username
+        for (Map.Entry<Integer, Player> entry : players.entrySet()) {
+            if (entry.getValue().getUsername().equals(username)) {
+                return true; // username already exists
+            }
+        }
+
+        return false; // username doesn't already exist
+    }
+
+    // Register user
+    public User registerUser(String username, String password) {
+        Database database = Database.getInstance();
+
+        // Username and password cannot be null or empty
+        if (username == null || username.isEmpty() || password == null || password.isEmpty()) {return null;}
+
+        // Check if username already used
+        if (checkExistingUsername(username)) {return null;}
+
+        // Randomly generate a playerId of 5 digits
+        int playerId = (int)(Math.random() * 90000) + 10000;
+
+        // Return a pointer to the new player
+        return new Player(playerId, username, password);
     }
 }
