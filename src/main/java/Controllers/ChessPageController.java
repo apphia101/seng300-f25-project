@@ -241,6 +241,10 @@ public class ChessPageController {
         int fromCol = selectedCol;
         int toRow = row;
         int toCol = col;
+        Position currentPos = new Position(fromRow, fromCol);
+        Position newPos = new Position(toRow, toCol);
+        BoardCell cellCurrent = board.getCell(currentPos);
+        BoardCell cellNew = board.getCell(newPos);
 
         System.out.println("Move from (" + fromRow + ", " + fromCol + ") to (" + toRow + ", " + toCol + ")");
 
@@ -262,8 +266,14 @@ public class ChessPageController {
                 //place piece in new cell
                 System.out.println("HELLO");
                 removePiece(row, col);
-                placePiece(chessPiece.getImage(),row,col); //TODO removePiece currently removes everything. not just the piece#needs fixing
+                cellNew.removePiece();
+
+                placePiece(chessPiece.getImage(),row,col);
+                cellNew.setPiece(piece);
+
                 removePiece(fromRow, fromCol);
+                cellCurrent.removePiece();
+
                 System.out.println(chessPiece.getImage());
 
                 //delete piece from original cell
