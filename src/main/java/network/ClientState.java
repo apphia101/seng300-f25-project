@@ -5,5 +5,7 @@ public enum ClientState {
     HOME,   // This state would allow clients to select games, leaderboard,
     IN_GAME,
     WAITING, // SEND CHATS,
-    RESULTS
+    RESULTS,
+    HOME_LEADERBOARD,
+    HOME_GAME
 }

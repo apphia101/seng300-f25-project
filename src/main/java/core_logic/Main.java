@@ -1,8 +1,10 @@
 package core_logic;
 import auth.User;
+import leaderboard.*;
 import network.Client;
 import network.ClientState;
 import network.GameServer;
+import java.util.*;
 
 import java.util.Scanner;
 
@@ -61,16 +63,71 @@ public class Main {
                     System.out.println("Invalid username or password. Try again.");
                 }
             }
+        }
+        // Client 2
+        Player opponent = new Player(1, "Opponent", "Test1");
+        Client opponentClient = new Client(opponent);
 
-            // Client 2
-            Player opponent = new Player(1, "Opponent", "Test1");
-            Client opponentClient = new Client(opponent);
+        while (running) {
+            ClientState currentState = currentClient.getState();
+            switch (currentState) {
+                case HOME:
+                    int someRandomNumber = 0;
+                    switch (someRandomNumber){
+                        case 1:
+                            currentClient.setState(ClientState.HOME_LEADERBOARD);
+                            break;
+                        case 2:
+                            currentClient.setState(ClientState.HOME_GAME);
+                            break;
+                        case 3:
+                            System.out.println("Log Out BRUH");
+                            currentClient.disconnectFromServer();
+                            break;
+                        default:
+                            System.out.println("Invalid. Try again.");
+                            break;
 
+                    }
+                    break;
+                case HOME_LEADERBOARD:
+                    Leaderboard lb = Leaderboard.getInstance();
+                    ArrayList<Player> players = lb.getLeaderboardList();
 
+                    if (players.isEmpty()) {
+                        System.out.println("Leaderboard is empty.");
+                    } else {
+                        for (int i = 0; i < players.size(); i++) {
+                            Player p = players.get(i);
+                            // We can print out the players from the leaderboard
+                            // System.out.println((i+1) + ". " + p.getUsername() + " - Rating: " + p.getSkillRating());
+                        }
+                    }
 
-
-
-
+                    System.out.println("\n1. Back to Home");
+                    System.out.print("Choose an option: ");
+                    String lbChoice = sc.nextLine().trim();
+                    switch (lbChoice) {
+                        case "1":
+                            currentClient.setState(ClientState.HOME);
+                            break;
+                        default:
+                            System.out.println("Invalid choice, returning to HOME.");
+                            currentClient.setState(ClientState.HOME);
+                            break;
+                    }
+                    break;
+                case HOME_GAME:
+                    break;
+                case IN_GAME:
+                    break;
+                case WAITING:
+                    break;
+                case RESULTS:
+                    break;
+                default:
+                    currentState = ClientState.HOME;
+            }
         }
     }
 }
