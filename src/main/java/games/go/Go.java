@@ -90,6 +90,10 @@ public class Go implements Game {
 
         return null;
     }
+
+    /**
+     * ends the game, computes final scoring, and displays the result
+     */
     @Override
     public void endGame() {
         //compute final scoring when game ends
@@ -115,6 +119,9 @@ public class Go implements Game {
         System.out.println("Game ended. Score: " + lastScore);
     }
 
+    /**
+     * displays the board with territory markings
+     */
     public void displayTerritory() {
         if (board == null) {
             System.out.println("Board not initialized.");
@@ -161,6 +168,10 @@ public class Go implements Game {
         // summary line for territories (use last computed values)
         System.out.println("Territory - BLACK: " + lastBlackTerritory + " WHITE: " + lastWhiteTerritory);
     }
+
+    /**
+     * displays the current board state in the console
+     */
     @Override
     public void displayBoard() {
         if (board == null) {
@@ -202,6 +213,10 @@ public class Go implements Game {
             System.out.println();
         }
     }
+
+    /**
+     * initializes the board to a standard starting position for Go
+     */
     @Override
     public void initializeBoard() {
         //use 19x19 board for now
@@ -211,7 +226,14 @@ public class Go implements Game {
         this.lastScore = null;
     }
 
+    //ko rule tracking
     private Position koBanPosition = null;
+
+    /**
+     * updates the board state based on the provided move, applying Go rules including captures and Ko
+     * @param move what move the player is going to make
+     * @return true if the move was successful, false otherwise
+     */
     @Override
     public boolean updateBoard(Move move) {
         if (!isValidMove(move)) return false;
@@ -306,6 +328,12 @@ public class Go implements Game {
 
         return true;
     }
+
+    /**
+     * validates whether the provided move is legal according to Go rules
+     * @param move the move to validate
+     * @return true if the move is valid, false otherwise
+     */
     @Override
     public boolean isValidMove(Move move) {
         if (this.board == null || move == null) return false;
@@ -318,6 +346,11 @@ public class Go implements Game {
         return pm instanceof GoPiece;
         //additional rules (ko, superko) not implemented.
     }
+
+    /**
+     * checks for a winner based on the last computed score
+     * @return the winning player, or null if no winner yet
+     */
     @Override
     public Player checkWinner() {
         //return winner by lastScore if available
@@ -330,25 +363,44 @@ public class Go implements Game {
         return isValidMove(move);
     }
 
-    // Go Methods
-    //creates a default game with a standard 19x19 go board to be used in GameLibrary
+    // --- GO Methods ---
+
+    /**
+     * creates a default game with a standard 19x19 go board to be used in GameLibrary
+     */
     public static Go createDefaultGame() {
         Board defaultBoard = new Board(19, 19);
         return new Go(defaultBoard);
     }
+
+    /**
+     * handles a player passing their turn; if both players pass consecutively, the game ends
+     * @param player the player who is passing their turn
+     */
     public void passTurn(Player player) {
         if (player == null) return;
         boolean shouldEnd = this.passTracker.recordPass(player);
         if (shouldEnd) endGame();
     }
 
-    //simple accessor for captured pieces (may be populated by future logic)
+    /**
+     * gets the list of captured pieces so far in the game
+     * @return the list of captured Go pieces
+     */
     public ArrayList<GoPiece> getCapturedPieces() {
         return capturedPieces;
     }
 
+    /**
+     * gets the last computed score after the game ends
+     * @return the last computed Go score
+     */
     public GoScore getLastScore() { return lastScore; }
 
+
+    /**
+     * calculates the territory controlled by each player, excluding dead groups
+     */
     public void calculateTerritory() {
         Set<Position> deadPositions = new HashSet<>(deadGroups);
         int[] t = TerritoryCalculator.computeTerritory(this.board, deadPositions);
@@ -356,6 +408,9 @@ public class Go implements Game {
         this.lastWhiteTerritory = t[1];
     }
 
+    /**
+     * calculates the number of pieces captured by each player, including dead stones
+     */
     public void calculatePiecesCaptured() {
         int[] c = CapturedPiecesCounter.countCaptured(this.capturedPieces);
         int black = c[0];
@@ -367,7 +422,7 @@ public class Go implements Game {
             if (gp.getColour() == PieceColour.BLACK) white++;
             else if (gp.getColour() == PieceColour.WHITE) black++;
         }
-        // add dead stones as captured
+        //add dead stones as captured
         for (PieceColour colour : deadGroupColours) {
             if (colour == PieceColour.BLACK) white++;
             else if (colour == PieceColour.WHITE) black++;
@@ -377,8 +432,15 @@ public class Go implements Game {
         this.lastWhiteCaptured = white;
     }
 
-    //helper methods for group/liberty capture detection
+    // --- Helper methods for group/liberty capture detection ---
+
+    /**
+     * collects all connected stones of the same colour starting from the given position
+     * @param start the starting position
+     * @return a list of positions representing the connected group
+     */
     private ArrayList<Position> collectGroup(Position start) {
+        //breadth-first search to collect all connected stones of the same colour
         ArrayList<Position> group = new ArrayList<>();
         if (start == null) return group;
         BoardCell startCell = board.getCell(start);
@@ -387,6 +449,7 @@ public class Go implements Game {
         if (!(startPiece instanceof GoPiece)) return group;
         PieceColour colour = ((GoPiece) startPiece).getColour();
 
+        //uses BFS
         int rows = board.getRows();
         int cols = board.getColumns();
         boolean[][] visited = new boolean[rows][cols];
@@ -394,6 +457,7 @@ public class Go implements Game {
         stack.add(start);
         visited[start.getRow()][start.getColumn()] = true;
 
+        //explore the group
         while (!stack.isEmpty()) {
             Position p = stack.remove(stack.size()-1);
             group.add(p);
@@ -430,7 +494,7 @@ public class Go implements Game {
         boolean[][] counted = new boolean[rows][cols];
         int liberties = 0;
         int[][] deltas = {{-1,0},{1,0},{0,-1},{0,1}};
-        for (Position p : group) {
+        for (Position p : group) { //for each stone in the group, check neighbors
             int r = p.getRow();
             int c = p.getColumn();
             for (int[] d : deltas) {
@@ -450,6 +514,10 @@ public class Go implements Game {
         return liberties;
     }
 
+    /**
+     * removes a group of stones from the board and adds them to the captured pieces list
+     * @param group the group of positions representing the stones to remove
+     */
     private void removeGroup(ArrayList<Position> group) {
         for (Position p : group) {
             BoardCell cell = board.getCell(p);
@@ -462,7 +530,10 @@ public class Go implements Game {
         }
     }
 
-    //count existing stones on board: black, white
+    /**
+     * count existing stones on board: black, white
+     * @return an array [blackCount, whiteCount]
+     */
     private int[] countStonesOnBoard() {
         int black = 0;
         int white = 0;
@@ -484,6 +555,7 @@ public class Go implements Game {
         return new int[]{black, white};
     }
 
+    // --- getters for last computed territory ---
     public int getLastBlackTerritory() {
         return lastBlackTerritory;
     }
@@ -492,12 +564,19 @@ public class Go implements Game {
         return lastWhiteTerritory;
     }
 
+    // --- Dead group detection ---
+
     private final ArrayList<Position> deadGroups = new ArrayList<>();
     private final ArrayList<PieceColour> deadGroupColours = new ArrayList<>();
+
+    /**
+     * marks dead groups on the board by scanning all stones and checking for groups with zero liberties
+     */
     private void markDeadGroups() {
         deadGroups.clear();
         deadGroupColours.clear();
 
+        //scan entire board for dead groups
         for (int r = 0; r < board.getRows(); r++) {
             for (int c = 0; c < board.getColumns(); c++) {
                 Position pos = new Position(r, c);
