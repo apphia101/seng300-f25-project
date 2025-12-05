@@ -226,11 +226,16 @@ public class ChessPageController {
         if(waitingForFirstClick==true){
 
                 System.out.println("Clicked square at row " + row + ", col " + col);
-                //first segment of code (first click)
+            /**
+             * first segment of code (first click)
+             */
                 //get piece
             Position posFrom = new Position(row,col);
             BoardCell cell = board.getCell(posFrom);
-
+            if(cell.getPiece()==null) {
+                System.out.println("Your first click does not have a piece");
+                return;
+            }
                 Piece piece = cell.getPiece();//getting the piece in the cell
 
                 currentRow = row;
@@ -239,28 +244,33 @@ public class ChessPageController {
                 waitingForFirstClick = false;
         } else if (waitingForFirstClick==false) {
             System.out.println("second Clicked square at row " + row + ", col " + col);
-            //second segment of code (second click)
+            /**
+             * second segment of code (second click)
+             */
+
 
             //getting the first cell clicked
             Position posFrom = new Position(currentRow,currentCol);
             BoardCell currentCell = board.getCell(posFrom);
             Piece piece = currentCell.getPiece();
-            ChessPiece chessPiece = (ChessPiece) piece;
+            ChessPiece chessPieceCurrent = (ChessPiece) piece;
 
             //getting the second cell clicked
             Position posTo = new Position(row, col);
             BoardCell newCell = board.getCell(posTo);
+            Piece newPiece = newCell.getPiece();
+            ChessPiece chessPieceNew = (ChessPiece) newPiece;
 
             //create Move
             Move move = new Move(posFrom, posTo);
 
-            if (board.getCell(posTo).isEmpty()) {
+            if (board.getCell(posTo).isEmpty()) { //first click: Piece, second click: empty
 
                 if(chess.isValidMove(move)){
                     removePiece(row, col);
 
                     newCell.setPiece(piece);
-                    placePiece(chessPiece.getImage(),row,col);
+                    placePiece(chessPieceCurrent.getImage(),row,col);
 
                     currentCell.removePiece();
                     removePiece(currentRow,currentCol);
@@ -268,12 +278,29 @@ public class ChessPageController {
 
 
                 }
-            } else if (!board.getCell(posTo).isEmpty()) {
-                if(chess.isValidMove(move)){
-                    newCell.setPiece(piece);
-                    placePiece(chessPiece.getImage(),row,col);
-                    currentCell.removePiece();
-                    removePiece(row,col);
+            } else if (!board.getCell(posTo).isEmpty()) { //first click: Piece, second click: has a piece
+//                if(chess.isValidMove(move)){
+//                    newCell.setPiece(piece);
+//                    placePiece(chessPiece.getImage(),row,col);
+//                    currentCell.removePiece();
+//                    removePiece(row,col);
+//                }
+                if(currentRow == row && currentCol == col) { //if first and second click is the same cell
+                    System.out.println("You clicked the same cell twice");
+                    return;
+                } else if (chessPieceCurrent.getColour() == chessPieceNew.getColour()) { //if first and second piece are the same color
+                    System.out.println("You tried moving your piece into one of your pieces");
+                    return;
+                } else if (chessPieceCurrent.getColour() != chessPieceNew.getColour()) { //if first and second pieces are different color
+                    //capturing
+                    newCell.setPiece(piece); //placing piece on actual board
+
+                    removePiece(row,col); //remove picture of old piece on the new cell
+                    placePiece(chessPieceCurrent.getImage(),row,col); //placing image of the new piece on new cell
+
+                    currentCell.removePiece(); //removing piece on current cell because it moved
+                    removePiece(currentRow,currentCol);
+
                 }
 
             }
