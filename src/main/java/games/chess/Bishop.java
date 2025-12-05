@@ -32,22 +32,25 @@ public class Bishop extends ChessPiece {
                 if(newRow < 0 || newRow >= 8 || newColumn < 0 || newColumn >= 8){
                     break;
                 }
+                Position from = new Position(row, col);
+                BoardCell cellFrom = board.getCell(from);
+                ChessPiece me = (ChessPiece) cellFrom.getPiece();
 
                 Position to = new Position(newRow, newColumn);
                 BoardCell cell = board.getCell(to);
                 ChessPiece piece = (ChessPiece) cell.getPiece();
 
                 if (cell.isEmpty()){
-                    moves.add(new Move(this.position, to));
+                    moves.add(new Move(from, to));
                     continue;
                 }
 
-                if (piece.getColour() == colour) {
+                if (piece.getColour() == me.getColour()) {
                     break;
                 }
 
-                if(piece.getColour() != colour){
-                    moves.add(new Move(this.position, to));
+                if(piece.getColour() != me.getColour()) {
+                    moves.add(new Move(from, to));
                     break;
                 }
 
