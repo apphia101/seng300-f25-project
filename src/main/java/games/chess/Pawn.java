@@ -46,6 +46,7 @@ public class Pawn extends ChessPiece {
             Piece p = board.getCell(to).getPiece();
             //chesspiece p in order to get getColour later
             ChessPiece chessPiece = (ChessPiece) p;
+
             Position from = new Position(row, col);
 
             if (cell.isEmpty()) {//cell is empty
@@ -62,7 +63,8 @@ public class Pawn extends ChessPiece {
                 }
             } else if (!cell.isEmpty()){//piece is in cell that queen wants to move to -->capture
                 //capture logic:
-                if ((dir == 2||dir == 3) && chessPiece.getColour() != chessPiece.colour) { //capture piece
+                ChessPiece me = (ChessPiece) board.getCell(from).getPiece();
+                if ((dir == 2||dir == 3) && (me.getColour() != chessPiece.colour)) { //capture piece
                     moves.add(new Move(from, to));
                     //TODO add this to captured pieces array^^^^^^
                 }

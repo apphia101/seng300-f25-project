@@ -279,29 +279,26 @@ public class ChessPageController {
 
                 }
             } else if (!board.getCell(posTo).isEmpty()) { //first click: Piece, second click: has a piece
-//                if(chess.isValidMove(move)){
-//                    newCell.setPiece(piece);
-//                    placePiece(chessPiece.getImage(),row,col);
-//                    currentCell.removePiece();
-//                    removePiece(row,col);
-//                }
-                if(currentRow == row && currentCol == col) { //if first and second click is the same cell
-                    System.out.println("You clicked the same cell twice");
-                    return;
-                } else if (chessPieceCurrent.getColour() == chessPieceNew.getColour()) { //if first and second piece are the same color
-                    System.out.println("You tried moving your piece into one of your pieces");
-                    return;
-                } else if (chessPieceCurrent.getColour() != chessPieceNew.getColour()) { //if first and second pieces are different color
-                    //capturing
-                    newCell.setPiece(piece); //placing piece on actual board
+                if(chess.isValidMove(move)){
+                    if(currentRow == row && currentCol == col) { //if first and second click is the same cell
+                        System.out.println("You clicked the same cell twice");
+                        return;
+                    } else if (chessPieceCurrent.getColour() == chessPieceNew.getColour()) { //if first and second piece are the same color
+                        System.out.println("You tried moving your piece into one of your pieces");
+                        return;
+                    } else if (chessPieceCurrent.getColour() != chessPieceNew.getColour()) { //if first and second pieces are different color
+                        //capturing
+                        newCell.setPiece(piece); //placing piece on actual board
 
-                    removePiece(row,col); //remove picture of old piece on the new cell
-                    placePiece(chessPieceCurrent.getImage(),row,col); //placing image of the new piece on new cell
+                        removePiece(row,col); //remove picture of old piece on the new cell
+                        placePiece(chessPieceCurrent.getImage(),row,col); //placing image of the new piece on new cell
 
-                    currentCell.removePiece(); //removing piece on current cell because it moved
-                    removePiece(currentRow,currentCol);
+                        currentCell.removePiece(); //removing piece on current cell because it moved
+                        removePiece(currentRow,currentCol);
 
+                    }
                 }
+
 
             }
 

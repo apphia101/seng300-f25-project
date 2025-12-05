@@ -2,6 +2,7 @@ package games.chess;
 
 import core_logic.*;
 import games.PieceColour;
+import javafx.geometry.Pos;
 
 import java.util.ArrayList;
 
@@ -47,7 +48,9 @@ public class Knight extends ChessPiece {
                 moves.add(new Move(position, to));
             } else if (!cell.isEmpty()){//piece is in cell that queen wants to move to -->capture
                 //capture logic:
-                if (chessPiece.getColour() != chessPiece.colour) { //capture piece
+                Position from = new Position(row, col);
+                ChessPiece me = (ChessPiece) board.getCell(from).getPiece();
+                if (me.getColour() != chessPiece.getColour()) { //capture piece
                     moves.add(new Move(position, to));
                     //TODO add this to captured pieces array^^^^^^
                 }
