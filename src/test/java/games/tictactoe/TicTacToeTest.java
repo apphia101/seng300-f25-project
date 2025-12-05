@@ -4,18 +4,16 @@ import core_logic.*;
 import network.GameSession;
 import org.junit.jupiter.api.BeforeEach;
 
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class TicTacToeTest {
 
     private TicTacToe game;
+    private final Board board = new Board(3, 3);
 
     @BeforeEach
     void setUp() {
-        game = new TicTacToe();
+        game = new TicTacToe(board);
     }
 
 
@@ -67,7 +65,7 @@ class TicTacToeTest {
     void updateBoard() {
         // should place piece and switch turn
         // set up
-        TicTacToe game = new TicTacToe();
+        TicTacToe game = new TicTacToe(board);
         GameSession session = game.startGame();
         // place X at 0,0
         Move move = new Move(null,
@@ -123,7 +121,7 @@ class TicTacToeTest {
 
     @org.junit.jupiter.api.Test
     void checkLineWin() {
-        TicTacToe game = new TicTacToe();
+        TicTacToe game = new TicTacToe(board);
         game.startGame();
         BoardCell[][] grid = game.getBoard().getBoard();
         grid[0][0].setPiece(new TicTacToePiece(TicTacToeSymbol.X));
@@ -136,7 +134,7 @@ class TicTacToeTest {
 
     @org.junit.jupiter.api.Test
     void checkDiagonalWin() {
-        TicTacToe game = new TicTacToe();
+        TicTacToe game = new TicTacToe(board);
         game.startGame();
         BoardCell[][] grid = game.getBoard().getBoard();
         grid[0][0].setPiece(new TicTacToePiece(TicTacToeSymbol.X));

@@ -19,10 +19,10 @@ public class MatchmakingSystemTest {
     Player p3 = new Player(34612, "", "");
     Player p4 = new Player(78340, "", "");
     Board board = new Board(8, 8);
-    Board board2 = new Board(13, 13);
+    Board board2 = new Board(3, 3);
     Chess chess = new Chess(board);
-    TicTacToe ttt = new TicTacToe();
-    Go go = new Go(board2);
+    TicTacToe ttt = new TicTacToe(board2);
+    Go go = new Go();
 
     @BeforeEach
     void setup() {

@@ -19,8 +19,8 @@ public class TicTacToe implements Game {
     @Override
     public GameSession startGame() {
        initializeBoard();
-        this.Player1 = new Player(1); // which method if for playerID generated
-        this.Player2 = new Player(2);
+        this.Player1 = new Player(1, "", ""); // which method if for playerID generated
+        this.Player2 = new Player(2, "", "");
         GameSession session =new GameSession(Player1, Player2, null);
         this.CurrentTurn = Player1;
         return session;
@@ -32,8 +32,6 @@ public class TicTacToe implements Game {
     /**
      * Displays the TicTacToe board in the console.
      * Shows each cell's symbol (X/O) or "_" if empty.
-     * @param: This method takes no parameters.
-     * @return: void No value is returned.
      */
     @Override
     public void displayBoard() {
@@ -118,8 +116,6 @@ public class TicTacToe implements Game {
     /**
      * Determines if there is a winner or draw.
      * Checks line and diagonal wins, or returns null if no winner and board not full.
-     *
-     * @param: This method takes no parameters.
      * @return Player who won, or null if no winner yet or draw state detected.
      */
     @Override

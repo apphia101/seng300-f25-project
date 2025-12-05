@@ -34,18 +34,6 @@ public class Board {
     }
 
     public BoardCell getCell(Position pos) {
-
-        int r = pos.getRow();
-        int c = pos.getColumn();
-
-        if (r < 0 || r >= this.rows || c < 0 || c >= this.columns) {
-            return null;  // or throw a new an exception?
-        }
-        // return cell at that position
-        return this.grid[r][c];
-    }
-
-    public BoardCell getCell(Position pos) {
         int r = pos.getRow();
         int c = pos.getColumn();
 
