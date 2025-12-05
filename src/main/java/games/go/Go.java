@@ -36,28 +36,11 @@ public class Go implements Game {
         this.passTracker = new PassTracker();
     }
 
-    //listener registration
-    public void addBoardChangeListener(BoardChangeListener l) {
-        if (l == null) return;
-        listeners.add(l);
-    }
-    public void removeBoardChangeListeners(BoardChangeListener l) {
-        listeners.remove(l);
-    }
-    private void notifyBoardChanged() {
-        for (BoardChangeListener l : new ArrayList<>(listeners)) {
-            try {
-                l.onBoardChanged(this);
-            } catch (Exception ignored) {}
-        }
-    }
-
     // Interface Methods
     @Override
     public GameSession startGame() {
         //initialize basic game state and notify UI; attempt to create a GameSession if available.
         initializeBoard();
-        notifyBoardChanged();
 
         Class<?> gsClass = GameSession.class;
         try {
@@ -130,7 +113,6 @@ public class Go implements Game {
 
         //print a summary for now (UI/controller can query getLastScore())
         System.out.println("Game ended. Score: " + lastScore);
-        notifyBoardChanged();
     }
 
     public void displayTerritory() {
@@ -227,7 +209,6 @@ public class Go implements Game {
         this.capturedPieces.clear();
         this.passTracker.reset();
         this.lastScore = null;
-        notifyBoardChanged();
     }
 
     private Position koBanPosition = null;
@@ -318,7 +299,6 @@ public class Go implements Game {
         calculateTerritory();
         markDeadGroups();
         this.passTracker.reset();
-        notifyBoardChanged();
 
         //update generic history
         lastMovePosition = to;
@@ -360,7 +340,6 @@ public class Go implements Game {
         if (player == null) return;
         boolean shouldEnd = this.passTracker.recordPass(player);
         if (shouldEnd) endGame();
-        notifyBoardChanged();
     }
 
     //simple accessor for captured pieces (may be populated by future logic)
