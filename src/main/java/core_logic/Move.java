@@ -100,8 +100,8 @@ public class Move {
 
     }
 //
-//    @Override
-//    public int hashCode() {
-//        return Objects.hash(from, to);
-//    }
+    @Override
+    public int hashCode() {
+        return Objects.hash(from, to);
+    }
 }

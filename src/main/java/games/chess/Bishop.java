@@ -16,7 +16,7 @@ public class Bishop extends ChessPiece {
         // Get current position
 
 
-        // 4 directions (NE, NW, SW, SE)
+        // 4 directions (SE, NE, SW, NW)
         int[] drow = {1, -1, -1, 1};
         int[] dcol = {1, 1, -1, -1};
 
@@ -29,28 +29,28 @@ public class Bishop extends ChessPiece {
                 newRow += drow[dir];
                 newColumn += dcol[dir];
 
-                if(newRow >= 0 && newRow < 8 && newColumn >= 0 && newColumn < 8){
+                if(newRow < 0 || newRow >= 8 || newColumn < 0 || newColumn >= 8){
                     break;
                 }
 
                 Position to = new Position(newRow, newColumn);
                 BoardCell cell = board.getCell(to);
-                Piece p = cell.getPiece();
-                if (p != null) {
-                    ChessPiece chessPiece = (ChessPiece) p;
+                ChessPiece piece = (ChessPiece) cell.getPiece();
 
-                    if (cell.isEmpty()){
-                        moves.add(new Move(this.position, to, this));
-                    }
-
-                    if (chessPiece.getColour() == colour) {
-                        break;
-                    }
-                    else{
-                        moves.add(new Move(this.position, to, this));
-                        break;
-                    }
+                if (cell.isEmpty()){
+                    moves.add(new Move(this.position, to));
+                    continue;
                 }
+
+                if (piece.getColour() == colour) {
+                    break;
+                }
+
+                if(piece.getColour() != colour){
+                    moves.add(new Move(this.position, to));
+                    break;
+                }
+
             }
         }
         return moves;
