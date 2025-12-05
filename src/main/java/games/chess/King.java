@@ -90,6 +90,11 @@ public class King extends ChessPiece {
         return null;
     }
 
+    @Override
+    public ArrayList<Move> getAttackingMoves(Board board, int row, int col){
+        return null;
+    }
+
 //    @Override
 //    public ArrayList<Move> getValidMoves(Board board) {
 //        return null;
