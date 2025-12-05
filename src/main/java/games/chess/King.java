@@ -25,6 +25,9 @@ public class King extends ChessPiece {
             if (newRow < 0 || newRow >= 8 || newColumn < 0 || newColumn >= 8) {
                 continue;
             }
+            Position from = new Position(row, col);
+            BoardCell cellFrom = board.getCell(from);
+            ChessPiece me = (ChessPiece) cellFrom.getPiece();
 
             Position to = new Position(newRow, newColumn);
             BoardCell cell = board.getCell(to);
@@ -35,12 +38,12 @@ public class King extends ChessPiece {
             // Loops through all pieces on board
             for(ChessPiece chessPiece : alivePieces) {
                 // If piece is own piece
-                if(chessPiece.getClass() == King.class && chessPiece.getColour() == this.getColour()) {
+                if(chessPiece.getClass() == King.class && chessPiece.getColour() == me.getColour()) {
                     continue;
                 }
 
                 // If piece is opponent piece
-                if (chessPiece.getColour() != this.getColour()) {
+                if (chessPiece.getColour() != me.getColour()) {
 
                     int pieceRow = chessPiece.getPosition().getRow();
                     int pieceCol = chessPiece.getPosition().getColumn();
@@ -59,15 +62,15 @@ public class King extends ChessPiece {
             }
 
             if(cell.isEmpty()){
-                moves.add(new Move(this.position, to, this));
+                moves.add(new Move(from, to));
                 continue;
             }
 
-            if (piece.getColour() == this.getColour()) {
+            if (piece.getColour() == me.getColour()) {
                 continue;
             }
 
-            moves.add(new Move(this.position, to, this));
+            moves.add(new Move(from, to));
         }
         return moves;
     }

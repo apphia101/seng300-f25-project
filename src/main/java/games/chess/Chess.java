@@ -105,11 +105,32 @@ public class Chess implements Game {
 
 
     //BLACK PIECES
-        board.getCell(new Position(0, 0)).setPiece(new Rook(PieceColour.BLACK));
-        board.getCell(new Position(0, 7)).setPiece(new Rook(PieceColour.BLACK));
+//        board.getCell(new Position(0, 0)).setPiece(new Rook(PieceColour.BLACK));
+        Rook brook1 = new Rook(PieceColour.BLACK);
+        Position brook1p = new Position(0, 0);
+        brook1.callMoveTo(brook1p);
+        board.getCell(brook1p).setPiece(brook1);
+        alivePieces.add(brook1);
 
-        board.getCell(new Position(0, 1)).setPiece(new Knight(PieceColour.BLACK));
-        board.getCell(new Position(0, 6)).setPiece(new Knight(PieceColour.BLACK));
+//        board.getCell(new Position(0, 7)).setPiece(new Rook(PieceColour.BLACK));
+        Rook brook2 = new Rook(PieceColour.BLACK);
+        Position brook2p = new Position(0, 7);
+        brook2.callMoveTo(brook2p);
+        board.getCell(brook2p).setPiece(brook2);
+        alivePieces.add(brook2);
+
+//        board.getCell(new Position(0, 1)).setPiece(new Knight(PieceColour.BLACK));
+        Knight bknight1 = new Knight(PieceColour.BLACK);
+        Position bknight1p = new Position(0, 1);
+        bknight1.callMoveTo(bknight1p);
+        board.getCell(bknight1p).setPiece(bknight1);
+        alivePieces.add(bknight1);
+//        board.getCell(new Position(0, 6)).setPiece(new Knight(PieceColour.BLACK));
+        Knight bknight2 = new Knight(PieceColour.BLACK);
+        Position bknight2p = new Position(0, 6);
+        bknight2.callMoveTo(bknight2p);
+        board.getCell(bknight2p).setPiece(bknight2);
+        alivePieces.add(bknight2);
 
         Bishop bbishop1 = new Bishop(PieceColour.BLACK);
         Position bbishop1p = new Position(0, 2);
