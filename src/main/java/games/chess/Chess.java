@@ -242,7 +242,16 @@ public class Chess implements Game {
     public boolean isCheckMate() {
         return false;
     }
+
     public boolean isStalemate() {
-        return false;
+        for(ChessPiece piece : alivePieces){
+            // Need to get color of current turn
+            if(piece.getColour() == PieceColour.WHITE){
+                if(piece.getValidMoves(board, piece.getPosition().getRow(), piece.getPosition().getColumn(), alivePieces).size() != 0){
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 }
