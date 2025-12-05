@@ -1,7 +1,6 @@
-package games.go;
+package games;
 
 import core_logic.*;
-import games.PieceColour;
 import games.go.*;
 import org.junit.Test;
 
