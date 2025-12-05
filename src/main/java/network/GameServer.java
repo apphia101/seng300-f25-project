@@ -92,15 +92,6 @@ public class GameServer {
     }
 
 
-
-    // Methods
-
-    private void listener(){
-        return;
-    }
-
-
-
     // Game state updates
     // Helper
     private void notifyGameStateUpdate(int sessionId) {
@@ -141,12 +132,11 @@ public class GameServer {
 
     // Authentication & DB stubs
     // -------------------------------
-    public boolean authenticateClient(Client client) {
-        Player localPlayer = client.getLocalPlayer();
-        String username = localPlayer.getUsername();
-        String password = localPlayer.getPassword();
-
+    public boolean authenticate(String username, String password) {
         return authenticationSystem.authenticate(username, password);
+    }
+    public Player registerPlayer(String username, String password) {
+        return registerPlayer(username, password);
     }
 
     public boolean addPlayerToDB() {
