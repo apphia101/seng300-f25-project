@@ -70,7 +70,8 @@ public class GoTests {
         GoPiece whitePiece = new GoPiece(PieceColour.WHITE);
 
         Move move = new Move(to, whitePiece);
-        Go game = new Go(board);
+        Go game = new Go();
+        game.setBoard(board);
 
         boolean result = game.updateBoard(move);
         assertTrue("updateBoard should place a stone for placement moves", result);
@@ -103,7 +104,8 @@ public class GoTests {
         board.getCell(new Position(4, 4)).setPiece(blackPiece);
         board.getCell(new Position(2, 2)).setPiece(whitePiece);
 
-        Go game = new Go(board);
+        Go game = new Go();
+        game.setBoard(board);
 
         String expectedDisplay =
                 "    A B C D E F G H I\n" +
@@ -135,7 +137,8 @@ public class GoTests {
     @Test
     public void testGoUpdateBoardPlacesStone() {
         Board board = new Board(19, 19);
-        Go game = new Go(board);
+        Go game = new Go();
+        game.setBoard(board);
         Position to = new Position(10, 10);
         GoPiece blackPiece = new GoPiece(PieceColour.BLACK);
 
@@ -154,7 +157,8 @@ public class GoTests {
     @Test
     public void testGoUpdateBoardRejectsOccupiedCell() {
         Board board = new Board(19, 19);
-        Go game = new Go(board);
+        Go game = new Go();
+        game.setBoard(board);
         Position to = new Position(5, 5);
         GoPiece whitePiece = new GoPiece(PieceColour.WHITE);
         GoPiece blackPiece = new GoPiece(PieceColour.BLACK);
@@ -186,7 +190,8 @@ public class GoTests {
         board.getCell(new Position(7, 8)).setPiece(whitePiece);
         board.getCell(new Position(8, 7)).setPiece(whitePiece);
 
-        Go game = new Go(board);
+        Go game = new Go();
+        game.setBoard(board);
 
         game.calculateTerritory();
         int blackTerritory = game.getLastBlackTerritory();
@@ -200,7 +205,8 @@ public class GoTests {
     @Test
     public void testGoGameEndByPass() {
         Board board = new Board(19, 19);
-        Go game = new Go(board);
+        Go game = new Go();
+        game.setBoard(board);
         GoPiece black = new GoPiece(PieceColour.BLACK);
         GoPiece white = new GoPiece(PieceColour.WHITE);
 

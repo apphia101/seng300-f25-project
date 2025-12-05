@@ -30,7 +30,7 @@ public class Go implements Game {
     private final PassTracker passTracker; //replaces manual consecutivePasses/lastPasser
 
     // Constructor
-    public Go(Board board) {
+    public Go() {
         this.board = board;
         this.capturedPieces = new ArrayList<>();
         this.passTracker = new PassTracker();
@@ -369,8 +369,9 @@ public class Go implements Game {
      * creates a default game with a standard 19x19 go board to be used in GameLibrary
      */
     public static Go createDefaultGame() {
-        Board defaultBoard = new Board(19, 19);
-        return new Go(defaultBoard);
+        Go g = new Go();
+        g.setBoard(new Board(19, 19));
+        return g;
     }
 
     /**
@@ -555,15 +556,6 @@ public class Go implements Game {
         return new int[]{black, white};
     }
 
-    // --- getters for last computed territory ---
-    public int getLastBlackTerritory() {
-        return lastBlackTerritory;
-    }
-
-    public int getLastWhiteTerritory() {
-        return lastWhiteTerritory;
-    }
-
     // --- Dead group detection ---
 
     private final ArrayList<Position> deadGroups = new ArrayList<>();
@@ -597,6 +589,20 @@ public class Go implements Game {
                 }
             }
         }
+    }
+
+    // --- Setters ---
+    public void setBoard(Board board) {
+        this.board = board;
+    }
+
+    // --- Getters ---
+    public int getLastBlackTerritory() {
+        return lastBlackTerritory;
+    }
+
+    public int getLastWhiteTerritory() {
+        return lastWhiteTerritory;
     }
 
 }

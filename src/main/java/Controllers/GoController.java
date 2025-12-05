@@ -304,7 +304,8 @@ public class GoController {
     private void initModelBoard(int size) {
         // create the board and Go model
         modelBoard = new Board(size, size);
-        game = new Go(modelBoard);
+        game = new Go();
+        game.setBoard(modelBoard);
 
         //create dummy Player objects for the two sides
         localPlayer = new Player(1, UserSession.getUsername(), ""); // local user
