@@ -133,4 +133,8 @@ public class GameSession {
         void onSessionFinished(GameSession session,
                                Player winner);
     }
+
+    public Player getLoser() {
+        return null;
+    }
 }

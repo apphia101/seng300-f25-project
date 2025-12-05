@@ -10,9 +10,10 @@ public class TicTacToe implements Game {
     private Player Player2;
     private Player CurrentTurn;
 
-
-
-
+    // Constructor
+    public TicTacToe(Board board) {
+        this.board = board;
+    }
 
     // Interface Methods
     @Override
@@ -24,7 +25,6 @@ public class TicTacToe implements Game {
         this.CurrentTurn = Player1;
         return session;
     }
-
 
     @Override
     public void endGame() {}
@@ -61,7 +61,6 @@ public class TicTacToe implements Game {
         }
     }
 
-
     @Override
     public void initializeBoard() {
         this.board = new Board(3, 3);
@@ -93,7 +92,6 @@ public class TicTacToe implements Game {
         return true;
     }
 
-
     /**
      * Checks if a given move is valid for TicTacToe.
      * Conditions: board exists, destination exists, cell not occupied, piece is TicTacToePiece.
@@ -116,7 +114,6 @@ public class TicTacToe implements Game {
 
         return true;
     }
-
 
     /**
      * Determines if there is a winner or draw.
@@ -142,10 +139,13 @@ public class TicTacToe implements Game {
         return false;
     }
 
-
-
-
     // TicTacToe Methods
+    // Creates a default game with a standard 3x3 tictactoe board to be used in GameLibrary
+    public static TicTacToe createDefaultGame() {
+        Board defaultBoard = new Board(3, 3);
+        return new TicTacToe(defaultBoard);
+    }
+
     /**
      * Checks if there is a winning line in any row or column.
      * A win occurs when three same TicTacToe symbols align in a row or column.
@@ -185,8 +185,6 @@ public class TicTacToe implements Game {
         return false;
     }
 
-
-
     /**
      * Checks if either diagonal of the board contains a winning match.
      * Evaluates both main and anti-diagonals for three matching symbols.
@@ -201,7 +199,7 @@ public class TicTacToe implements Game {
         Piece p2 = g[1][1].getPiece();
         Piece p3 = g[2][2].getPiece();
 
-        // main
+        // main diagonal
         if (p1 instanceof TicTacToePiece &&
                 p2 instanceof TicTacToePiece &&
                 p3 instanceof TicTacToePiece) {
@@ -214,7 +212,6 @@ public class TicTacToe implements Game {
                 return true;
             }
         }
-
 
         // anti diagonal
         p1 = g[0][2].getPiece();
