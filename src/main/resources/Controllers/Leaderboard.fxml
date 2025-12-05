@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.text.Text?>
+
+<BorderPane xmlns="http://javafx.com/javafx/25"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="Controllers.LeaderboardController">
+
+    <!-- Top: shared headbar -->
+    <top>
+        <fx:include source="Headbar.fxml"/>
+    </top>
+
+    <!-- Center: three boxes, each with its own list -->
+    <center>
+        <VBox alignment="TOP_CENTER" spacing="20" style="-fx-padding: 20;">
+
+            <HBox alignment="CENTER" spacing="20">
+                <children>
+
+                    <!-- Chess box -->
+                    <StackPane prefWidth="250" prefHeight="250"
+                               style="-fx-background-color: #ffffff;
+                                      -fx-background-radius: 10;
+                                      -fx-border-color: #cccccc;
+                                      -fx-border-radius: 10;
+                                      -fx-border-width: 2;">
+                        <children>
+                            <VBox alignment="TOP_CENTER" spacing="8" style="-fx-padding: 10;">
+                                <children>
+                                    <Text text="Chess"
+                                          style="-fx-font-size: 20px; -fx-fill: #333333;"/>
+
+                                    <!-- List for Chess -->
+                                    <VBox fx:id="chessList"
+                                          spacing="4"
+                                          alignment="TOP_LEFT"/>
+                                </children>
+                            </VBox>
+                        </children>
+                    </StackPane>
+
+                    <!-- TicTacToe box -->
+                    <StackPane prefWidth="250" prefHeight="250"
+                               style="-fx-background-color: #ffffff;
+                                      -fx-background-radius: 10;
+                                      -fx-border-color: #cccccc;
+                                      -fx-border-radius: 10;
+                                      -fx-border-width: 2;">
+                        <children>
+                            <VBox alignment="TOP_CENTER" spacing="8" style="-fx-padding: 10;">
+                                <children>
+                                    <Text text="TicTacToe"
+                                          style="-fx-font-size: 20px; -fx-fill: #333333;"/>
+
+                                    <!-- List for TicTacToe -->
+                                    <VBox fx:id="tictactoeList"
+                                          spacing="4"
+                                          alignment="TOP_LEFT"/>
+                                </children>
+                            </VBox>
+                        </children>
+                    </StackPane>
+
+                    <!-- Go box -->
+                    <StackPane prefWidth="250" prefHeight="250"
+                               style="-fx-background-color: #ffffff;
+                                      -fx-background-radius: 10;
+                                      -fx-border-color: #cccccc;
+                                      -fx-border-radius: 10;
+                                      -fx-border-width: 2;">
+                        <children>
+                            <VBox alignment="TOP_CENTER" spacing="8" style="-fx-padding: 10;">
+                                <children>
+                                    <Text text="Go"
+                                          style="-fx-font-size: 20px; -fx-fill: #333333;"/>
+
+                                    <!-- List for Go -->
+                                    <VBox fx:id="goList"
+                                          spacing="4"
+                                          alignment="TOP_LEFT"/>
+                                </children>
+                            </VBox>
+                        </children>
+                    </StackPane>
+
+                </children>
+            </HBox>
+
+        </VBox>
+    </center>
+
+</BorderPane>

@@ -1,11 +1,19 @@
 package games.tictactoe;
 
+import core_logic.Board;
 import core_logic.Game;
 import core_logic.Move;
 import core_logic.Player;
 import network.GameSession;
 
 public class TicTacToe implements Game {
+    // Fields
+    private Board board;
+
+    // Constructor
+    public TicTacToe(Board board) {
+        this.board = board;
+    }
     // Interface Methods
     @Override
     public GameSession startGame() {
@@ -41,6 +49,11 @@ public class TicTacToe implements Game {
     }
 
     // TicTacToe Methods
+    // Creates a default game with a standard 3x3 tictactoe board to be used in GameLibrary
+    public static TicTacToe createDefaultGame() {
+        Board defaultBoard = new Board(3, 3);
+        return new TicTacToe(defaultBoard);
+    }
     public boolean checkLineWin() {
         return false;
     }
