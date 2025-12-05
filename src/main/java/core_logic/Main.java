@@ -1,9 +1,14 @@
 package core_logic;
 import auth.User;
+import games.chess.Chess;
+import games.go.Go;
+import games.tictactoe.TicTacToe;
 import leaderboard.*;
 import network.Client;
 import network.ClientState;
 import network.GameServer;
+import network.GameSession;
+
 import java.util.*;
 
 import java.util.Scanner;
@@ -19,6 +24,7 @@ public class Main {
 
         Player currentUser = null;
         Client currentClient = null;
+        GameSession activeSession = null;
 
         boolean running = true;
         boolean gameStarted = false;
@@ -99,7 +105,7 @@ public class Main {
                     } else {
                         for (int i = 0; i < players.size(); i++) {
                             Player p = players.get(i);
-                            // We can print out the players from the leaderboard
+                            // We can print out the players from the leaderboard (if only terminal)
                             // System.out.println((i+1) + ". " + p.getUsername() + " - Rating: " + p.getSkillRating());
                         }
                     }
@@ -118,6 +124,36 @@ public class Main {
                     }
                     break;
                 case HOME_GAME:
+                    int choice =0;
+                    Game selectedGame = null;
+                    switch (choice){
+                        case 1:
+                            selectedGame = new Chess();
+                            break;
+                        case 2:
+//                            selectedGame = new Go();
+                            break;
+                        case 3:
+                            selectedGame = new TicTacToe();
+                            break;
+                        case 4:
+                            currentClient.setState(ClientState.HOME);
+                            break;
+                        default:
+                            System.out.println("Invalid choice, returning to HOME.");
+                            currentClient.setState(ClientState.HOME);
+                            break;
+                    }
+                    if (selectedGame != null) {
+                        selectedGame.initializeBoard();
+                        activeSession = server.createSession(currentUser, opponent, selectedGame);
+
+                        currentClient.joinSession(activeSession.getSessionId(), selectedGame);
+                        opponentClient.joinSession(activeSession.getSessionId(), selectedGame);
+
+                        currentClient.setState(ClientState.IN_GAME);
+                        opponentClient.setState(ClientState.WAITING);
+                    }
                     break;
                 case IN_GAME:
                     break;
