@@ -3,6 +3,7 @@ package Controllers;
 import core_logic.*;
 import games.chess.Chess;
 import games.chess.ChessPiece;
+import games.chess.Queen;
 import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -32,7 +33,8 @@ public class ChessPageController {
     private Integer selectedCol = -1;
     private Rectangle selectedPiece = null;
     private Timeline dotAnimation;
-
+    private int currentRow;
+    private int currentCol;
 
     @FXML private GridPane chessGrid;
 
@@ -47,7 +49,7 @@ public class ChessPageController {
 
     @FXML private VBox chatMessagesBox;
     @FXML private TextField chatInputField;
-
+    private boolean waitingForFirstClick = true;
 //    Chess chess = new Chess();
 //    Board board = chess.getBoard();
 
@@ -204,6 +206,7 @@ public class ChessPageController {
         if (piece == null) {
             System.out.println("No piece on the selected FROM square.");
             return;
+
         }
 
 
@@ -219,68 +222,248 @@ public class ChessPageController {
 
     // TODO make it send locations to chess code
 
+    private void handleSquareClick(int row, int col) {
+        if(waitingForFirstClick==true){
 
-
-        private void handleSquareClick(int row, int col) {
-
-        StackPane cell = getCell(row, col);
-
-        // Find piece (ImageView) in this cell, if any
-        Rectangle pieceInCell = null;
-        for (Node child : cell.getChildren()) {
-            if (child instanceof Rectangle iv) {
-                pieceInCell = iv;
-                break;
-            }
-        }
-
-        // FIRST CLICK: select FROM square (must have a piece)
-        if (selectedRow == null || selectedCol == null) {
-
-            if (pieceInCell == null) {
-                System.out.println("Clicked empty square at (" + row + ", " + col + "), nothing selected.");
+                System.out.println("Clicked square at row " + row + ", col " + col);
+            /**
+             * first segment of code (first click)
+             */
+                //get piece
+            Position posFrom = new Position(row,col);
+            BoardCell cell = board.getCell(posFrom);
+            if(cell.getPiece()==null) {
+                System.out.println("Your first click does not have a piece");
                 return;
             }
+                Piece piece = cell.getPiece();//getting the piece in the cell
 
-            // remove highlight from previously selected piece
-            if (selectedPiece != null) {
-                selectedPiece.setEffect(null);
+                currentRow = row;
+                currentCol = col;
+                //TODO then probably highlight the cell here
+                waitingForFirstClick = false;
+        } else if (waitingForFirstClick==false) {
+            System.out.println("second Clicked square at row " + row + ", col " + col);
+            /**
+             * second segment of code (second click)
+             */
+
+
+            //getting the first cell clicked
+            Position posFrom = new Position(currentRow,currentCol);
+            BoardCell currentCell = board.getCell(posFrom);
+            Piece piece = currentCell.getPiece();
+            ChessPiece chessPieceCurrent = (ChessPiece) piece;
+
+            //getting the second cell clicked
+            Position posTo = new Position(row, col);
+            BoardCell newCell = board.getCell(posTo);
+            Piece newPiece = newCell.getPiece();
+            ChessPiece chessPieceNew = (ChessPiece) newPiece;
+
+            //create Move
+            Move move = new Move(posFrom, posTo);
+
+            if (board.getCell(posTo).isEmpty()) { //first click: Piece, second click: empty
+
+                if(chess.isValidMove(move)){
+                    removePiece(row, col);
+
+                    newCell.setPiece(piece);
+                    placePiece(chessPieceCurrent.getImage(),row,col);
+                    ((ChessPiece) piece).callMoveTo(posTo);
+
+                    currentCell.removePiece();
+                    removePiece(currentRow,currentCol);
+
+
+
+                }
+            } else if (!board.getCell(posTo).isEmpty()) { //first click: Piece, second click: has a piece
+                if(chess.isValidMove(move)){
+                    if(currentRow == row && currentCol == col) { //if first and second click is the same cell
+                        System.out.println("You clicked the same cell twice");
+                        return;
+                    } else if (chessPieceCurrent.getColour() == chessPieceNew.getColour()) { //if first and second piece are the same color
+                        System.out.println("You tried moving your piece into one of your pieces");
+                        return;
+                    } else if (chessPieceCurrent.getColour() != chessPieceNew.getColour()) { //if first and second pieces are different color
+                        //capturing
+                        newCell.setPiece(piece); //placing piece on actual board
+
+                        removePiece(row,col); //remove picture of old piece on the new cell
+                        placePiece(chessPieceCurrent.getImage(),row,col); //placing image of the new piece on new cell
+
+                        currentCell.removePiece(); //removing piece on current cell because it moved
+                        removePiece(currentRow,currentCol);
+
+                    }
+                }
+
+
             }
 
-            selectedRow = row;
-            selectedCol = col;
-            selectedPiece = pieceInCell;
 
-            //  highlight the PIECE
-            DropShadow glow = new DropShadow();
-            glow.setColor(Color.RED);
-            glow.setRadius(25);
-            selectedPiece.setEffect(glow);
-
-            System.out.println("Selected FROM square: (" + row + ", " + col + ")");
-            return;
+            waitingForFirstClick = true;
         }
-
-        // SECOND CLICK: TO square
-        int fromRow = selectedRow;
-        int fromCol = selectedCol;
-        int toRow   = row;
-        int toCol   = col;
-
-        movePiece(fromRow, fromCol, toRow, toCol);
-        //TODO check for win
-        System.out.println("Move from (" + fromRow + ", " + fromCol + ") to (" + toRow + ", " + toCol + ")");
-
-        // remove highlight from piece after move
-        if (selectedPiece != null) {
-            selectedPiece.setEffect(null);
-            selectedPiece = null;
-        }
-
-        // reset for next selection
-        selectedRow = null;
-        selectedCol = null;
     }
+//        System.out.println("Clicked square at row " + row + ", col " + col);
+//        // First click: store starting square
+//        Position newPos = new Position(row, col);
+//        BoardCell cellNew = board.getCell(newPos);
+//        if(cellNew.getPiece() instanceof Queen){
+//            System.out.println("THIS IS A QUEEN PIECE");
+//        }
+//        if (selectedRow == -1 || selectedCol == -1) {
+//            selectedRow = row;
+//            selectedCol = col;
+//
+//            //   Position posFrom = new Position(row, col);
+//            //  BoardCell cell = board.getCell(posFrom);
+//            //maybe check if it's empty first*****
+//            System.out.println("Selected FROM square: (" + row + ", " + col + ")");
+//
+//            return;
+//
+//        }
+//
+//        // Second click: we now have FROM and TO
+//        int fromRow = selectedRow;
+//        int fromCol = selectedCol;
+//        int toRow = row;
+//        int toCol = col;
+//        Position currentPos = new Position(fromRow, fromCol);
+//        //Position newPos = new Position(toRow, toCol);##
+//        BoardCell cellCurrent = board.getCell(currentPos);
+//        //BoardCell cellNew = board.getCell(newPos);##
+//
+//        System.out.println("Move from (" + fromRow + ", " + fromCol + ") to (" + toRow + ", " + toCol + ")");
+//
+////        Position posFrom = new Position(fromRow, fromCol);
+////        Position posTo = new Position(toRow, toCol);
+//        Position posFrom = new Position(fromRow,fromCol); //hardcoded to test stuff
+//        Position posTo = new Position(toRow,toCol);
+//        Move move = new Move(posFrom, posTo);
+//        System.out.println(move.getFrom().getColumn());
+//        System.out.println(move.getFrom().getRow());
+//        BoardCell cell = board.getCell(posFrom);
+//
+//        Piece piece = cell.getPiece();
+//
+//
+//        ChessPiece chessPiece = (ChessPiece) piece;
+//        if (!board.getCell(posTo).isEmpty()){ //if cell is NOT empty
+//            System.out.println("HELLO1111");
+//            //first check if it's valid move. If valid:
+//            if(chess.isValidMove(move)){
+//                //place piece in new cell
+//                System.out.println("HELLO");
+//                removePiece(row, col);
+//                //cellNew.removePiece();
+//
+//                placePiece(chessPiece.getImage(),row,col);
+//                cellNew.setPiece(piece);
+//
+//                removePiece(fromRow, fromCol);
+//                //cellCurrent.removePiece();
+//                if(cellNew.getPiece() instanceof Queen){
+//                    System.out.println("THIS IS A QUEEN PIECE");
+//                } else if (cellCurrent.getPiece() instanceof Queen) {
+//                    System.out.println("THIS IS A QUEEN PIECE2");
+//                }
+//                System.out.println(chessPiece.getImage());
+//
+//                //delete piece from original cell
+//
+//
+//            } else {
+//                System.out.println("BYE");
+//
+//            }
+//
+//
+//
+//        } else { //if cell is empty
+//            if(chess.isValidMove(move)) {
+//
+//                System.out.println("BYE2");
+//                placePiece(chessPiece.getImage(),row,col); //TODO removePiece currently removes everything. not just the piece#needs fixing
+//                removePiece(fromRow, fromCol);
+//                cellNew.setPiece(piece);
+//                cellCurrent.removePiece();
+//            }
+//
+//        }
+//
+//
+//
+//
+//        // Reset selection so the next click starts a new pair
+//        selectedRow = -1;
+//        selectedCol = -1;
+//
+//    }-----------------------------------------
+
+    //    private void handleSquareClick(int row, int col) {
+//
+//        StackPane cell = getCell(row, col);
+//
+//        // Find piece (ImageView) in this cell, if any
+//        Rectangle pieceInCell = null;
+//        for (Node child : cell.getChildren()) {
+//            if (child instanceof Rectangle iv) {
+//                pieceInCell = iv;
+//                break;
+//            }
+//        }
+//
+//        // FIRST CLICK: select FROM square (must have a piece)
+//        if (selectedRow == null || selectedCol == null) {
+//
+//            if (pieceInCell == null) {
+//                System.out.println("Clicked empty square at (" + row + ", " + col + "), nothing selected.");
+//                return;
+//            }
+//
+//            // remove highlight from previously selected piece
+//            if (selectedPiece != null) {
+//                selectedPiece.setEffect(null);
+//            }
+//
+//            selectedRow = row;
+//            selectedCol = col;
+//            selectedPiece = pieceInCell;
+//
+//            //  highlight the PIECE
+//            DropShadow glow = new DropShadow();
+//            glow.setColor(Color.RED);
+//            glow.setRadius(25);
+//            selectedPiece.setEffect(glow);
+//
+//            System.out.println("Selected FROM square: (" + row + ", " + col + ")");
+//            return;
+//        }
+//
+//        // SECOND CLICK: TO square
+//        int fromRow = selectedRow;
+//        int fromCol = selectedCol;
+//        int toRow   = row;
+//        int toCol   = col;
+//
+//        movePiece(fromRow, fromCol, toRow, toCol);
+//        //TODO check for win
+//        System.out.println("Move from (" + fromRow + ", " + fromCol + ") to (" + toRow + ", " + toCol + ")");
+//
+//        // remove highlight from piece after move
+//        if (selectedPiece != null) {
+//            selectedPiece.setEffect(null);
+//            selectedPiece = null;
+//        }
+//
+//        // reset for next selection
+//        selectedRow = null;
+//        selectedCol = null;
+//    }
     //TODO MAKE IT CHECK IF MOVES LEGAL
     private Boolean checkMovePiece(int fromRow, int fromCol, int toRow, int toCol) {
 

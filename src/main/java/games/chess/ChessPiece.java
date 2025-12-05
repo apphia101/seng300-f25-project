@@ -29,4 +29,8 @@ public abstract class ChessPiece extends Piece {
     public Position getPosition() {return position;}
 
     public abstract String getImage();
+
+    public void callMoveTo(Position newPosition){
+        moveTo(newPosition);
+    }
 }
