@@ -3,8 +3,6 @@ package games.tictactoe;
 import core_logic.*;
 import network.GameSession;
 import org.junit.jupiter.api.BeforeEach;
-import games.tictactoe.TicTacToePiece;
-import games.tictactoe.TicTacToeSymbol;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -148,6 +146,6 @@ class TicTacToeTest {
         grid[1][1].setPiece(new TicTacToePiece(TicTacToeSymbol.X));
         grid[2][2].setPiece(new TicTacToePiece(TicTacToeSymbol.X));
 
-        assertTrue(game.checkLineWin());
+        assertTrue(game.checkDiagonalWin());
     }
 }
