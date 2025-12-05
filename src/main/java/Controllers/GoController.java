@@ -50,6 +50,7 @@ public class GoController {
     @FXML private Button queue17Button;
     @FXML private Button queue19Button;
 
+    // Game controls
     @FXML private Button passButton;
     @FXML private Label statusLabel;
     @FXML private TextArea scoreTextArea;
@@ -74,18 +75,27 @@ public class GoController {
 
     // ---------------- QUEUE HANDLERS ----------------
 
+    /**
+     * handle queue button clicks for 13x13 board
+     */
     @FXML
     private void handleQueue13() {
         updateStatusLabel("Queue selected: 13×13");
         startQueueProcess(13);
     }
 
+    /**
+     * handle queue button clicks for 17x17 board
+     */
     @FXML
     private void handleQueue17() {
         updateStatusLabel("Queue selected: 17×17");
         startQueueProcess(17);
     }
 
+    /**
+     * handle queue button clicks for 19x19 board
+     */
     @FXML
     private void handleQueue19() {
         updateStatusLabel("Queue selected: 19×19");
@@ -217,6 +227,10 @@ public class GoController {
 
     // ---------------- CHAT ----------------
 
+    /**
+     * handle send chat button click
+     * @param e the ActionEvent
+     */
     @FXML
     private void handleSendChat(ActionEvent e) {
         if (chatInputField == null || chatMessagesBox == null) return;
@@ -233,6 +247,9 @@ public class GoController {
 
     // ---------------- BOARD (BUTTON GRID) ----------------
 
+    /**
+     * initialize method called by JavaFX after FXML loading
+     */
     @FXML
     public void initialize() {
         // board starts locked (no interaction before queue)
@@ -276,9 +293,14 @@ public class GoController {
         capturesTable.setFixedCellSize(25);
     }
 
+    // ---------------- GO GAME LOGIC ----------------
     private Player localPlayer;
     private Player opponentPlayer;
 
+    /**
+     * initialize the model board and game logic
+     * @param size the board size (e.g., 19 for 19x19)
+     */
     private void initModelBoard(int size) {
         // create the board and Go model
         modelBoard = new Board(size, size);
@@ -291,8 +313,9 @@ public class GoController {
         blackTurn = true; //black starts
     }
 
-
-
+    /**
+     * build the Go board as a GridPane of buttons
+     */
     private void buildGoBoard() {
         initModelBoard(SIZE);
 
@@ -340,7 +363,10 @@ public class GoController {
         }
     }
 
-
+    /**
+     * handle clicks on the Go board grid
+     * @param clickedPos the Position clicked
+     */
     @FXML
     public void handleGridClick(Position clickedPos) {
         if (game == null || modelBoard == null) return;
@@ -392,6 +418,9 @@ public class GoController {
         updateStatusLabel((blackTurn ? "Black" : "White") + "'s turn");
     }
 
+    /**
+     * handle pass button click
+     */
     @FXML
     public void handlePassAction() {
         if (game == null || modelBoard == null) return;
@@ -421,6 +450,9 @@ public class GoController {
         });
     }
 
+    /**
+     * handle end game logic
+     */
     private void handleEndGame() {
         if (game == null) return;
 
@@ -447,6 +479,9 @@ public class GoController {
         setBoardEnabled(false);
     }
 
+    /**
+     * sync the model board state to the UI buttons
+     */
     private void syncBoardToUI() {
         if (modelBoard == null || goBoardGrid == null) return;
 
@@ -480,11 +515,20 @@ public class GoController {
 
     // -- Helpers --
 
+    /**
+     * enable or disable the Go board UI
+     * @param enabled true to enable, false to disable
+     */
     public void setBoardEnabled(boolean enabled) {
         if (goBoardGrid == null) return;
         Platform.runLater(() -> goBoardGrid.setDisable(!enabled));
     }
 
+    /**
+     * helper to convert Position to string
+     * @param pos the Position
+     * @return string representation
+     */
     private String positionToString(Position pos) {
         if (pos == null) return "(?,?)";
         try {
@@ -511,11 +555,20 @@ public class GoController {
         return pos.toString();
     }
 
+    /**
+     * helper to update the status label text
+     * @param text the new text
+     */
     private void updateStatusLabel(String text) {
         if (statusLabel == null) return;
         Platform.runLater(() -> statusLabel.setText(text));
     }
 
+    /**
+     * helper to format the GoScore for display
+     * @param score the GoScore
+     * @return formatted string
+     */
     private String formatScore(games.go.GoScore score) {
         return "Black = stones(" + score.getBlackStones() + ") + territory(" + score.getBlackTerritory() +
                 ") + captured(" + score.getBlackCaptured() + ")\n" +
