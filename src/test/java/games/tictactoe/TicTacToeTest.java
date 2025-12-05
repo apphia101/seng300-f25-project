@@ -12,13 +12,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class TicTacToeTest {
 
     private TicTacToe game;
-    private ByteArrayOutputStream output;
 
     @BeforeEach
     void setUp() {
         game = new TicTacToe();
-        output = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(output));
     }
 
 
