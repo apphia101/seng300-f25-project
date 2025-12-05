@@ -229,21 +229,22 @@ public class Go implements Game {
         this.lastScore = null;
         notifyBoardChanged();
     }
+
+    private Position koBanPosition = null;
     @Override
     public boolean updateBoard(Move move) {
         if (!isValidMove(move)) return false;
 
         Position to = move.getTo();
-        BoardCell target = board.getCell(to);
-        if (target == null) return false;
 
-        GoPiece pm = (GoPiece) move.getPieceMoved();
-        PieceColour colour = pm.getColour();
-
-        //simple ko: forbid move if it repeats last single-capture position
-        if (lastMovePosition != null && to.equals(lastMovePosition) && !lastCapturedPositions.isEmpty()) {
+        //if this spot is currently banned due to Ko, reject the move
+        if (koBanPosition != null && to.equals(koBanPosition)) {
             return false;
         }
+
+        BoardCell target = board.getCell(to);
+        GoPiece pm = (GoPiece) move.getPieceMoved();
+        PieceColour colour = pm.getColour();
 
         //place stone provisionally
         GoPiece placed = new GoPiece(colour);
@@ -273,15 +274,27 @@ public class Go implements Game {
             }
         }
 
-        //check if own group is dead (suicide)
+        //check if own group is dead (Suicide Rule)
         ArrayList<Position> ourGroup = collectGroup(to);
         int ourLiberties = countLiberties(ourGroup);
         if (ourLiberties == 0 && !anyCaptures) {
-            target.setPiece(null);
+            target.setPiece(null); // Revert move
             return false;
         }
 
-        //automatic dead group detection for all stones (opponent or self)
+        // a Ko ban happens if:
+        // 1. Exactly one stone was captured
+        // 2. The capturing stone (the one we just placed) has exactly 0 liberties *ignoring the capture* (wait, no)
+        // Standard Simple Ko: If we captured 1 stone, and our stone ends up with 1 liberty (the spot we just made empty),
+        // then the opponent cannot play back in that empty spot immediately.
+
+        koBanPosition = null; //reset by default
+        if (capturedThisMove.size() == 1 && ourGroup.size() == 1 && ourLiberties == 1) {
+            //this is a Ko situation. The spot we just captured is banned for the next turn.
+            koBanPosition = capturedThisMove.get(0);
+        }
+
+        //automatic dead group detection (cleanup)
         for (int r = 0; r < board.getRows(); r++) {
             for (int c = 0; c < board.getColumns(); c++) {
                 Position pos = new Position(r,c);
@@ -300,14 +313,14 @@ public class Go implements Game {
             }
         }
 
-        //move accepted
+        //finalize
         calculatePiecesCaptured();
         calculateTerritory();
-        markDeadGroups(); //mark dead stones as "x" for display
+        markDeadGroups();
         this.passTracker.reset();
         notifyBoardChanged();
 
-        //update ko info
+        //update generic history
         lastMovePosition = to;
         lastCapturedPositions = capturedThisMove;
 
