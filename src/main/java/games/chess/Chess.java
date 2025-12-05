@@ -111,14 +111,36 @@ public class Chess implements Game {
         board.getCell(new Position(0, 1)).setPiece(new Knight(PieceColour.BLACK));
         board.getCell(new Position(0, 6)).setPiece(new Knight(PieceColour.BLACK));
 
-        board.getCell(new Position(0, 2)).setPiece(new Bishop(PieceColour.BLACK));
-        board.getCell(new Position(0, 5)).setPiece(new Bishop(PieceColour.BLACK));
+        Bishop bbishop1 = new Bishop(PieceColour.BLACK);
+        Position bbishop1p = new Position(0, 2);
+        bbishop1.callMoveTo(bbishop1p);
+        board.getCell(bbishop1p).setPiece(bbishop1);
+        alivePieces.add(bbishop1);
 
-        board.getCell(new Position(0, 3)).setPiece(new Queen(PieceColour.BLACK));
-        board.getCell(new Position(0, 4)).setPiece(new King(PieceColour.BLACK));
+        Bishop bbishop2 = new Bishop(PieceColour.BLACK);
+        Position bbishop2p = new Position(0, 5);
+        bbishop2.callMoveTo(bbishop2p);
+        board.getCell(bbishop2p).setPiece(bbishop2);
+        alivePieces.add(bbishop2);
+
+        Queen blackqueen = new Queen(PieceColour.BLACK);
+        Position bqueenp = new Position(0, 3);
+        blackqueen.callMoveTo(bqueenp);
+        board.getCell(bqueenp).setPiece(blackqueen);
+        alivePieces.add(blackqueen);
+
+        King blackking = new King(PieceColour.BLACK);
+        Position bkingp = new Position(0, 4);
+        blackking.callMoveTo(bkingp);
+        board.getCell(bkingp).setPiece(blackking);
+        alivePieces.add(blackking);
 
         for(int i=0; i<8; i++){
-            board.getCell(new Position(1, i)).setPiece(new Pawn(PieceColour.BLACK));
+            Pawn pawn = new Pawn(PieceColour.BLACK);
+            Position bpawnp = new Position(6, i);
+            pawn.callMoveTo(bpawnp);
+            board.getCell(bpawnp).setPiece(pawn);
+            alivePieces.add(pawn);
         }
     }
     @Override
