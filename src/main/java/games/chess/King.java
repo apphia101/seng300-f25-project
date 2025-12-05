@@ -37,6 +37,9 @@ public class King extends ChessPiece {
             for(ChessPiece chessPiece : alivePieces) {
                 // If piece is own piece
                 if(chessPiece.getClass() == King.class) {
+                    if (chessPiece.getColour() != piece.getColour()) {
+
+                    }
                     continue;
                 }
 
@@ -44,6 +47,7 @@ public class King extends ChessPiece {
                 if (chessPiece.getColour() != this.getColour()) {
                     int pieceRow = chessPiece.getPosition().getRow();
                     int pieceCol = chessPiece.getPosition().getColumn();
+
                     if(chessPiece instanceof Pawn){
                         Pawn pawn = (Pawn) chessPiece;
                         for(Move movePawn : pawn.getAttackingMoves(board, pieceRow, pieceCol)){
@@ -52,7 +56,6 @@ public class King extends ChessPiece {
                                 break;
                             }
                         }
-
                     }
 
                     for (Move move : chessPiece.getValidMoves(board, pieceRow, pieceCol, alivePieces)) {

@@ -121,11 +121,10 @@ public class Pawn extends ChessPiece {
             Piece p = board.getCell(to).getPiece();
             ChessPiece chessPiece = (ChessPiece) p;
 
-            if (!cell.isEmpty()){
-                if ((me.getColour() != chessPiece.colour)) {
-                    moves.add(new Move(from, to));
-                }
-            }
+
+            moves.add(new Move(from, to));
+
+
         }
         return moves;
     }
