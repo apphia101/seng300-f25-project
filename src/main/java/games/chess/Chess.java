@@ -39,67 +39,47 @@ public class Chess implements Game {
     }
     @Override
     public void displayBoard() {
-
     }
+
+    private void placePiece(ChessPiece piece, int row, int col) {
+        Position pos = new Position(row, col);
+        piece.callMoveTo(pos);
+        board.getCell(pos).setPiece(piece);
+        alivePieces.add(piece);
+    }
+
     @Override
     public void initializeBoard() {
         int size = 8; //8x8 chess board
         board = new Board(size, size);
 //WHITE PIECES
         Rook wrook1 = new Rook(PieceColour.WHITE);
-        Position wrook1p = new Position(7, 0);
-        wrook1.callMoveTo(wrook1p);
-        board.getCell(wrook1p).setPiece(wrook1);
-        alivePieces.add(wrook1);
+        placePiece(wrook1, 7, 0);
 
         Rook wrook2 = new Rook(PieceColour.WHITE);
-        Position wrook2p = new Position(7, 7);
-        wrook2.callMoveTo(wrook2p);
-        board.getCell(wrook2p).setPiece(wrook2);
-        alivePieces.add(wrook2);
+        placePiece(wrook2, 7, 7);
 
         Knight wknight1 = new Knight(PieceColour.WHITE);
-        Position wknight1p = new Position(7, 1);
-        wknight1.callMoveTo(wknight1p);
-        board.getCell(wknight1p).setPiece(wknight1);
-        alivePieces.add(wknight1);
+        placePiece(wknight1, 7, 1);
 
         Knight wknight2 = new Knight(PieceColour.WHITE);
-        Position wknight2p = new Position(7, 6);
-        wknight2.callMoveTo(wknight2p);
-        board.getCell(wknight2p).setPiece(wknight2);
-        alivePieces.add(wknight2);
+        placePiece(wknight2, 7, 6);
 
         Bishop wbishop1 = new Bishop(PieceColour.WHITE);
-        Position wbishop1p = new Position(7, 2);
-        wbishop1.callMoveTo(wbishop1p);
-        board.getCell(wbishop1p).setPiece(wbishop1);
-        alivePieces.add(wbishop1);
+        placePiece(wbishop1, 7, 2);
 
         Bishop wbishop2 = new Bishop(PieceColour.WHITE);
-        Position wbishop2p = new Position(7, 5);
-        wbishop2.callMoveTo(wbishop2p);
-        board.getCell(wbishop2p).setPiece(wbishop2);
-        alivePieces.add(wbishop2);
+        placePiece(wbishop2, 7, 5);
 
         Queen whitequeen = new Queen(PieceColour.WHITE);
-        Position wqueenp = new Position(7, 3);
-        whitequeen.callMoveTo(wqueenp);
-        board.getCell(wqueenp).setPiece(whitequeen);
-        alivePieces.add(whitequeen);
+        placePiece(whitequeen, 7, 3);
 
         King whiteking = new King(PieceColour.WHITE);
-        Position wkingp = new Position(7, 4);
-        whiteking.callMoveTo(wkingp);
-        board.getCell(wkingp).setPiece(whiteking);
-        alivePieces.add(whiteking);
+        placePiece(whiteking, 7, 4);
 
         for(int i=0; i<8; i++){
             Pawn pawn = new Pawn(PieceColour.WHITE);
-            Position wpawnp = new Position(6, i);
-            pawn.callMoveTo(wpawnp);
-            board.getCell(wpawnp).setPiece(pawn);
-            alivePieces.add(pawn);
+            placePiece(pawn, 6, i);
         }
 
 
@@ -107,61 +87,32 @@ public class Chess implements Game {
     //BLACK PIECES
 //        board.getCell(new Position(0, 0)).setPiece(new Rook(PieceColour.BLACK));
         Rook brook1 = new Rook(PieceColour.BLACK);
-        Position brook1p = new Position(0, 0);
-        brook1.callMoveTo(brook1p);
-        board.getCell(brook1p).setPiece(brook1);
-        alivePieces.add(brook1);
+        placePiece(brook1, 0, 0);
 
-//        board.getCell(new Position(0, 7)).setPiece(new Rook(PieceColour.BLACK));
         Rook brook2 = new Rook(PieceColour.BLACK);
-        Position brook2p = new Position(0, 7);
-        brook2.callMoveTo(brook2p);
-        board.getCell(brook2p).setPiece(brook2);
-        alivePieces.add(brook2);
+        placePiece(brook2, 0, 7);
 
-//        board.getCell(new Position(0, 1)).setPiece(new Knight(PieceColour.BLACK));
         Knight bknight1 = new Knight(PieceColour.BLACK);
-        Position bknight1p = new Position(0, 1);
-        bknight1.callMoveTo(bknight1p);
-        board.getCell(bknight1p).setPiece(bknight1);
-        alivePieces.add(bknight1);
-//        board.getCell(new Position(0, 6)).setPiece(new Knight(PieceColour.BLACK));
+        placePiece(bknight1, 0, 1);
+
         Knight bknight2 = new Knight(PieceColour.BLACK);
-        Position bknight2p = new Position(0, 6);
-        bknight2.callMoveTo(bknight2p);
-        board.getCell(bknight2p).setPiece(bknight2);
-        alivePieces.add(bknight2);
+        placePiece(bknight2, 0, 6);
 
         Bishop bbishop1 = new Bishop(PieceColour.BLACK);
-        Position bbishop1p = new Position(0, 2);
-        bbishop1.callMoveTo(bbishop1p);
-        board.getCell(bbishop1p).setPiece(bbishop1);
-        alivePieces.add(bbishop1);
+        placePiece(bbishop1, 0, 2);
 
         Bishop bbishop2 = new Bishop(PieceColour.BLACK);
-        Position bbishop2p = new Position(0, 5);
-        bbishop2.callMoveTo(bbishop2p);
-        board.getCell(bbishop2p).setPiece(bbishop2);
-        alivePieces.add(bbishop2);
+        placePiece(bbishop2, 0, 4);
 
         Queen blackqueen = new Queen(PieceColour.BLACK);
-        Position bqueenp = new Position(0, 3);
-        blackqueen.callMoveTo(bqueenp);
-        board.getCell(bqueenp).setPiece(blackqueen);
-        alivePieces.add(blackqueen);
+        placePiece(blackqueen, 0, 3);
 
         King blackking = new King(PieceColour.BLACK);
-        Position bkingp = new Position(0, 4);
-        blackking.callMoveTo(bkingp);
-        board.getCell(bkingp).setPiece(blackking);
-        alivePieces.add(blackking);
+        placePiece(blackking, 0, 4);
 
         for(int i=0; i<8; i++){
             Pawn pawn = new Pawn(PieceColour.BLACK);
-            Position bpawnp = new Position(6, i);
-            pawn.callMoveTo(bpawnp);
-            board.getCell(bpawnp).setPiece(pawn);
-            alivePieces.add(pawn);
+            placePiece(pawn, 1, i);
         }
     }
     @Override
