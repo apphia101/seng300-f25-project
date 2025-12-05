@@ -3,6 +3,7 @@ package Controllers;
 import core_logic.*;
 import games.PieceColour;
 import games.chess.*;
+import network.Client;
 import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;

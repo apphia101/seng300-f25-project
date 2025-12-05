@@ -135,8 +135,13 @@ public class GameServer {
     public boolean authenticate(String username, String password) {
         return authenticationSystem.authenticate(username, password);
     }
+
     public Player registerPlayer(String username, String password) {
-        return registerPlayer(username, password);
+        // create via AuthenticationSystem (returns Player already)
+        Player p = (Player) AuthenticationSystem.getInstance().registerUser(username, password);
+        if (p == null) return null;
+        database.addPlayerData(p);
+        return p;
     }
 
     public boolean addPlayerToDB() {

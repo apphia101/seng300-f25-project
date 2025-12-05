@@ -154,7 +154,6 @@ public class Chess implements Game {
         this.inCheck = inCheck;
     }
 
-
     public Board getBoard() {
         return board;
     }

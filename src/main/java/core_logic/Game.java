@@ -16,5 +16,4 @@ public interface Game {
     boolean validateMove(Move move);
 
     Board getBoard();
-    Move parseMove(String move, Player player);
 }
