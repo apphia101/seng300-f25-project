@@ -61,6 +61,14 @@ public class TerritoryCalculator {
         return resultMap;
     }
 
+    /**
+     * flood-fill from the start position to analyze the entire empty region
+     * @param board the game board
+     * @param start the starting position of the empty region
+     * @param visited tracks which positions have been processed
+     * @param deadPositions positions marked as dead stones
+     * @param resultMap the map to populate with territory ownership results
+     */
     private static void analyzeRegion(Board board, Position start, boolean[][] visited,
                                       Set<Position> deadPositions,
                                       Map<Position, PieceColour> resultMap) {
@@ -76,6 +84,7 @@ public class TerritoryCalculator {
         int cols = board.getColumns();
         int[][] directions = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
+        //breadth first search to explore the entire region
         while (!queue.isEmpty()) {
             Position current = queue.poll();
             regionPoints.add(current);
@@ -93,6 +102,7 @@ public class TerritoryCalculator {
 
                     if (visited[nr][nc]) continue;
 
+                    //if neighbor is effectively empty, include it in the region
                     if (isEffectiveEmpty(board, neighborPos, deadPositions)) {
                         //include this empty spot in the current region
                         visited[nr][nc] = true;
