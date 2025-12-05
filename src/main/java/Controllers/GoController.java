@@ -4,113 +4,114 @@ import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Line;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.*;
 import javafx.util.Duration;
-
-import java.awt.*;
 
 public class GoController {
 
+    // Board is now a GridPane of buttons
     @FXML
-    private Pane goBoardPane;
+    private GridPane goBoardGrid;
 
-    private static int SIZE = 19;
-    // UI elements for queue/chat (optional in FXML; tolerant if missing)
-    @FXML
-    private Button queue13Button;
-    @FXML
-    private Button queue17Button;
-    @FXML
-    private Button queue19Button;
+    private static int SIZE = 19;      // 13 / 17 / 19
+    private boolean blackTurn = true;  // black starts
+    private Image blackStoneImg;
+    private Image whiteStoneImg;
 
-    @FXML
-    private javafx.scene.control.Label searchLabel;
 
-    @FXML
-    private VBox chatPanel;
+    // Queue buttons
+    @FXML private Button queue13Button;
+    @FXML private Button queue17Button;
+    @FXML private Button queue19Button;
 
-    @FXML
-    private javafx.scene.control.Label opponentLabel;
-    @FXML
-    private javafx.scene.control.Label userLabel;
+    @FXML private Label searchLabel;
 
-    @FXML
-    private VBox chatMessagesBox;
-    @FXML
-    private TextField chatInputField;
+    @FXML private VBox chatPanel;
+    @FXML private Label opponentLabel;
+    @FXML private Label userLabel;
+    @FXML private VBox chatMessagesBox;
+    @FXML private TextField chatInputField;
 
     private Timeline dotAnimation;
 
+    // ---------------- QUEUE HANDLERS ----------------
+
     @FXML
     private void handleQueue13() {
-        System.out.println("Queue for 13×13 selected");
         startQueueProcess(13);
     }
 
     @FXML
     private void handleQueue17() {
-        System.out.println("Queue for 17×17 selected");
         startQueueProcess(17);
-        // Add matchmaking logic here
     }
 
     @FXML
     private void handleQueue19() {
-        System.out.println("Queue for 19×19 selected");
         startQueueProcess(19);
-        // Add matchmaking logic here
     }
-    //TODO add what the other boards have
+
     /**
-     * Common queue logic: set grid size, play searching animation, then reveal chat/quit and redraw board.
+     * Common queue logic: set grid size, play searching animation,
+     * then reveal chat/names and build the button grid.
      */
     private void startQueueProcess(int size) {
         System.out.println("Queue for " + size + "×" + size + " selected");
         SIZE = Math.max(2, size);
 
-        // hide the queue buttons if present
+        // lock the board while searching
+        if (goBoardGrid != null) {
+            goBoardGrid.setDisable(true);
+        }
+
+        // hide the queue buttons
         if (queue13Button != null) { queue13Button.setVisible(false); queue13Button.setManaged(false); }
         if (queue17Button != null) { queue17Button.setVisible(false); queue17Button.setManaged(false); }
         if (queue19Button != null) { queue19Button.setVisible(false); queue19Button.setManaged(false); }
 
-        // show searching label
+        // show searching label with dot-dot-dot animation
         if (searchLabel != null) {
-            searchLabel.setText("Looking for game...");
+            String baseText = "Looking for " + size + "×" + size + " game";
+            searchLabel.setText(baseText);
             searchLabel.setVisible(true);
             searchLabel.setManaged(true);
+
             dotAnimation = new Timeline(
-                    new KeyFrame(Duration.ZERO, e -> searchLabel.setText("Looking for game")),
-                    new KeyFrame(Duration.millis(400), e -> searchLabel.setText("Looking for game.")),
-                    new KeyFrame(Duration.millis(800), e -> searchLabel.setText("Looking for game..")),
-                    new KeyFrame(Duration.millis(1200), e -> searchLabel.setText("Looking for game..."))
+                    new KeyFrame(Duration.ZERO,        e -> searchLabel.setText(baseText)),
+                    new KeyFrame(Duration.millis(400), e -> searchLabel.setText(baseText + ".")),
+                    new KeyFrame(Duration.millis(800), e -> searchLabel.setText(baseText + "..")),
+                    new KeyFrame(Duration.millis(1200),e -> searchLabel.setText(baseText + "..."))
             );
             dotAnimation.setCycleCount(Timeline.INDEFINITE);
             dotAnimation.play();
         }
-        // Simulated matchmaking delay (copy pattern from ChessPageController)
+
+        // Simulated matchmaking delay
         PauseTransition pause = new PauseTransition(Duration.seconds(2));
         pause.setOnFinished(e -> {
+            if (dotAnimation != null) {
+                dotAnimation.stop();
+            }
             if (searchLabel != null) {
                 searchLabel.setVisible(false);
                 searchLabel.setManaged(false);
             }
-            if (dotAnimation != null) {
-                dotAnimation.stop();
-            }
+
             // show the chat panel
             if (chatPanel != null) {
                 chatPanel.setVisible(true);
                 chatPanel.setManaged(true);
             }
 
-            // set names (UserSession usage kept consistent with ChessPageController)
+            // set names (after queue)
             if (userLabel != null) {
                 userLabel.setText(UserSession.getUsername());
             }
@@ -118,20 +119,23 @@ public class GoController {
                 opponentLabel.setText("Opponent");
             }
 
-            // reveal chat UI elements (if present)
+            // (optional) show any other chat UI by lookup if you need it
             showChatUI();
 
-            // redraw board with new size
-            Platform.runLater(this::drawGoBoard);
+            // unlock board and build button grid
+            if (goBoardGrid != null) {
+                goBoardGrid.setDisable(false);
+            }
+            Platform.runLater(this::buildGoBoard);
 
             System.out.println("Queued! Chat opened.");
         });
         pause.play();
 
-        // safely show/enable the quitGame button after the scene is ready
+        // show/enable the quitGame button after the scene is ready (optional)
         Platform.runLater(() -> {
-            if (goBoardPane == null || goBoardPane.getScene() == null) return;
-            Node n = goBoardPane.getScene().lookup("#quitGame");
+            if (goBoardGrid == null || goBoardGrid.getScene() == null) return;
+            Node n = goBoardGrid.getScene().lookup("#quitGame");
             if (n instanceof Button quitBtn) {
                 quitBtn.setVisible(true);
                 quitBtn.setManaged(true);
@@ -141,32 +145,33 @@ public class GoController {
     }
 
     /**
-     * Reveal/enable chat UI elements. Matches common IDs used by ChessPageController-style pages.
-     * This method tolerates missing nodes (non-fatal).
+     * Optional helper that uses scene lookups for extra chat UI if you have them.
      */
     private void showChatUI() {
-        if (goBoardPane == null || goBoardPane.getScene() == null) return;
+        if (chatPanel == null || chatPanel.getScene() == null) return;
 
-        Node chatPane = goBoardPane.getScene().lookup("#chatPane");
-        if (chatPane != null) {
-            chatPane.setVisible(true);
-            chatPane.setManaged(true);
+        var scene = chatPanel.getScene();
+
+        Node chatPaneNode = scene.lookup("#chatPane");
+        if (chatPaneNode != null) {
+            chatPaneNode.setVisible(true);
+            chatPaneNode.setManaged(true);
         }
 
-        Node chatList = goBoardPane.getScene().lookup("#chatList");
+        Node chatList = scene.lookup("#chatList");
         if (chatList != null) {
             chatList.setVisible(true);
             chatList.setManaged(true);
         }
 
-        Node chatInput = goBoardPane.getScene().lookup("#chatInput");
+        Node chatInput = scene.lookup("#chatInput");
         if (chatInput != null) {
             chatInput.setVisible(true);
             chatInput.setManaged(true);
             chatInput.setDisable(false);
         }
 
-        Node sendBtn = goBoardPane.getScene().lookup("#sendButton");
+        Node sendBtn = scene.lookup("#sendButton");
         if (sendBtn instanceof Button sb) {
             sb.setVisible(true);
             sb.setManaged(true);
@@ -174,46 +179,119 @@ public class GoController {
         }
     }
 
+    // ---------------- CHAT ----------------
+
+    @FXML
+    private void handleSendChat(ActionEvent e) {
+        if (chatInputField == null || chatMessagesBox == null) return;
+
+        String msg = chatInputField.getText();
+        if (msg == null || msg.trim().isEmpty()) return;
+
+        Label line = new Label("You: " + msg.trim());
+        line.setWrapText(true);
+        chatMessagesBox.getChildren().add(line);
+
+        chatInputField.clear();
+    }
+
+    // ---------------- BOARD (BUTTON GRID) ----------------
+
     @FXML
     public void initialize() {
-        // Redraw whenever the pane changes size
-        goBoardPane.widthProperty().addListener((obs, oldVal, newVal) -> drawGoBoard());
-        goBoardPane.heightProperty().addListener((obs, oldVal, newVal) -> drawGoBoard());
+        // board starts locked (no interaction before queue)
+        if (goBoardGrid != null) {
+            goBoardGrid.setDisable(true);
+        }
 
-        drawGoBoard();
+        // chat hidden initially
+        if (chatPanel != null) {
+            chatPanel.setVisible(false);
+            chatPanel.setManaged(false);
+        }
+
+        // searching label hidden initially
+        if (searchLabel != null) {
+            searchLabel.setVisible(false);
+            searchLabel.setManaged(false);
+        }
+
+        // names empty initially
+        if (userLabel != null) userLabel.setText("");
+        if (opponentLabel != null) opponentLabel.setText("");
+
+        // load Go stone images
+        blackStoneImg = new Image(getClass().getResourceAsStream("/GoPieces/b.png"));
+        whiteStoneImg = new Image(getClass().getResourceAsStream("/GoPieces/w.png"));
+
+        // If you want an initial board shown but disabled, you could:
+        // buildGoBoard();
     }
 
-    private void drawGoBoard() {
-        goBoardPane.getChildren().clear();
 
-        double width = goBoardPane.getWidth();
-        double height = goBoardPane.getHeight();
+    //
+    private void buildGoBoard() {
+        goBoardGrid.getChildren().clear();
+        goBoardGrid.getColumnConstraints().clear();
+        goBoardGrid.getRowConstraints().clear();
 
-        double boardSize = Math.min(width, height) * 0.9; // use 90% of space
-        double marginX = (width - boardSize) / 2;
-        double marginY = (height - boardSize) / 2;
+        // Set columns and rows to evenly divide the grid
+        for (int i = 0; i < SIZE; i++) {
+            ColumnConstraints cc = new ColumnConstraints();
+            cc.setPercentWidth(100.0 / SIZE);
+            cc.setHgrow(Priority.ALWAYS);
+            goBoardGrid.getColumnConstraints().add(cc);
 
-        double cellSize = boardSize / (SIZE - 1);
-
-        // Vertical lines
-        for (int col = 0; col < SIZE; col++) {
-            double x = marginX + col * cellSize;
-            Line line = new Line(x, marginY, x, marginY + boardSize);
-            line.setStroke(Color.BLACK);
-            line.setStrokeWidth(1.5);
-            goBoardPane.getChildren().add(line);
+            RowConstraints rc = new RowConstraints();
+            rc.setPercentHeight(100.0 / SIZE);
+            rc.setVgrow(Priority.ALWAYS);
+            goBoardGrid.getRowConstraints().add(rc);
         }
 
-        // Horizontal lines
         for (int row = 0; row < SIZE; row++) {
-            double y = marginY + row * cellSize;
-            Line line = new Line(marginX, y, marginX + boardSize, y);
-            line.setStroke(Color.BLACK);
-            line.setStrokeWidth(1.5);
-            goBoardPane.getChildren().add(line);
-        }
+            for (int col = 0; col < SIZE; col++) {
 
+                Button btn = new Button();
+                btn.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+                btn.setStyle("-fx-background-radius: 0; -fx-padding: 0;");
+
+                // Store coordinates on the button
+                btn.setUserData(row + "," + col);
+
+                // Click event
+                btn.setOnAction(e -> handleGridClick(btn));
+
+                // Ensure the button grows with the cell
+                GridPane.setHgrow(btn, Priority.ALWAYS);
+                GridPane.setVgrow(btn, Priority.ALWAYS);
+
+                goBoardGrid.add(btn, col, row);
+            }
+        }
+    }
+
+    //handles click on any square
+    private void handleGridClick(Button btn) {
+        String coords = (String) btn.getUserData();
+        System.out.println("Clicked intersection: (" + coords + ")");
+
+        // Don't overwrite an existing stone
+        if (btn.getGraphic() != null) return;
+
+        Image stoneImage = blackTurn ? blackStoneImg : whiteStoneImg;
+        ImageView iv = new ImageView(stoneImage);
+        iv.setPreserveRatio(true);
+
+        // Scale image to fit the button nicely
+        iv.fitWidthProperty().bind(btn.widthProperty().multiply(0.8));
+        iv.fitHeightProperty().bind(btn.heightProperty().multiply(0.8));
+
+        btn.setGraphic(iv);
+
+        blackTurn = !blackTurn;
     }
 }
+
+
 
 

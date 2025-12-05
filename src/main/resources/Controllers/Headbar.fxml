@@ -37,7 +37,7 @@
         <!-- RIGHT SIDE: username + pfp -->
         <HBox alignment="CENTER_RIGHT" spacing="10" HBox.hgrow="ALWAYS">
             <children>
-            <Button fx:id="quitGame" onAction="#handleLeaderboard" style="-fx-text-fill: white;" text="Quit Game" />
+            <Button fx:id="quitGame" onAction="#handleHome" style="-fx-text-fill: white;" text="Quit Game" />
 
                 <Label fx:id="usernameLabel" onMouseClicked="#handleProfileClick" style="-fx-text-fill: white; -fx-font-size: 16px;" text="Guest" />
 
