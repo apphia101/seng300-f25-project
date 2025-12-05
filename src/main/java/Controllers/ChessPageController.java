@@ -1,9 +1,8 @@
 package Controllers;
 
 import core_logic.*;
-import games.chess.Chess;
-import games.chess.ChessPiece;
-import games.chess.Queen;
+import games.PieceColour;
+import games.chess.*;
 import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -267,7 +266,6 @@ public class ChessPageController {
             Move move = new Move(posFrom, posTo);
 
             if (board.getCell(posTo).isEmpty()) { //first click: Piece, second click: empty
-
                 if(chess.isValidMove(move)){
                     removePiece(row, col);
 
@@ -278,7 +276,15 @@ public class ChessPageController {
                     currentCell.removePiece();
                     removePiece(currentRow,currentCol);
 
+                    if(newCell.getPiece() instanceof Pawn && (newCell.getPosition().getRow() == 0 || newCell.getPosition().getRow() == 7)){
+                        Queen q = new Queen(((Pawn) newCell.getPiece()).getColour());
+                        removePiece(row, col);
+                        newCell.setPiece(q);
 
+                        ChessPiece chessPieceNew2 = (ChessPiece) newCell.getPiece();
+                        placePiece(chessPieceNew2.getImage(), newCell.getPosition().getRow(), newCell.getPosition().getColumn());
+
+                    }
 
                 }
             } else if (!board.getCell(posTo).isEmpty()) { //first click: Piece, second click: has a piece
@@ -301,7 +307,15 @@ public class ChessPageController {
 
                         currentCell.removePiece(); //removing piece on current cell because it moved
                         removePiece(currentRow,currentCol);
+                        if(newCell.getPiece() instanceof Pawn && (newCell.getPosition().getRow() == 0 || newCell.getPosition().getRow() == 7)){
+                            Queen q = new Queen(((Pawn) newCell.getPiece()).getColour());
+                            removePiece(row, col);
+                            newCell.setPiece(q);
 
+                            ChessPiece chessPieceNew2 = (ChessPiece) newCell.getPiece();
+                            placePiece(chessPieceNew2.getImage(), newCell.getPosition().getRow(), newCell.getPosition().getColumn());
+
+                        }
                     }
                 }
 
