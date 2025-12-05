@@ -3,7 +3,7 @@ package games;
 import core_logic.Game;
 import games.chess.Chess;
 import games.go.Go;
-import games.tictactoe.TicTacToe;
+//import games.tictactoe.TicTacToe;
 import java.util.ArrayList;
 
 // Singleton class, used in gui
@@ -20,7 +20,7 @@ public class GameLibrary {
         gamesList = new ArrayList<>();
         gamesList.add(Chess.createDefaultGame());
         gamesList.add(Go.createDefaultGame());
-        gamesList.add(TicTacToe.createDefaultGame());
+//        gamesList.add(TicTacToe.createDefaultGame());
     }
 
     // Return the unique instance
