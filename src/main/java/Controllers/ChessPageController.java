@@ -225,7 +225,7 @@ public class ChessPageController {
 
     private void handleSquareClick(int row, int col) {
         if(waitingForFirstClick==true){
-
+            setCellHighlight(row, col, true);
                 System.out.println("Clicked square at row " + row + ", col " + col);
             /**
              * first segment of code (first click)
@@ -235,6 +235,7 @@ public class ChessPageController {
             BoardCell cell = board.getCell(posFrom);
             if(cell.getPiece()==null) {
                 System.out.println("Your first click does not have a piece");
+                setCellHighlight(row, col, false);
                 return;
             }
                 Piece piece = cell.getPiece();//getting the piece in the cell
@@ -242,6 +243,7 @@ public class ChessPageController {
                 currentRow = row;
                 currentCol = col;
                 //TODO then probably highlight the cell here
+
                 waitingForFirstClick = false;
         } else if (waitingForFirstClick==false) {
             System.out.println("second Clicked square at row " + row + ", col " + col);
@@ -249,7 +251,7 @@ public class ChessPageController {
              * second segment of code (second click)
              */
 
-
+            setCellHighlight(currentRow, currentCol, false);
             //getting the first cell clicked
             Position posFrom = new Position(currentRow,currentCol);
             BoardCell currentCell = board.getCell(posFrom);
@@ -295,6 +297,9 @@ public class ChessPageController {
 
                         removePiece(row,col); //remove picture of old piece on the new cell
                         placePiece(chessPieceCurrent.getImage(),row,col); //placing image of the new piece on new cell
+                        ((ChessPiece) piece).callMoveTo(posTo);
+                        chess.addCapturedPiece(chessPieceNew);
+
 
                         currentCell.removePiece(); //removing piece on current cell because it moved
                         removePiece(currentRow,currentCol);
@@ -544,5 +549,23 @@ public class ChessPageController {
 
         chatMessagesBox.getChildren().add(messageLabel);
         chatInputField.clear();
+    }
+
+    private void setCellHighlight(int row, int col, boolean on) {
+        StackPane cell = getCell(row, col);
+        if (cell == null) return;
+
+        // base is index 0, highlight is index 1
+        if (cell.getChildren().size() < 2) return;
+
+        Rectangle highlight = (Rectangle) cell.getChildren().get(1);
+
+        if (on) {
+            // semi-transparent red overlay
+            highlight.setFill(Color.color(1, 0, 0, 0.4));
+        } else {
+            // clear highlight
+            highlight.setFill(Color.TRANSPARENT);
+        }
     }
 }

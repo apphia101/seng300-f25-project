@@ -26,24 +26,37 @@ public class King extends ChessPiece {
                 continue;
             }
 
+
             Position to = new Position(newRow, newColumn);
             BoardCell cell = board.getCell(to);
             ChessPiece piece = (ChessPiece) cell.getPiece();
 
             boolean protected_cell = false;
 
-            // Loops through all pieces on board
+             //Loops through all pieces on board
             for(ChessPiece chessPiece : alivePieces) {
                 // If piece is own piece
-                if(chessPiece.getClass() == King.class && chessPiece.getColour() == this.getColour()) {
+                if(chessPiece.getClass() == King.class) {
+
                     continue;
                 }
 
                 // If piece is opponent piece
                 if (chessPiece.getColour() != this.getColour()) {
-
                     int pieceRow = chessPiece.getPosition().getRow();
                     int pieceCol = chessPiece.getPosition().getColumn();
+
+                    if(chessPiece instanceof Pawn){
+                        Pawn pawn = (Pawn) chessPiece;
+                        for(Move movePawn : pawn.getAttackingMoves(board, pieceRow, pieceCol)){
+                            if(movePawn.getTo().equals(to)){
+                                protected_cell = true;
+                                break;
+                            }
+                        }
+                        break;
+                    }
+
                     for (Move move : chessPiece.getValidMoves(board, pieceRow, pieceCol, alivePieces)) {
                         // If one of those moves hits to position, King can't move there
                         if (move.getTo().equals(to)) {
@@ -59,7 +72,7 @@ public class King extends ChessPiece {
             }
 
             if(cell.isEmpty()){
-                moves.add(new Move(this.position, to, this));
+                moves.add(new Move(this.position, to));
                 continue;
             }
 
@@ -67,13 +80,18 @@ public class King extends ChessPiece {
                 continue;
             }
 
-            moves.add(new Move(this.position, to, this));
+            moves.add(new Move(this.position, to));
         }
         return moves;
     }
 
     @Override
     public ArrayList<Move> getValidMoves(Board board) {
+        return null;
+    }
+
+    @Override
+    public ArrayList<Move> getAttackingMoves(Board board, int row, int col){
         return null;
     }
 

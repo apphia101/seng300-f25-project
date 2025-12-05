@@ -57,12 +57,41 @@ public class Knight extends ChessPiece {
             }
         }
         return moves;
-
-//        public int movePiece() {
-//            //return this.position.getColumn();
-//        }
     }
-//
+
+    @Override
+    public ArrayList<Move> getAttackingMoves(Board board, int row, int col) {
+        ArrayList<Move> moves = new ArrayList<>();
+
+//        int r = this.position.getRow();
+//        int c = this.position.getColumn();
+
+        //8 positions: up2l1, up2r1, up1r2, ... etc
+        int[] dr = {-2, -2, -1, 1, 2, 2, 1, -1};
+        int[] dc = {-1, 1, 2, 2, 1, -1, -2, -2};
+
+        for (int dir = 0; dir < 8; dir++) {
+            int newRow = row;
+            int newCol = col;
+
+            newRow += dr[dir];
+            newCol += dc[dir];
+
+            //check bounds
+            if (newRow < 0 || newRow >= 8 || newCol < 0 || newCol >= 8) continue;
+            Position to = new Position(newRow, newCol);
+            BoardCell cell = board.getCell(to);
+            Piece p = board.getCell(to).getPiece();
+
+            //chesspiece p in order to get getColour later
+            ChessPiece chessPiece = (ChessPiece) p;
+            Position position = new Position(row, col);
+            moves.add(new Move(position, to));
+        }
+        return moves;
+    }
+
+    //
 //    @Override
 //    public ArrayList<Move> getValidMoves(Board board) {
 //        ArrayList<Move> validMoves = new ArrayList<>();

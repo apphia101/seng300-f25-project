@@ -87,6 +87,48 @@ public class Pawn extends ChessPiece {
         return moves;
     }
 
+    public ArrayList<Move> getAttackingMoves(Board board, int row, int col) {
+        ArrayList<Move> moves = new ArrayList<>();
+
+        // White: Attacking Directions
+        int[] drWhite = {-1, -1};
+        int[] dcWhite = {1, -1};
+
+        // Black: Attacking Directions
+        int[] drBlack = {1, 1};
+        int[] dcBlack = {1, -1};
+
+        for (int dir = 0; dir < 2; dir++) {
+            Position from = new Position(row, col);
+            ChessPiece me = (ChessPiece) board.getCell(from).getPiece();
+
+            int newRow = row;
+            int newCol = col;
+
+            if(me.getColour() == PieceColour.WHITE) {
+                newRow += drWhite[dir];
+                newCol += dcWhite[dir];
+            } else if(me.getColour() == PieceColour.BLACK) {
+                newRow += drBlack[dir];
+                newCol += dcBlack[dir];
+            }
+
+            //check bounds
+            if (newRow < 0 || newRow >= 8 || newCol < 0 || newCol >= 8) continue;
+
+            Position to = new Position(newRow, newCol);
+            BoardCell cell = board.getCell(to);
+            Piece p = board.getCell(to).getPiece();
+            ChessPiece chessPiece = (ChessPiece) p;
+
+
+            moves.add(new Move(from, to));
+
+
+        }
+        return moves;
+    }
+
     @Override
     public String getImage() {
         if(getColour() == PieceColour.WHITE) {

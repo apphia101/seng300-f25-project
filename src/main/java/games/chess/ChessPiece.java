@@ -26,6 +26,8 @@ public abstract class ChessPiece extends Piece {
 
     public abstract ArrayList<Move> getValidMoves(Board board, int row, int col, ArrayList<ChessPiece> alivePieces);
 
+    public abstract ArrayList<Move> getAttackingMoves(Board board, int row, int col);
+
     public Position getPosition() {return position;}
 
     public abstract String getImage();
