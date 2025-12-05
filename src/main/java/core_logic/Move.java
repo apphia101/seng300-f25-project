@@ -47,5 +47,4 @@ public class Move {
     public Position getTo() {
         return to;
     }
-
 }

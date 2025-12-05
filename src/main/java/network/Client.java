@@ -1,16 +1,43 @@
+// Client
+// Edited by @zeel (Is it really necessary to add this?, like fr)
+// -------------
+// Ps. A reminder to my past self (year 2010), Idc whether you are in 5th grade or something
+// BUY BITCOIN AS Much AS you can (Ask your parents for more pocket money, like enough to buy at least 10,000,000 bitcoins)
+// trust me, if you did this, you'll instantly become a gazillionaire or something. better than winning lottery
+
+
+// Its the local side of app. It acts as local view and local actor
+// It holds copy of the game in local game state
+// It has reference to server's instance
+// It knows which session it is a part of
+// Its responsbile of pushing/pulling game state
+
+// NOTE: Client do not calculate anything, they do not resolve turns, or validate move.
+// to do these actions, IT MUST BE DONE BY SERVER!
+
 package network;
+
+
 
 import core_logic.Game;
 import core_logic.Player;
-
 public class Client {
     // Fields
     private Game localGameState;
     private final GameServer server = GameServer.getInstance();
+    private Integer currentSessionId;
+    // Changing this from String to Int so that I can do more operations with the session ID
+    // Instead of converting str to int every time which increases dependencies on external libraries
+
+    // -- private network fields ---
+    private Player localPlayer; // The player this client represents
+
 
     // Constructor
-    public Client() {
-        localGameState = null;
+    public Client(Player player) {
+        this.localPlayer = player;
+        this.localGameState = null;
+        this.currentSessionId = null;
     }
 
     // Getters and setters
@@ -20,22 +47,47 @@ public class Client {
     public void setLocalGameState(Game localGameState) {
         this.localGameState = localGameState;
     }
+    public Player getLocalPlayer() {
+        return localPlayer;
+    }
 
     // Methods
+    // ------------
+    // Connection management methoooods
+    // -------------------------------
     public boolean connectToServer() {
-        return true;
+        return server.registerClient(this);
     }
     public void disconnectFromServer() {
+        server.unregisterClient(this);
 
     }
-    public boolean updateLocalGameState() {
-        return true;
+
+    // -------------------------
+    // Session management mthods
+    // -------------------------------
+
+    public void joinSession(int sessionID, Game intitalState) {
+        this.currentSessionId = sessionID;
+        this.localGameState = intitalState;
     }
-    public boolean sendLocalGameState() {
-        return true;
+
+    public void retrieveGameState() {
+        if (currentSessionId == null) {
+            return;
+        }
+        GameSession session = server.findSessionById(currentSessionId);
+        if (session != null) {
+            this.localGameState = session.getCanonState();
+        }
     }
-    // Retrieves the true game state from the server
-    public boolean retrieveGameState(Game updatedState) {
-        return true;
+
+    public void updateLocalGameState() {
+        if (currentSessionId == null) return;
+        GameSession session = server.findSessionById(currentSessionId);
+        if (session != null) {
+            this.localGameState = session.getCanonState();
+        }
     }
 }
+

@@ -2,11 +2,12 @@ package core_logic;
 
 // Player profile
 
+import auth.User;
 import network.Client;
 import network.GameSession;
 import java.util.ArrayList;
 
-public class Player {
+public class Player extends User {
     private final int playerId; // playerId does not change
     private Rank rank; // a rank is a range of ratings
     private int skillRating; // rating determines rank
@@ -16,7 +17,8 @@ public class Player {
     private Client currentClient;
 
     // Constructor
-    public Player(int playerId) {
+    public Player(int playerId, String username, String password) {
+        super(username, password);
         this.playerId = playerId;
     }
 
