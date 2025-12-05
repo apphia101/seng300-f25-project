@@ -1,5 +1,8 @@
 package Controllers;
 
+import core_logic.*;
+import games.go.CapturedPiecesCounter;
+import games.go.GoScore;
 import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
@@ -10,10 +13,19 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextArea;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.util.Duration;
+
+import games.go.Go;
+import games.PieceColour;
+import games.go.GoPiece;
+
+import java.awt.*;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
 
 public class GoController {
 
@@ -32,6 +44,10 @@ public class GoController {
     @FXML private Button queue17Button;
     @FXML private Button queue19Button;
 
+    @FXML private Button passButton;
+    @FXML private Label statusLabel;
+    @FXML private TextArea scoreTextArea;
+
     @FXML private Label searchLabel;
 
     @FXML private VBox chatPanel;
@@ -42,20 +58,26 @@ public class GoController {
 
     private Timeline dotAnimation;
 
+    private Board modelBoard;
+    private Go game;
+
     // ---------------- QUEUE HANDLERS ----------------
 
     @FXML
     private void handleQueue13() {
+        updateStatusLabel("Queue selected: 13×13");
         startQueueProcess(13);
     }
 
     @FXML
     private void handleQueue17() {
+        updateStatusLabel("Queue selected: 17×17");
         startQueueProcess(17);
     }
 
     @FXML
     private void handleQueue19() {
+        updateStatusLabel("Queue selected: 19×19");
         startQueueProcess(19);
     }
 
@@ -126,7 +148,10 @@ public class GoController {
             if (goBoardGrid != null) {
                 goBoardGrid.setDisable(false);
             }
-            Platform.runLater(this::buildGoBoard);
+            Platform.runLater(() -> {
+                buildGoBoard();
+                syncBoardToUI();
+            });
 
             System.out.println("Queued! Chat opened.");
         });
@@ -228,13 +253,31 @@ public class GoController {
         // buildGoBoard();
     }
 
+    private Player localPlayer;
+    private Player opponentPlayer;
+
+    private void initModelBoard(int size) {
+        // create the board and Go model
+        modelBoard = new Board(size, size);
+        game = new Go(modelBoard);
+
+        //create dummy Player objects for the two sides
+        localPlayer = new Player(1, UserSession.getUsername(), ""); // local user
+        opponentPlayer = new Player(2, "Opponent", "");             // remote player
+
+        blackTurn = true; //black starts
+    }
+
+
 
     private void buildGoBoard() {
+        initModelBoard(SIZE);
+
         goBoardGrid.getChildren().clear();
         goBoardGrid.getColumnConstraints().clear();
         goBoardGrid.getRowConstraints().clear();
 
-        // Set columns and rows to evenly divide the grid
+        //set columns and rows to evenly divide the grid
         for (int i = 0; i < SIZE; i++) {
             ColumnConstraints cc = new ColumnConstraints();
             cc.setPercentWidth(100.0 / SIZE);
@@ -254,13 +297,18 @@ public class GoController {
                 btn.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
                 btn.setStyle("-fx-background-radius: 0; -fx-padding: 0;");
 
-                // Store coordinates on the button
+                //store coordinates on the button
                 btn.setUserData(row + "," + col);
 
-                // Click event
-                btn.setOnAction(e -> handleGridClick(btn));
+                //click event
+                btn.setOnAction(e -> {
+                    String[] parts = ((String) btn.getUserData()).split(",");
+                    int r = Integer.parseInt(parts[0]);
+                    int c = Integer.parseInt(parts[1]);
+                    handleGridClick(new Position(r, c));
+                });
 
-                // Ensure the button grows with the cell
+                //ensure the button grows with the cell
                 GridPane.setHgrow(btn, Priority.ALWAYS);
                 GridPane.setVgrow(btn, Priority.ALWAYS);
 
@@ -270,24 +318,188 @@ public class GoController {
     }
 
 
-    private void handleGridClick(Button btn) {
-        String coords = (String) btn.getUserData();
-        System.out.println("Clicked intersection: (" + coords + ")");
+    @FXML
+    public void handleGridClick(Position clickedPos) {
+        if (game == null || modelBoard == null) return;
 
-        // Don't overwrite an existing stone
-        if (btn.getGraphic() != null) return;
+        //determine current player
+        PieceColour currentColour = blackTurn ? PieceColour.BLACK : PieceColour.WHITE;
+        GoPiece pieceToPlace = new GoPiece(currentColour);
+        Move move = new Move(clickedPos, pieceToPlace);
 
-        Image stoneImage = blackTurn ? blackStoneImg : whiteStoneImg;
-        ImageView iv = new ImageView(stoneImage);
-        iv.setPreserveRatio(true);
+        //attempt to place the stone
+        boolean valid = game.updateBoard(move);
+        if (!valid) {
+            updateStatusLabel("Invalid move!");
+            return;
+        }
 
-        // Scale image to fit the button nicely
-        iv.fitWidthProperty().bind(btn.widthProperty().multiply(0.8));
-        iv.fitHeightProperty().bind(btn.heightProperty().multiply(0.8));
+        //update the Board UI
+        syncBoardToUI();
 
-        btn.setGraphic(iv);
+        ArrayList<GoPiece> captured = game.getCapturedPieces();
+        int[] counts = CapturedPiecesCounter.countCaptured(captured); // [0]=Black, [1]=White
 
+        String currentPlayer = blackTurn ? "Black" : "White";
+        //uses getRow() and getColumn() assuming your Position class matches Go.java usage
+        String logEntry = String.format("Placed %s at (%d, %d)\nPrisoners held by: Black %d | White %d\n\n",
+                currentPlayer,
+                clickedPos.getRow(),
+                clickedPos.getColumn(),
+                counts[1], //show White stones (captured by Black) next to "Black"
+                counts[0]); //show Black stones (captured by White) next to "White"
+
+        scoreTextArea.appendText(logEntry);
+        scoreTextArea.setScrollTop(Double.MAX_VALUE); // Auto-scroll to bottom
+
+        //update Status Label
+        updateStatusLabel("Captured stones - BLACK: " + counts[0] + " WHITE: " + counts[1]);
+
+        //check if game ended (e.g., suicide move resulting in end, though rare in this logic)
+        GoScore score = game.getLastScore();
+        if (score != null) {
+            setBoardEnabled(false);
+            scoreTextArea.setText(formatScore(score)); // Overwrites log with final score
+            updateStatusLabel("Game over!");
+            return;
+        }
+
+        //switch turn
         blackTurn = !blackTurn;
+        updateStatusLabel((blackTurn ? "Black" : "White") + "'s turn");
+    }
+
+    @FXML
+    public void handlePassAction() {
+        if (game == null || modelBoard == null) return;
+
+        Platform.runLater(() -> {
+            Player currentPlayer = blackTurn ? localPlayer : opponentPlayer;
+
+            game.passTurn(currentPlayer);
+
+            GoScore score = game.getLastScore();
+
+            if (score != null) {
+                setBoardEnabled(false);
+                scoreTextArea.setText(formatScore(score));
+                updateStatusLabel("Game Over (Two Consecutive Passes)");
+            } else {
+
+                //update UI
+                String playerColor = blackTurn ? "Black" : "White";
+                updateStatusLabel(playerColor + " passed");
+
+                syncBoardToUI();
+
+                //just flip the turn and let the game continue.
+                blackTurn = !blackTurn;
+            }
+        });
+    }
+
+    private void handleEndGame() {
+        if (game == null) return;
+
+        //end game in model
+        game.endGame();  //this marks dead stones and calculates territory
+
+        //update board UI
+        syncBoardToUI();
+
+        //show final score in TextArea
+        GoScore score = game.getLastScore();
+        if (score != null) {
+            String finalScore = "Game ended!\n" +
+                    "Black = stones(" + score.getBlackStones() + ") + territory(" + score.getBlackTerritory() +
+                    ") + captured(" + score.getBlackCaptured() + ")\n" +
+                    "White = stones(" + score.getWhiteStones() + ") + territory(" + score.getWhiteTerritory() +
+                    ") + captured(" + score.getWhiteCaptured() + ")\n" +
+                    "Winner: " + score.getWinner();
+            scoreTextArea.appendText(finalScore + "\n");
+            updateStatusLabel("Game ended");
+        }
+
+        //disable board
+        setBoardEnabled(false);
+    }
+
+
+    private void syncBoardToUI() {
+        if (modelBoard == null || goBoardGrid == null) return;
+
+        for (Node n : goBoardGrid.getChildren()) {
+            if (!(n instanceof Button btn)) continue;
+            String ud = (String) btn.getUserData();
+            String[] parts = ud.split(",");
+            int row = Integer.parseInt(parts[0]);
+            int col = Integer.parseInt(parts[1]);
+
+            Position p = new Position(row, col);
+            try {
+                Object cell = modelBoard.getCell(p); // adjust if API differs
+                Object piece = cell.getClass().getMethod("getPiece").invoke(cell);
+                if (piece != null) {
+                    PieceColour colour = (PieceColour) piece.getClass().getMethod("getColour").invoke(piece);
+                    Image stoneImage = (colour == PieceColour.BLACK) ? blackStoneImg : whiteStoneImg;
+                    ImageView iv = new ImageView(stoneImage);
+                    iv.setPreserveRatio(true);
+                    iv.fitWidthProperty().bind(btn.widthProperty().multiply(0.8));
+                    iv.fitHeightProperty().bind(btn.heightProperty().multiply(0.8));
+                    btn.setGraphic(iv);
+                } else {
+                    btn.setGraphic(null);
+                }
+            } catch (Exception ignored) {
+                //reflection or API mismatch - skip
+            }
+        }
+    }
+
+    // -- Helpers --
+
+    public void setBoardEnabled(boolean enabled) {
+        if (goBoardGrid == null) return;
+        Platform.runLater(() -> goBoardGrid.setDisable(!enabled));
+    }
+
+    private String positionToString(Position pos) {
+        if (pos == null) return "(?,?)";
+        try {
+            Method getRow = null;
+            Method getCol = null;
+            try { getRow = pos.getClass().getMethod("getRow"); } catch (NoSuchMethodException ignored) { }
+            try { getCol = pos.getClass().getMethod("getCol"); } catch (NoSuchMethodException ignored) { }
+
+            if (getRow != null && getCol != null) {
+                Object r = getRow.invoke(pos);
+                Object c = getCol.invoke(pos);
+                return "(" + r + "," + c + ")";
+            }
+
+            // fallback to try common alternative names
+            try { getRow = pos.getClass().getMethod("row"); getCol = pos.getClass().getMethod("col"); } catch (NoSuchMethodException ignored) { }
+
+            if (getRow != null && getCol != null) {
+                Object r = getRow.invoke(pos);
+                Object c = getCol.invoke(pos);
+                return "(" + r + "," + c + ")";
+            }
+        } catch (Exception ignored) { }
+        return pos.toString();
+    }
+
+    private void updateStatusLabel(String text) {
+        if (statusLabel == null) return;
+        Platform.runLater(() -> statusLabel.setText(text));
+    }
+
+    private String formatScore(games.go.GoScore score) {
+        return "Black = stones(" + score.getBlackStones() + ") + territory(" + score.getBlackTerritory() +
+                ") + captured(" + score.getBlackCaptured() + ")\n" +
+                "White = stones(" + score.getWhiteStones() + ") + territory(" + score.getWhiteTerritory() +
+                ") + captured(" + score.getWhiteCaptured() + ")\n" +
+                "Winner: " + score.getWinner();
     }
 }
 

@@ -7,26 +7,25 @@ import core_logic.Player;
  * recordPass(player) returns true when the game should end (two consecutive passes)
  */
 public class PassTracker {
-    private int consecutivePasses = 0;
     private Player lastPasser = null;
+    private boolean lastWasPass = false;
 
     public boolean recordPass(Player player) {
-        if (player == null) return false;
-        if (player.equals(lastPasser)) {
-            consecutivePasses++;
+        if (lastWasPass && lastPasser != null && !lastPasser.equals(player)) {
+            // both players passed consecutively
+            lastWasPass = false;
+            lastPasser = null;
+            return true;
         } else {
-            consecutivePasses = 1;
+            lastWasPass = true;
+            lastPasser = player;
+            return false; // first pass, game continues
         }
-        lastPasser = player;
-        return consecutivePasses >= 2;
     }
 
     public void reset() {
-        consecutivePasses = 0;
+        lastWasPass = false;
         lastPasser = null;
     }
-
-    public int getConsecutivePasses() { return consecutivePasses; }
-    public Player getLastPasser() { return lastPasser; }
 }
 

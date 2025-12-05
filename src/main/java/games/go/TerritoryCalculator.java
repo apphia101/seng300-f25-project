@@ -1,6 +1,9 @@
 package games.go;
 
-import core_logic.*;
+import core_logic.Board;
+import core_logic.BoardCell;
+import core_logic.Piece;
+import core_logic.Position;
 import games.PieceColour;
 
 import java.util.*;
@@ -8,182 +11,122 @@ import java.util.*;
 public class TerritoryCalculator {
 
     /**
-     * Compute territory for a Go board.
-     * @param board the Go board
-     * @param deadStones positions of dead stones (to be treated as captured)
-     * @return int[2] where index 0 = black territory points, 1 = white territory points
+     * computes the territory counts for Black and White
+     * @param board the current board state
+     * @param deadPositions a set of positions containing stones marked as dead (should be treated as empty)
+     * @return int[] where index 0 is Black's territory, index 1 is White's territory
      */
-    public static int[] computeTerritory(Board board, Set<Position> deadStones) {
-        if (board == null) return new int[]{0, 0};
-        if (deadStones == null) deadStones = Collections.emptySet();
+    public static int[] computeTerritory(Board board, Set<Position> deadPositions) {
+        Map<Position, PieceColour> territoryMap = computeTerritoryMap(board, deadPositions);
 
-        int rows = board.getRows();
-        int cols = board.getColumns();
-        boolean[][] visited = new boolean[rows][cols];
+        int blackTerritory = 0;
+        int whiteTerritory = 0;
 
-        int black = 0;
-        int white = 0;
-
-        int[][] deltas = {{-1,0},{1,0},{0,-1},{0,1}};
-
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-                Position pos = new Position(r, c);
-                BoardCell cell = board.getCell(pos);
-                if (cell == null || !cell.isEmpty() || visited[r][c] || deadStones.contains(pos)) {
-                    visited[r][c] = true;
-                    continue;
-                }
-
-                // Flood-fill empty region
-                Queue<Position> queue = new LinkedList<>();
-                List<Position> region = new ArrayList<>();
-                EnumSet<PieceColour> bordering = EnumSet.noneOf(PieceColour.class);
-                boolean touchesEdge = false;
-
-                queue.add(pos);
-                visited[r][c] = true;
-
-                while (!queue.isEmpty()) {
-                    Position p = queue.poll();
-                    region.add(p);
-                    int pr = p.getRow();
-                    int pc = p.getColumn();
-
-                    for (int[] d : deltas) {
-                        int nr = pr + d[0];
-                        int nc = pc + d[1];
-
-                        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) {
-                            touchesEdge = true; // region touches the board edge
-                            continue;
-                        }
-                        if (visited[nr][nc]) continue;
-
-                        Position np = new Position(nr, nc);
-                        BoardCell neighbor = board.getCell(np);
-                        if (neighbor == null) {
-                            visited[nr][nc] = true;
-                            continue;
-                        }
-
-                        if (neighbor.isEmpty() && !deadStones.contains(np)) {
-                            visited[nr][nc] = true;
-                            queue.add(np);
-                        } else {
-                            Piece pce = neighbor.getPiece();
-                            PieceColour col = null;
-
-                            // Handle dead stones
-                            if (deadStones.contains(np) && pce instanceof GoPiece dgp) {
-                                col = flip(dgp.getColour()); // flipped for scoring
-                            } else if (pce instanceof GoPiece gp) {
-                                col = gp.getColour();
-                            }
-
-                            if (col != null) bordering.add(col);
-                        }
-                    }
-                }
-
-                // Award territory only if fully enclosed by a single color and not touching edge
-                if (!touchesEdge && bordering.size() == 1) {
-                    PieceColour owner = bordering.iterator().next();
-                    if (owner == PieceColour.BLACK) black += region.size();
-                    else white += region.size();
-                }
+        for (PieceColour owner : territoryMap.values()) {
+            if (owner == PieceColour.BLACK) {
+                blackTerritory++;
+            } else if (owner == PieceColour.WHITE) {
+                whiteTerritory++;
             }
         }
 
-        return new int[]{black, white};
+        return new int[]{blackTerritory, whiteTerritory};
     }
 
     /**
-     * Compute a map of empty positions that are awarded as territory to a single colour.
+     * flood-fill analysis to determine ownership of every empty point
+     * useful for UI or Console display to show which "dots" belong to whom
      */
-    public static Map<Position, PieceColour> computeTerritoryMap(Board board, Set<Position> deadStones) {
-        Map<Position, PieceColour> territory = new HashMap<>();
-        if (board == null) return territory;
-        if (deadStones == null) deadStones = Collections.emptySet();
+    public static Map<Position, PieceColour> computeTerritoryMap(Board board, Set<Position> deadPositions) {
+        Map<Position, PieceColour> resultMap = new HashMap<>();
+
+        if (board == null) return resultMap;
 
         int rows = board.getRows();
         int cols = board.getColumns();
         boolean[][] visited = new boolean[rows][cols];
-        int[][] deltas = {{-1,0},{1,0},{0,-1},{0,1}};
 
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
-                Position pos = new Position(r, c);
-                BoardCell cell = board.getCell(pos);
-                if (cell == null || !cell.isEmpty() || visited[r][c] || deadStones.contains(pos)) {
-                    visited[r][c] = true;
-                    continue;
+                if (visited[r][c]) continue;
+
+                Position p = new Position(r, c);
+
+                // If the spot is effectively empty (is null, has no piece, or piece is marked dead)
+                if (isEffectiveEmpty(board, p, deadPositions)) {
+                    analyzeRegion(board, p, visited, deadPositions, resultMap);
                 }
+            }
+        }
+        return resultMap;
+    }
 
-                Queue<Position> queue = new LinkedList<>();
-                List<Position> region = new ArrayList<>();
-                EnumSet<PieceColour> bordering = EnumSet.noneOf(PieceColour.class);
-                boolean touchesEdge = false;
+    private static void analyzeRegion(Board board, Position start, boolean[][] visited,
+                                      Set<Position> deadPositions,
+                                      Map<Position, PieceColour> resultMap) {
 
-                queue.add(pos);
-                visited[r][c] = true;
+        List<Position> regionPoints = new ArrayList<>();
+        Set<PieceColour> borderingColors = new HashSet<>();
+        Queue<Position> queue = new LinkedList<>();
 
-                while (!queue.isEmpty()) {
-                    Position p = queue.poll();
-                    region.add(p);
-                    int pr = p.getRow();
-                    int pc = p.getColumn();
+        queue.add(start);
+        visited[start.getRow()][start.getColumn()] = true;
 
-                    for (int[] d : deltas) {
-                        int nr = pr + d[0];
-                        int nc = pc + d[1];
+        int rows = board.getRows();
+        int cols = board.getColumns();
+        int[][] directions = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
-                        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) {
-                            touchesEdge = true;
-                            continue;
+        while (!queue.isEmpty()) {
+            Position current = queue.poll();
+            regionPoints.add(current);
+
+            int r = current.getRow();
+            int c = current.getColumn();
+
+            //check neighbors
+            for (int[] d : directions) {
+                int nr = r + d[0];
+                int nc = c + d[1];
+
+                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+                    Position neighborPos = new Position(nr, nc);
+
+                    if (visited[nr][nc]) continue;
+
+                    if (isEffectiveEmpty(board, neighborPos, deadPositions)) {
+                        //include this empty spot in the current region
+                        visited[nr][nc] = true;
+                        queue.add(neighborPos);
+                    } else {
+                        //it's a stone (that isn't dead). Check its color.
+                        Piece p = board.getCell(neighborPos).getPiece();
+                        if (p instanceof GoPiece gp) {
+                            borderingColors.add(gp.getColour());
                         }
-                        if (visited[nr][nc]) continue;
-
-                        Position np = new Position(nr, nc);
-                        BoardCell neighbor = board.getCell(np);
-                        if (neighbor == null) {
-                            visited[nr][nc] = true;
-                            continue;
-                        }
-
-                        if (neighbor.isEmpty() && !deadStones.contains(np)) {
-                            visited[nr][nc] = true;
-                            queue.add(np);
-                        } else {
-                            Piece pce = neighbor.getPiece();
-                            PieceColour col = null;
-
-                            if (deadStones.contains(np) && pce instanceof GoPiece dgp) {
-                                col = flip(dgp.getColour());
-                            } else if (pce instanceof GoPiece gp) {
-                                col = gp.getColour();
-                            }
-
-                            if (col != null) bordering.add(col);
-                        }
-                    }
-                }
-
-                if (!touchesEdge && bordering.size() == 1) {
-                    PieceColour owner = bordering.iterator().next();
-                    for (Position p : region) {
-                        territory.put(p, owner);
                     }
                 }
             }
         }
 
-        return territory;
+        if (borderingColors.size() == 1) {
+            PieceColour owner = borderingColors.iterator().next();
+            for (Position p : regionPoints) {
+                resultMap.put(p, owner);
+            }
+        }
     }
 
-    private static PieceColour flip(PieceColour c) {
-        if (c == PieceColour.BLACK) return PieceColour.WHITE;
-        if (c == PieceColour.WHITE) return PieceColour.BLACK;
-        return null;
+    /**
+     * helper to check if a spot acts as "empty" for territory calculations
+     * it is empty if the cell is null, the piece is null, OR the piece is in the deadPositions set
+     */
+    private static boolean isEffectiveEmpty(Board board, Position p, Set<Position> deadPositions) {
+        //treat positions marked as 'dead' as empty space for territory calculation
+        if (deadPositions != null && deadPositions.contains(p)) {
+            return true;
+        }
+
+        BoardCell cell = board.getCell(p);
+        return cell == null || cell.isEmpty();
     }
 }
