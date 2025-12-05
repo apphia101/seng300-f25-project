@@ -295,6 +295,9 @@ public class ChessPageController {
 
                         removePiece(row,col); //remove picture of old piece on the new cell
                         placePiece(chessPieceCurrent.getImage(),row,col); //placing image of the new piece on new cell
+                        ((ChessPiece) piece).callMoveTo(posTo);
+                        chess.addCapturedPiece(chessPieceNew);
+
 
                         currentCell.removePiece(); //removing piece on current cell because it moved
                         removePiece(currentRow,currentCol);

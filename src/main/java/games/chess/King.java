@@ -25,9 +25,7 @@ public class King extends ChessPiece {
             if (newRow < 0 || newRow >= 8 || newColumn < 0 || newColumn >= 8) {
                 continue;
             }
-            Position from = new Position(row, col);
-            BoardCell cellFrom = board.getCell(from);
-            ChessPiece me = (ChessPiece) cellFrom.getPiece();
+
 
             Position to = new Position(newRow, newColumn);
             BoardCell cell = board.getCell(to);
@@ -36,41 +34,41 @@ public class King extends ChessPiece {
             boolean protected_cell = false;
 
             // Loops through all pieces on board
-            for(ChessPiece chessPiece : alivePieces) {
-                // If piece is own piece
-                if(chessPiece.getClass() == King.class && chessPiece.getColour() == me.getColour()) {
-                    continue;
-                }
-
-                // If piece is opponent piece
-                if (chessPiece.getColour() != me.getColour()) {
-
-                    int pieceRow = chessPiece.getPosition().getRow();
-                    int pieceCol = chessPiece.getPosition().getColumn();
-                    for (Move move : chessPiece.getValidMoves(board, pieceRow, pieceCol, alivePieces)) {
-                        // If one of those moves hits to position, King can't move there
-                        if (move.getTo().equals(to)) {
-                            protected_cell = true;
-                            break;
-                        }
-                    }
-                }
-            }
+//            for(ChessPiece chessPiece : alivePieces) {
+//                // If piece is own piece
+//                if(chessPiece.getClass() == King.class) {
+//                    continue;
+//                }
+//
+//                // If piece is opponent piece
+//                if (chessPiece.getColour() != this.getColour()) {
+//
+//                    int pieceRow = chessPiece.getPosition().getRow();
+//                    int pieceCol = chessPiece.getPosition().getColumn();
+//                    for (Move move : chessPiece.getValidMoves(board, pieceRow, pieceCol, alivePieces)) {
+//                        // If one of those moves hits to position, King can't move there
+//                        if (move.getTo().equals(to)) {
+//                            protected_cell = true;
+//                            break;
+//                        }
+//                    }
+//                }
+//            }
 
             if (protected_cell){
                 continue;
             }
 
             if(cell.isEmpty()){
-                moves.add(new Move(from, to));
+                moves.add(new Move(this.position, to));
                 continue;
             }
 
-            if (piece.getColour() == me.getColour()) {
+            if (piece.getColour() == this.getColour()) {
                 continue;
             }
 
-            moves.add(new Move(from, to));
+            moves.add(new Move(this.position, to));
         }
         return moves;
     }
