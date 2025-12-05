@@ -527,5 +527,7 @@ public class Go implements Game {
             }
         }
     }
-
+    public Board getBoard() {
+        return board;
+    }
 }

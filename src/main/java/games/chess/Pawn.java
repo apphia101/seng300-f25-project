@@ -60,7 +60,7 @@ public class Pawn extends ChessPiece {
 
             if (cell.isEmpty()) {//cell is empty
                 if(dir == 0){
-                    moves.add(new Move(from, to));
+                    moves.add(new Move(from, to,null));
                 } else if(dir == 1){
                     int inBetweenRow = 0;
                     if(me.getColour() == PieceColour.WHITE) {
@@ -72,13 +72,13 @@ public class Pawn extends ChessPiece {
                     Position inBetweenPos = new Position(inBetweenRow, newCol);
                     BoardCell inBetweenCell = board.getCell(inBetweenPos);
                     if(inBetweenCell.isEmpty()) {
-                        moves.add(new Move(from, to));
+                        moves.add(new Move(from, to,null));
                     }
                 }
             } else if (!cell.isEmpty()){
                 //capture logic:
                 if ((dir == 2||dir == 3) && (me.getColour() != chessPiece.colour)) {
-                    moves.add(new Move(from, to));
+                    moves.add(new Move(from, to,null));
                     //TODO add this to captured pieces array^^^^^^
                 }
                 //dont add anything if blocked by same-colored piece
@@ -122,7 +122,7 @@ public class Pawn extends ChessPiece {
             ChessPiece chessPiece = (ChessPiece) p;
 
 
-            moves.add(new Move(from, to));
+            moves.add(new Move(from, to,null));
 
 
         }

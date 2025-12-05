@@ -50,13 +50,13 @@ public class Queen extends ChessPiece {
                 ChessPiece chessPiece2 = (ChessPiece) p1;
                 //if cell is empty: move.add and keep going (Continue;)
                 if(board.getCell(to).isEmpty()){
-                    moves.add(new Move(from, to));
+                    moves.add(new Move(from, to,null));
 
                 }else if(!board.getCell(to).isEmpty()){
                     if (chessPiece1.getColour() == chessPiece2.getColour()) { //if piece is same color (team)
                         break;
                     } else if (chessPiece1.getColour() != chessPiece2.getColour()) { //capturing opposing piece
-                        moves.add(new Move(from, to));
+                        moves.add(new Move(from, to,null));
                         //System.out.println("QUEEN");
                         break;
                     }
@@ -144,14 +144,14 @@ public class Queen extends ChessPiece {
                 ChessPiece chessPiece2 = (ChessPiece) p1;
                 //if cell is empty: move.add and keep going (Continue;)
                 if (board.getCell(to).isEmpty()) {
-                    moves.add(new Move(from, to));
+                    moves.add(new Move(from, to,null));
 
                 } else if (!board.getCell(to).isEmpty()) {
                     if (chessPiece1.getColour() == chessPiece2.getColour()) { //if piece is same color (team)
-                        moves.add(new Move(from, to));
+                        moves.add(new Move(from, to,null));
                         break;
                     } else if (chessPiece1.getColour() != chessPiece2.getColour()) { //capturing opposing piece
-                        moves.add(new Move(from, to));
+                        moves.add(new Move(from, to,null));
                         //System.out.println("QUEEN");
                         break;
                     }

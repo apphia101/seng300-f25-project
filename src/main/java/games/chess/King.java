@@ -56,7 +56,7 @@ public class King extends ChessPiece {
             }
 
             if(cell.isEmpty()){
-                moves.add(new Move(this.position, to));
+                moves.add(new Move(this.position, to,null));
                 continue;
             }
 
@@ -64,7 +64,7 @@ public class King extends ChessPiece {
                 continue;
             }
 
-            moves.add(new Move(this.position, to));
+            moves.add(new Move(this.position, to,null));
         }
         return moves;
     }
@@ -94,7 +94,7 @@ public class King extends ChessPiece {
             Position to = new Position(newRow, newColumn);
             BoardCell cell = board.getCell(to);
             ChessPiece piece = (ChessPiece) cell.getPiece();
-            moves.add(new Move(this.position, to));
+            moves.add(new Move(this.position, to,null));
         }
 
         return moves;

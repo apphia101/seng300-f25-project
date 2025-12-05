@@ -70,7 +70,7 @@ public class GoTests {
         Position to = new Position(3, 3);
         GoPiece whitePiece = new GoPiece(PieceColour.WHITE);
 
-        Move move = new Move(to, whitePiece);
+        Move move = new Move(null,to, whitePiece);
         Go game = new Go(board);
 
         boolean result = game.updateBoard(move);
@@ -141,7 +141,7 @@ public class GoTests {
         GoPiece blackPiece = new GoPiece(PieceColour.BLACK);
 
         //use Move(to, piece)
-        Move move = new Move(to, blackPiece);
+        Move move = new Move(null,to, blackPiece);
 
         boolean result = game.updateBoard(move);
         assertTrue("updateBoard should accept valid move", result);

@@ -45,13 +45,13 @@ public class Knight extends ChessPiece {
             Position position = new Position(row, col);
 
             if (cell.isEmpty()) {//cell is empty
-                moves.add(new Move(position, to));
+                moves.add(new Move(position, to,null));
             } else if (!cell.isEmpty()){//piece is in cell that queen wants to move to -->capture
                 //capture logic:
                 Position from = new Position(row, col);
                 ChessPiece me = (ChessPiece) board.getCell(from).getPiece();
                 if (me.getColour() != chessPiece.getColour()) { //capture piece
-                    moves.add(new Move(position, to));
+                    moves.add(new Move(position, to,null));
                     //TODO add this to captured pieces array^^^^^^
                 }
             }
@@ -86,7 +86,7 @@ public class Knight extends ChessPiece {
             //chesspiece p in order to get getColour later
             ChessPiece chessPiece = (ChessPiece) p;
             Position position = new Position(row, col);
-            moves.add(new Move(position, to));
+            moves.add(new Move(position, to,null));
         }
         return moves;
     }

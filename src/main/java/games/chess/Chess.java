@@ -122,7 +122,7 @@ public class Chess implements Game {
     @Override
     public boolean isValidMove(Move move) {
         Position from = move.getFrom();
-        //Position to = move.getTo();
+        Position to = move.getTo();
 
         Piece piece = board.getCell(from).getPiece();
         ChessPiece cp = (ChessPiece) piece;

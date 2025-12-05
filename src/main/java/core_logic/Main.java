@@ -7,7 +7,7 @@ import games.chess.Chess;
 import games.chess.ChessPiece;
 import games.go.Go;
 import games.go.GoPiece;
-import games.tictactoe.TicTacToe;
+//import games.tictactoe.TicTacToe;
 import games.tictactoe.TicTacToePiece;
 import games.tictactoe.TicTacToeSymbol;
 import leaderboard.Leaderboard;
@@ -19,6 +19,9 @@ import network.GameSession;
 
 import java.util.ArrayList;
 import java.util.Scanner;
+
+import static network.ClientState.RESULTS;
+import static network.ClientState.WAITING;
 
 public class Main {
 
@@ -41,7 +44,7 @@ public class Main {
                 for (int tr = 0; tr < 8; tr++) {
                     for (int tc = 0; tc < 8; tc++) {
                         Position to = new Position(tr, tc);
-                        Move m = new Move(from, to);
+                        Move m = new Move(from, to, null);
                         if (session.applyMove(opponent, m)) {
                             System.out.printf("Opponent moved from (%d,%d) to (%d,%d)%n", r, cCol, tr, tc);
                             return true;
@@ -63,7 +66,7 @@ public class Main {
                 Position to = new Position(r, c);
                 BoardCell cell = board.getCell(to);
                 if (cell != null && cell.isEmpty()) {
-                    Move m = new Move(to, new GoPiece(PieceColour.WHITE));
+                    Move m = new Move(null, to, new GoPiece(PieceColour.WHITE));
                     if (session.applyMove(opponent, m)) {
                         System.out.printf("Opponent placed WHITE at (%d,%d)%n", r, c);
                         return true;
@@ -74,26 +77,26 @@ public class Main {
         return false;
     }
 
-    private static boolean opponentMoveTicTacToe(GameSession session, Player opponent) {
-        Game g = session.getCanonState();
-        if (!(g instanceof TicTacToe ttt)) return false;
-        Board board = ttt.getBoard();
-        // place O on first empty square found
-        for (int r = 0; r < 3; r++) {
-            for (int c = 0; c < 3; c++) {
-                Position to = new Position(r, c);
-                BoardCell cell = board.getCell(to);
-                if (cell != null && cell.isEmpty()) {
-                    Move m = new Move(to, new TicTacToePiece(TicTacToeSymbol.O));
-                    if (session.applyMove(opponent, m)) {
-                        System.out.printf("Opponent placed O at (%d,%d)%n", r, c);
-                        return true;
-                    }
-                }
-            }
-        }
-        return false;
-    }
+//    private static boolean opponentMoveTicTacToe(GameSession session, Player opponent) {
+//        Game g = session.getCanonState();
+//        if (!(g instanceof TicTacToe ttt)) return false;
+//        Board board = ttt.getBoard();
+//        // place O on first empty square found
+//        for (int r = 0; r < 3; r++) {
+//            for (int c = 0; c < 3; c++) {
+//                Position to = new Position(r, c);
+//                BoardCell cell = board.getCell(to);
+//                if (cell != null && cell.isEmpty()) {
+//                    Move m = new Move(null,to, new TicTacToePiece(TicTacToeSymbol.O));
+//                    if (session.applyMove(opponent, m)) {
+//                        System.out.printf("Opponent placed O at (%d,%d)%n", r, c);
+//                        return true;
+//                    }
+//                }
+//            }
+//        }
+//        return false;
+//    }
 
     // ---- CLI helpers ----
 
@@ -231,7 +234,7 @@ public class Main {
                     Game selectedGame = null;
                     if (choice == 1) selectedGame = new Chess();
                     else if (choice == 2) selectedGame = new Go(new Board(19, 19));
-                    else if (choice == 3) selectedGame = new TicTacToe();
+//                    else if (choice == 3) selectedGame = new TicTacToe();
                     else {
                         currentClient.setState(ClientState.HOME);
                         break;
@@ -244,7 +247,7 @@ public class Main {
                     opponentClient.joinSession(activeSession.getSessionId(), selectedGame);
 
                     currentClient.setState(ClientState.IN_GAME);
-                    opponentClient.setState(ClientState.WAITING);
+                    opponentClient.setState(WAITING);
 
                     System.out.printf("Session %d started.%n", activeSession.getSessionId());
                     break;
@@ -263,7 +266,7 @@ public class Main {
                         System.out.print("Chess move (r1 c1 r2 c2): ");
                         String line = sc.nextLine().trim();
                         if ("quit".equalsIgnoreCase(line)) {
-                            currentClient.setState(ClientState.RESULTS);
+                            currentClient.setState(RESULTS);
                             break;
                         }
                         String[] parts = line.split("\\s+");
@@ -271,7 +274,7 @@ public class Main {
                             try {
                                 int r1 = Integer.parseInt(parts[0]), c1 = Integer.parseInt(parts[1]);
                                 int r2 = Integer.parseInt(parts[2]), c2 = Integer.parseInt(parts[3]);
-                                Move m = new Move(new Position(r1, c1), new Position(r2, c2));
+                                Move m = new Move(new Position(r1, c1), new Position(r2, c2), null);
                                 currentClient.sendMove(m);
                                 sent = true;
                             } catch (Exception ignored) {
@@ -283,97 +286,99 @@ public class Main {
                         System.out.print("Go move (row col): ");
                         String line = sc.nextLine().trim();
                         if ("quit".equalsIgnoreCase(line)) {
-                            currentClient.setState(ClientState.RESULTS);
+                            currentClient.setState(RESULTS);
                             break;
                         }
                         String[] parts = line.split("\\s+");
                         if (parts.length == 2) {
                             try {
                                 int r = Integer.parseInt(parts[0]), c = Integer.parseInt(parts[1]);
-                                Move m = new Move(new Position(r, c), new GoPiece(PieceColour.BLACK));
+                                Move m = new Move(null, new Position(r, c), new GoPiece(PieceColour.BLACK));
                                 currentClient.sendMove(m);
                                 sent = true;
                             } catch (Exception ignored) {
                             }
                         }
                         if (!sent) System.out.println("Invalid format.");
-                    } else if (g instanceof TicTacToe) {
-                        // user plays X by convention
-                        System.out.print("TicTacToe move (row col): ");
-                        String line = sc.nextLine().trim();
-                        if ("quit".equalsIgnoreCase(line)) {
-                            currentClient.setState(ClientState.RESULTS);
-                            break;
-                        }
-                        String[] parts = line.split("\\s+");
-                        if (parts.length == 2) {
-                            try {
-                                int r = Integer.parseInt(parts[0]), c = Integer.parseInt(parts[1]);
-                                Move m = new Move(new Position(r, c), new TicTacToePiece(TicTacToeSymbol.X));
-                                currentClient.sendMove(m);
-                                sent = true;
-                            } catch (Exception ignored) {
-                            }
-                        }
-                        if (!sent) System.out.println("Invalid format.");
-                    }
+//                    } else if (g instanceof TicTacToe) {
+//                        // user plays X by convention
+//                        System.out.print("TicTacToe move (row col): ");
+//                        String line = sc.nextLine().trim();
+//                        if ("quit".equalsIgnoreCase(line)) {
+//                            currentClient.setState(ClientState.RESULTS);
+//                            break;
+//                        }
+//                        String[] parts = line.split("\\s+");
+//                        if (parts.length == 2) {
+//                            try {
+//                                int r = Integer.parseInt(parts[0]), c = Integer.parseInt(parts[1]);
+//                                Move m = new Move(null,new Position(r, c), new TicTacToePiece(TicTacToeSymbol.X));
+//                                currentClient.sendMove(m);
+//                                sent = true;
+//                            } catch (Exception ignored) {
+//                            }
+//                        }
+//                        if (!sent) System.out.println("Invalid format.");
+//                    }
 
-                    // pull latest local state + show board
-                    currentClient.updateLocalGameState();
-                    activeSession.getCanonState().displayBoard();
-
-                    // if server flipped turn, simulate opponent move
-                    if (currentClient.getState() == ClientState.WAITING && !activeSession.isFinished()) {
-                        boolean oppMoved = false;
-                        Game canon = activeSession.getCanonState();
-                        if (canon instanceof Chess) oppMoved = opponentMoveChess(activeSession, opponent);
-                        else if (canon instanceof Go) oppMoved = opponentMoveGo(activeSession, opponent);
-                        else if (canon instanceof TicTacToe) oppMoved = opponentMoveTicTacToe(activeSession, opponent);
-
-                        // update mirrors
+                        // pull latest local state + show board
                         currentClient.updateLocalGameState();
-                        opponentClient.updateLocalGameState();
-
-                        // print board after opponent
                         activeSession.getCanonState().displayBoard();
 
-                        if (!oppMoved) {
-                            System.out.println("Opponent could not move. Ending game.");
-                            currentClient.setState(ClientState.RESULTS);
+                        // if server flipped turn, simulate opponent move
+                        if (currentClient.getState() == WAITING && !activeSession.isFinished()) {
+                            boolean oppMoved = false;
+                            Game canon = activeSession.getCanonState();
+                            if (canon instanceof Chess) oppMoved = opponentMoveChess(activeSession, opponent);
+                            else if (canon instanceof Go) oppMoved = opponentMoveGo(activeSession, opponent);
+//                        else if (canon instanceof TicTacToe) oppMoved = opponentMoveTicTacToe(activeSession, opponent);
+
+                            // update mirrors
+                            currentClient.updateLocalGameState();
+                            opponentClient.updateLocalGameState();
+
+                            // print board after opponent
+                            activeSession.getCanonState().displayBoard();
+
+                            if (!oppMoved) {
+                                System.out.println("Opponent could not move. Ending game.");
+                                currentClient.setState(RESULTS);
+                            }
                         }
+
+                        if (activeSession.isFinished()) {
+                            currentClient.setState(RESULTS);
+                        }
+                        break;
                     }
 
-                    if (activeSession.isFinished()) {
-                        currentClient.setState(ClientState.RESULTS);
-                    }
-                    break;
+//                case WAITING: {
+//                    // normally unreachable in this CLI, because we immediately simulate opponent's move above
+//                    System.out.println("Waiting for opponent...");
+//                    currentClient.updateLocalGameState();
+//                    break;
+//                }
+//
+//                case RESULTS: {
+//                    Player winner = activeSession.getWinner();
+//                    System.out.println("Game finished. Winner: " +
+//                            (winner != null ? winner.getUsername() : "None/Draw"));
+//                    System.out.println("1) Back to Home  2) Logout");
+//                    int post = readInt(sc, "Select: ", 1, 2);
+//                    if (post == 1) {
+//                        currentClient.setState(ClientState.HOME);
+//                    } else {
+//                        currentClient.disconnectFromServer();
+//                        running = false;
+//                    }
+//                    break;
+//                }
+//
+//                default:
+//                    currentClient.setState(ClientState.HOME);
                 }
-
-                case WAITING: {
-                    // normally unreachable in this CLI, because we immediately simulate opponent's move above
-                    System.out.println("Waiting for opponent...");
-                    currentClient.updateLocalGameState();
-                    break;
-                }
-
-                case RESULTS: {
-                    Player winner = activeSession.getWinner();
-                    System.out.println("Game finished. Winner: " +
-                            (winner != null ? winner.getUsername() : "None/Draw"));
-                    System.out.println("1) Back to Home  2) Logout");
-                    int post = readInt(sc, "Select: ", 1, 2);
-                    if (post == 1) {
-                        currentClient.setState(ClientState.HOME);
-                    } else {
-                        currentClient.disconnectFromServer();
-                        running = false;
-                    }
-                    break;
-                }
-
-                default:
-                    currentClient.setState(ClientState.HOME);
             }
         }
     }
+
 }
