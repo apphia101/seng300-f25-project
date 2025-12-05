@@ -7,13 +7,18 @@ import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
@@ -22,6 +27,7 @@ import javafx.util.Duration;
 import games.go.Go;
 import games.PieceColour;
 import games.go.GoPiece;
+import javafx.util.Pair;
 
 import java.awt.*;
 import java.lang.reflect.Method;
@@ -47,6 +53,11 @@ public class GoController {
     @FXML private Button passButton;
     @FXML private Label statusLabel;
     @FXML private TextArea scoreTextArea;
+    @FXML private TableView<Pair<String, Integer>> capturesTable;
+    @FXML private TableColumn<Pair<String, Integer>, String> playerColumn;
+    @FXML private TableColumn<Pair<String, Integer>, Integer> capturesColumn;
+
+    private final ObservableList<Pair<String, Integer>> scoreData = FXCollections.observableArrayList();
 
     @FXML private Label searchLabel;
 
@@ -249,8 +260,20 @@ public class GoController {
         blackStoneImg = new Image(getClass().getResourceAsStream("/GoPieces/b.png"));
         whiteStoneImg = new Image(getClass().getResourceAsStream("/GoPieces/w.png"));
 
-        // If you want an initial board shown but disabled, you could:
-        // buildGoBoard();
+        playerColumn.setCellValueFactory(data ->
+                new SimpleStringProperty(data.getValue().getKey())
+        );
+
+        capturesColumn.setCellValueFactory(data ->
+                new SimpleObjectProperty<>(data.getValue().getValue())
+        );
+
+        capturesTable.setItems(scoreData);
+
+        scoreData.add(new Pair<>("Black", 0));
+        scoreData.add(new Pair<>("White", 0));
+
+        capturesTable.setFixedCellSize(25);
     }
 
     private Player localPlayer;
@@ -322,49 +345,49 @@ public class GoController {
     public void handleGridClick(Position clickedPos) {
         if (game == null || modelBoard == null) return;
 
-        //determine current player
+        // Determine current player
         PieceColour currentColour = blackTurn ? PieceColour.BLACK : PieceColour.WHITE;
         GoPiece pieceToPlace = new GoPiece(currentColour);
         Move move = new Move(clickedPos, pieceToPlace);
 
-        //attempt to place the stone
+        // Attempt to place the stone
         boolean valid = game.updateBoard(move);
         if (!valid) {
             updateStatusLabel("Invalid move!");
             return;
         }
 
-        //update the Board UI
+        // 1. Update the Board UI
         syncBoardToUI();
 
-        ArrayList<GoPiece> captured = game.getCapturedPieces();
-        int[] counts = CapturedPiecesCounter.countCaptured(captured); // [0]=Black, [1]=White
+        // 2. Update the TableView with new capture counts
+        updateCapturesTable();
 
+        // 3. Update the TextArea (Move History ONLY)
         String currentPlayer = blackTurn ? "Black" : "White";
-        //uses getRow() and getColumn() assuming your Position class matches Go.java usage
-        String logEntry = String.format("Placed %s at (%d, %d)\nPrisoners held by: Black %d | White %d\n\n",
+
+        // Log only the move coordinates
+        String logEntry = String.format("Placed %s at (%d, %d)\n",
                 currentPlayer,
                 clickedPos.getRow(),
-                clickedPos.getColumn(),
-                counts[1], //show White stones (captured by Black) next to "Black"
-                counts[0]); //show Black stones (captured by White) next to "White"
+                clickedPos.getColumn());
 
         scoreTextArea.appendText(logEntry);
         scoreTextArea.setScrollTop(Double.MAX_VALUE); // Auto-scroll to bottom
 
-        //update Status Label
-        updateStatusLabel("Captured stones - BLACK: " + counts[0] + " WHITE: " + counts[1]);
+        // Update Status Label (Optional summary)
+        updateStatusLabel(currentPlayer + " moved.");
 
-        //check if game ended (e.g., suicide move resulting in end, though rare in this logic)
+        // Check if game ended
         GoScore score = game.getLastScore();
         if (score != null) {
             setBoardEnabled(false);
-            scoreTextArea.setText(formatScore(score)); // Overwrites log with final score
+            scoreTextArea.appendText("\n" + formatScore(score));
             updateStatusLabel("Game over!");
             return;
         }
 
-        //switch turn
+        // Switch turn
         blackTurn = !blackTurn;
         updateStatusLabel((blackTurn ? "Black" : "White") + "'s turn");
     }
@@ -423,7 +446,6 @@ public class GoController {
         //disable board
         setBoardEnabled(false);
     }
-
 
     private void syncBoardToUI() {
         if (modelBoard == null || goBoardGrid == null) return;
@@ -500,6 +522,25 @@ public class GoController {
                 "White = stones(" + score.getWhiteStones() + ") + territory(" + score.getWhiteTerritory() +
                 ") + captured(" + score.getWhiteCaptured() + ")\n" +
                 "Winner: " + score.getWinner();
+    }
+
+    /**
+     * helper to update the ObservableList backing the TableView.
+     * since Pair is immutable, we replace the entry with a new Pair.
+     */
+    private void updateCapturesTable() {
+        if (game == null) return;
+
+        ArrayList<GoPiece> captured = game.getCapturedPieces();
+        int[] counts = CapturedPiecesCounter.countCaptured(captured);
+        // counts[0] = Black stones in graveyard (Captured by White)
+        // counts[1] = White stones in graveyard (Captured by Black)
+
+        // Row 0: Black Player (shows White stones captured)
+        scoreData.set(0, new Pair<>("Black", counts[1]));
+
+        // Row 1: White Player (shows Black stones captured)
+        scoreData.set(1, new Pair<>("White", counts[0]));
     }
 }
 
