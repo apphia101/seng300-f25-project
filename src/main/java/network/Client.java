@@ -26,6 +26,7 @@ public class Client {
     private Game localGameState;
     private final GameServer server = GameServer.getInstance();
     private Integer currentSessionId;
+    private ClientState state; 
     // Changing this from String to Int so that I can do more operations with the session ID
     // Instead of converting str to int every time which increases dependencies on external libraries
 
@@ -38,6 +39,7 @@ public class Client {
         this.localPlayer = player;
         this.localGameState = null;
         this.currentSessionId = null;
+        this.state = ClientState.NOT_AUTH;
     }
 
     // Getters and setters
@@ -70,6 +72,7 @@ public class Client {
     public void joinSession(int sessionID, Game intitalState) {
         this.currentSessionId = sessionID;
         this.localGameState = intitalState;
+        this.state = ClientState.IN_GAME;
     }
 
     public void retrieveGameState() {
@@ -87,8 +90,25 @@ public class Client {
         GameSession session = server.findSessionById(currentSessionId);
         if (session != null) {
             this.localGameState = session.getCanonState();
+
+            if (session.isFinished()){
+                this.state = ClientState.RESULTS;
+            } else if (session.getCurrentTurn() != localPlayer){
+                this.state = ClientState.WAITING;
+            } else {
+                this.state = ClientState.IN_GAME;
+            }
         }
     }
+    // STATES
+    public ClientState getState() {
+        return state;
+    }
+    public void setState(ClientState state) {
+        this.state = state;
+    }
+
+
 
 }
 
