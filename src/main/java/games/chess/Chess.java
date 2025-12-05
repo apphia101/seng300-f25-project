@@ -56,9 +56,9 @@ public class Chess implements Game {
         board.getCell(new Position(5, 6)).setPiece(new Queen(PieceColour.WHITE));
         board.getCell(new Position(7, 4)).setPiece(new King(PieceColour.WHITE));
 
-        //for(int i=0; i<8; i++){
-           // board.getCell(new Position(7, i)).setPiece(new Pawn(PieceColour.WHITE));
-       // }
+        for(int i=0; i<8; i++){
+            board.getCell(new Position(6, i)).setPiece(new Pawn(PieceColour.WHITE));
+        }
 
 
     //BLACK PIECES
