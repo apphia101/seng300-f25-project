@@ -45,10 +45,11 @@ public class CapturedPiecesCounter {
         q.add(start);
         group.add(start);
 
-        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}}; //four directions of allowed liberties
         int rows = board.getRows();
         int cols = board.getColumns();
 
+        //breadth-first search to find all connected stones of the same colour
         while (!q.isEmpty()) {
             Position p = q.poll();
             int r = p.getRow();
