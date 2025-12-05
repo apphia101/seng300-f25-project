@@ -13,7 +13,7 @@ public class User {
         this.password = password;
     }
 
-    // Methods
+    // Getters and Setters
     public String getUsername() {
         return username;
     }
@@ -22,9 +22,9 @@ public class User {
     }
 
     public void setUsername(String newUsername) {
-        username = newUsername;
+        this.username = newUsername;
     }
     public void setPassword(String newPassword) {
-        password = newPassword;
+        this.password = newPassword;
     }
 }
