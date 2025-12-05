@@ -28,6 +28,6 @@ public class BoardCell {
     }
 
     public boolean isEmpty() {
-        return true;
+        return this.piece == null;
     }
 }
