@@ -12,11 +12,13 @@ public class TicTacToe implements Game {
 
 
 
+
+
     // Interface Methods
     @Override
     public GameSession startGame() {
-        initializeBoard();
-        this.Player1 = new Player(1);
+       initializeBoard();
+        this.Player1 = new Player(1); // which method if for playerID generated
         this.Player2 = new Player(2);
         GameSession session =new GameSession(Player1, Player2, null);
         this.CurrentTurn = Player1;
@@ -27,7 +29,12 @@ public class TicTacToe implements Game {
     @Override
     public void endGame() {}
 
-
+    /**
+     * Displays the TicTacToe board in the console.
+     * Shows each cell's symbol (X/O) or "_" if empty.
+     * @param: This method takes no parameters.
+     * @return: void No value is returned.
+     */
     @Override
     public void displayBoard() {
 
@@ -60,6 +67,13 @@ public class TicTacToe implements Game {
         this.board = new Board(3, 3);
     }
 
+    /**
+     * Updates the board by placing a piece at the target position.
+     * Validates the move first, then updates the cell and switches turns.
+     *
+     * @param move Move object containing destination position and piece to place.
+     * @return boolean True if update succeeds, false if move is invalid.
+     */
     @Override
     public boolean updateBoard(Move move) {
         if (!isValidMove(move) ) return false;
@@ -80,11 +94,16 @@ public class TicTacToe implements Game {
     }
 
 
+    /**
+     * Checks if a given move is valid for TicTacToe.
+     * Conditions: board exists, destination exists, cell not occupied, piece is TicTacToePiece.
+     *
+     * @param move Move object containing target cell and piece to place.
+     * @return boolean True if the move is legal, false otherwise.
+     */
     @Override
     public boolean isValidMove(Move move) {
-
         if (board == null || move == null) return false;
-
         Position to = move.getTo();
         if (to == null) return false;
 
@@ -97,29 +116,42 @@ public class TicTacToe implements Game {
 
         return true;
     }
+
+
+    /**
+     * Determines if there is a winner or draw.
+     * Checks line and diagonal wins, or returns null if no winner and board not full.
+     *
+     * @param: This method takes no parameters.
+     * @return Player who won, or null if no winner yet or draw state detected.
+     */
     @Override
     public Player checkWinner() {
-
-        if (!checkLineWin() && !checkDiagonalWin()) {
+        if (!checkLineWin() && !checkDiagonalWin() && board.isFull()) {
             return null;
         }
-
         if (CurrentTurn == Player1) { // if its player1's turn => player2 just won
             return Player2;
         } else {
             return Player1;
         }
-
     }
-
 
     @Override
     public boolean validateMove(Move move) {
-
         return false;
     }
 
+
+
+
     // TicTacToe Methods
+    /**
+     * Checks if there is a winning line in any row or column.
+     * A win occurs when three same TicTacToe symbols align in a row or column.
+     *
+     * @return boolean True if a row or column contains three matching symbols.
+     */
     public boolean checkLineWin() {
         if (board == null) return false;
 
@@ -129,9 +161,7 @@ public class TicTacToe implements Game {
             Piece p2 = g[r][1].getPiece();
             Piece p3 = g[r][2].getPiece();
 
-            if (p1 instanceof TicTacToePiece &&
-                    p2 instanceof TicTacToePiece &&
-                    p3 instanceof TicTacToePiece) {
+            if (p1 instanceof TicTacToePiece && p2 instanceof TicTacToePiece && p3 instanceof TicTacToePiece) {
 
                 TicTacToeSymbol s1 = ((TicTacToePiece)p1).getSymbol();
                 TicTacToeSymbol s2 = ((TicTacToePiece)p2).getSymbol();
@@ -139,30 +169,30 @@ public class TicTacToe implements Game {
 
                 if (s1 == s2 && s2 == s3) return true;
             }
-
         }
-
         for (int c = 0; c < 3; c++) {
             Piece p1 = g[0][c].getPiece();
             Piece p2 = g[1][c].getPiece();
             Piece p3 = g[2][c].getPiece();
 
-            if (p1 instanceof TicTacToePiece &&
-                    p2 instanceof TicTacToePiece &&
-                    p3 instanceof TicTacToePiece) {
-
+            if (p1 instanceof TicTacToePiece && p2 instanceof TicTacToePiece && p3 instanceof TicTacToePiece) {
                 TicTacToeSymbol s1 = ((TicTacToePiece)p1).getSymbol();
                 TicTacToeSymbol s2 = ((TicTacToePiece)p2).getSymbol();
                 TicTacToeSymbol s3 = ((TicTacToePiece)p3).getSymbol();
-
                 if (s1 == s2 && s2 == s3) return true;
             }
         }
-
         return false;
     }
 
 
+
+    /**
+     * Checks if either diagonal of the board contains a winning match.
+     * Evaluates both main and anti-diagonals for three matching symbols.
+     *
+     * @return boolean True if a diagonal contains three matching symbols.
+     */
     public boolean checkDiagonalWin() {
         if (board == null) return false;
 
