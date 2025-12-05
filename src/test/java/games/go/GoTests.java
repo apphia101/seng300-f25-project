@@ -217,5 +217,21 @@ public class GoTests {
         assertFalse("Game should end after second consecutive pass", game.updateBoard(whitePass));
     }
 
+    @Test
+    public void testGoGameNotEndBySinglePass() {
+        Board board = new Board(19, 19);
+        Go game = new Go();
+        game.setBoard(board);
+        GoPiece black = new GoPiece(PieceColour.BLACK);
+        GoPiece white = new GoPiece(PieceColour.WHITE);
+
+        // Simulate a pass followed by a normal move
+        Move blackPass = new Move(null, black); // null position indicates pass
+        Position movePos = new Position(10, 10);
+        Move whiteMove = new Move(movePos, white);
+
+        assertFalse("Game should not end after first pass", game.updateBoard(blackPass));
+        assertTrue("Game should not end after normal move following a pass", game.updateBoard(whiteMove));
+    }
 
 }
