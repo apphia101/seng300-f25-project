@@ -3,6 +3,9 @@ package leaderboard;
 import core_logic.Game;
 import core_logic.Player;
 import core_logic.Rank;
+import games.chess.Chess;
+import games.go.Go;
+import games.tictactoe.TicTacToe;
 import network.GameSession;
 import java.util.ArrayDeque;
 import java.util.Queue;
@@ -11,9 +14,9 @@ import java.util.Queue;
 
 public class MatchmakingSystem {
     // Fields
-    private final Queue<Player> bronzeQueue = new ArrayDeque<>();
-    private final Queue<Player> silverQueue = new ArrayDeque<>();
-    private final Queue<Player> goldQueue = new ArrayDeque<>();
+    private final Queue<Player> chessQueue = new ArrayDeque<>();
+    private final Queue<Player> goQueue = new ArrayDeque<>();
+    private final Queue<Player> tttQueue = new ArrayDeque<>();
     // ArrayDeque methods: poll() (dequeue), offer(E e) (enqueue), remove(E e), size(), peek(), clear()
 
     // Private, unique instance
@@ -26,14 +29,14 @@ public class MatchmakingSystem {
     public static synchronized MatchmakingSystem getInstance() { return instance; }
 
     // Getters
-    public Queue<Player> getBronzeQueue() {
-        return bronzeQueue;
+    public Queue<Player> getChessQueue() {
+        return chessQueue;
     }
-    public Queue<Player> getSilverQueue() {
-        return silverQueue;
+    public Queue<Player> getGoQueue() {
+        return goQueue;
     }
-    public Queue<Player> getGoldQueue() {
-        return goldQueue;
+    public Queue<Player> getTTTQueue() {
+        return tttQueue;
     }
 
     // Methods
@@ -46,15 +49,15 @@ public class MatchmakingSystem {
     public void addToQueue(Player player, Game game) {
         if (player == null || game == null) { return; }
 
-        switch (player.getRank()) {
-            case Rank.BRONZE:
-                bronzeQueue.offer(player);
-                break;
-            case Rank.SILVER:
-                silverQueue.offer(player);
-                break;
-            case Rank.GOLD:
-                goldQueue.offer(player);
+        // Add player to the respective queue based on the game selected
+        if (game instanceof Chess) {
+            chessQueue.offer(player);
+        }
+        else if (game instanceof Go) {
+            goQueue.offer(player);
+        }
+        else {
+            tttQueue.offer(player);
         }
 
         player.setSelectedGame(game);
@@ -63,27 +66,28 @@ public class MatchmakingSystem {
     /**
      * Used when a player selects "Leave Queue"
      * @param player: The player to-leave to the queue
-     * @param game: The game they are leaving
      */
-    public void removeFromQueue(Player player, Game game) {
-        if (player == null || game == null) { return; }
+    public void removeFromQueue(Player player) {
+        if (player == null) { return; }
 
-        switch (player.getRank()) {
-            case Rank.BRONZE:
-                bronzeQueue.remove(player);
-                break;
-            case Rank.SILVER:
-                silverQueue.remove(player);
-                break;
-            case Rank.GOLD:
-                goldQueue.remove(player);
+        Game game = player.getSelectedGame();
+
+        // Add player to the respective queue based on the game selected
+        if (game instanceof Chess) {
+            chessQueue.offer(player);
+        }
+        else if (game instanceof Go) {
+            goQueue.offer(player);
+        }
+        else {
+            tttQueue.offer(player);
         }
 
         player.setSelectedGame(null);
     }
 
     /**
-     * Dequeues the first two players of the given queue to create a match
+     * Dequeues the first two players with matching rank of the given queue to create a match
      * @param queue: The queue to check
      * @return A gameSession with both players and the initial state of the game
      */
@@ -91,13 +95,45 @@ public class MatchmakingSystem {
         // Check if the given queue has at least two players
         if (queue.size() < 2) { return null; }
 
-        // Remove the first two players from the queue
-        Player p1 = queue.poll();
-        Player p2 = queue.poll();
+        // Check the rank of every player in the queue for each player in the queue
+        for (int i = 0; i < queue.size(); i++) {
+            Player p1 = getAt(queue, i);
 
-        // Every player in the queue must have been added alongside a game
-        Game game = p1.getSelectedGame();
+            // Loop through every following entry
+            for (int j = i+1; j < queue.size(); j++) {
+                Player opponent = getAt(queue, j);
 
-        return new GameSession(p1, p2, game);
+                if (p1.getRank().equals(opponent.getRank())) {
+                    // Remove both players from the queue
+                    queue.remove(p1);
+                    queue.remove(opponent);
+
+                    // Every player in the queue must have been added alongside a game
+                    Game game = p1.getSelectedGame();
+                    return new GameSession(p1, opponent, game);
+                }
+            }
+        }
+
+        return null; // No players with matching rank were found in the queue, no match created
+    }
+
+    // Helper function to get the element at a specific index in a queue
+    private Player getAt(Queue<Player> queue, int index) {
+        // Check for index out of bounds
+        if (queue.isEmpty() || index < 0) {
+            return null;
+        }
+
+        // Iterate until i reaches the given index, then return the player in the queue
+        int i = 0;
+        for (Player p : queue) {
+            if (i == index) {
+                return p;
+            }
+            i++;
+        }
+
+        return null;
     }
 }
