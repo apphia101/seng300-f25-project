@@ -17,27 +17,52 @@ public class Queen extends ChessPiece {
     @Override
     public ArrayList<Move> getValidMoves(Board board, int row, int col, ArrayList<ChessPiece> alivePieces) {
         ArrayList<Move> moves = new ArrayList<>();
-        System.out.println(row + " " + col);
-//
-//        int r = this.position.getRow();
-//        int c = this.position.getColumn();
-//        System.out.println(r);
-//        System.out.println(c);
-//        //8 directions: N, NE, E, SE, S, SW, W, NW
-//        int[] dr = {-1, -1, 0, 1, 1, 1, 0, -1};
-//        int[] dc = {0, 1, 1, 1, 0, -1, -1, -1};
-//
-//        for (int dir = 0; dir < 8; dir++) {
-//            int newRow = r;
-//            int newCol = c;
-//
-//            //keep moving in the direction until edge of board or blocked
-//            while (true) {
-//                newRow += dr[dir];
-//                newCol += dc[dir];
-//
-//                //check bounds
-//                if (newRow < 0 || newRow >= 8 || newCol < 0 || newCol >= 8) break;
+        // System.out.println(row + " " + col);
+
+        int r = row;
+        int c = col;
+
+        System.out.println(r);
+        System.out.println(c);
+        //8 directions: N, NE, E, SE, S, SW, W, NW
+        int[] dr = {-1, 0, 1, 0, -1, 1, 1, -1};
+        int[] dc = {0, 1, 0, -1, 1, 1, -1, -1};
+
+        for (int dir = 0; dir < 8; dir++) {
+            int newRow = r;
+            int newCol = c;
+
+            //keep moving in the direction until edge of board or blocked
+            while (true) {
+                newRow += dr[dir];
+                newCol += dc[dir];
+
+                //check bounds
+                if (newRow < 0 || newRow >= 8 || newCol < 0 || newCol >= 8) break; //break if gets out of bounds
+                //new cell piece
+                Position to = new Position(newRow, newCol);
+                Piece p2 = board.getCell(to).getPiece();
+                ChessPiece chessPiece1 = (ChessPiece) p2;
+
+                //current cell piece
+                Position from = new Position(r, c);
+                Piece p1 = board.getCell(from).getPiece();
+                ChessPiece chessPiece2 = (ChessPiece) p1;
+                //if cell is empty: move.add and keep going (Continue;)
+                if(board.getCell(to).isEmpty()){
+                    moves.add(new Move(from, to));
+
+                }else if(!board.getCell(to).isEmpty()){
+                    if (chessPiece1.getColour() == chessPiece2.getColour()) { //if piece is same color (team)
+                        break;
+                    } else if (chessPiece1.getColour() != chessPiece2.getColour()) { //capturing opposing piece
+                        moves.add(new Move(from, to));
+                        //System.out.println("QUEEN");
+                        break;
+                    }
+                }
+
+                //if it's same color: don't add, go next direction (break;)
 //
 //                Position to = new Position(newRow, newCol);
 //                BoardCell cell = board.getCell(to);
@@ -61,20 +86,20 @@ public class Queen extends ChessPiece {
 //
 //                    }
 //                }
-//            }
-//
-//
-//        }
-        Position position = new Position(0,0);
-        Position position2 = new Position(0,3);
-        Position position3 = new Position(6,5);
-        Position position4 = new Position(5,5);//hardcoded to test stuff
-        Position position1 = new Position(7,3);
+            }
 
-        moves.add(new Move(position1, position));
-        moves.add(new Move(position1, position2));
-        moves.add(new Move(position1, position3));
-        moves.add(new Move(position1, position4));
+
+        }
+//        Position position = new Position(0,0);
+//        Position position2 = new Position(0,3);
+//        Position position3 = new Position(6,5);
+//        Position position4 = new Position(5,5);//hardcoded to test stuff
+//        Position position1 = new Position(7,3);
+//
+//        moves.add(new Move(position1, position));
+//        moves.add(new Move(position1, position2));
+//        moves.add(new Move(position1, position3));
+//        moves.add(new Move(position1, position4));
 
         return moves;
 

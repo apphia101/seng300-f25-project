@@ -51,7 +51,7 @@ public class Rook extends ChessPiece {
                 //if cell is empty: move.add and keep going (Continue;)
                 if(board.getCell(to).isEmpty()){
                     moves.add(new Move(from, to));
-                    break;
+
                 }else if(!board.getCell(to).isEmpty()){
                     if (chessPiece1.getColour() == chessPiece2.getColour()) { //if piece is same color (team)
                         break;
