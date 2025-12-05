@@ -2,42 +2,185 @@ package games.go;
 
 import core_logic.*;
 import network.GameSession;
-
-import java.util.ArrayList;
 import games.PieceColour;
+
+import java.lang.reflect.Constructor;
+import java.util.*;
 
 public class Go implements Game {
     // Fields
     private final ArrayList<GoPiece> capturedPieces;
     private Board board;
+    private Position lastMovePosition = null;
+    private ArrayList<Position> lastCapturedPositions = new ArrayList<>();
 
-    // Pass tracking (simple): if both players pass consecutively, the game ends
-    private int consecutivePasses = 0;
-    private Player lastPasser = null;
+    public interface BoardChangeListener {
+        void onBoardChanged(Go game);
+    }
+    private final List<BoardChangeListener> listeners = new ArrayList<>();
+
+    //last-computed scoring values so when game ends/whole board is populated and scored :P
+    private int lastBlackTerritory = 0;
+    private int lastWhiteTerritory = 0;
+    private int lastBlackCaptured = 0;
+    private int lastWhiteCaptured = 0;
+    private GoScore lastScore = null;
+
+    //pass tracking (simple): if both players pass consecutively, the game ends
+    private final PassTracker passTracker; //replaces manual consecutivePasses/lastPasser
 
     // Constructor
     public Go(Board board) {
         this.board = board;
         this.capturedPieces = new ArrayList<>();
-        this.consecutivePasses = 0;
-        this.lastPasser = null;
+        this.passTracker = new PassTracker();
+    }
+
+    //listener registration
+    public void addBoardChangeListener(BoardChangeListener l) {
+        if (l == null) return;
+        listeners.add(l);
+    }
+    public void removeBoardChangeListeners(BoardChangeListener l) {
+        listeners.remove(l);
+    }
+    private void notifyBoardChanged() {
+        for (BoardChangeListener l : new ArrayList<>(listeners)) {
+            try {
+                l.onBoardChanged(this);
+            } catch (Exception ignored) {}
+        }
     }
 
     // Interface Methods
     @Override
     public GameSession startGame() {
+        //initialize basic game state and notify UI; attempt to create a GameSession if available.
+        initializeBoard();
+        notifyBoardChanged();
+
+        Class<?> gsClass = GameSession.class;
+        try {
+            //try constructor(Game)
+            try {
+                Constructor<?> constructor = gsClass.getConstructor(Game.class);
+                Object gsObj = constructor.newInstance(this);
+                if (gsObj instanceof GameSession) return (GameSession) gsObj;
+            } catch (NoSuchMethodException ignored) {}
+
+            //try constructor(Board)
+            try {
+                Constructor<?> constructor = gsClass.getConstructor(Board.class);
+                Object gsObj = constructor.newInstance(this.board);
+                if (gsObj instanceof GameSession) return (GameSession) gsObj;
+            } catch (NoSuchMethodException ignored) {}
+
+            //try default constructor
+            try {
+                Constructor<?> constructor = gsClass.getConstructor();
+                Object gsObj = constructor.newInstance();
+                if (gsObj instanceof GameSession) return (GameSession) gsObj;
+            } catch (NoSuchMethodException ignored) {}
+
+            //if GameSession is an interface, return a no-op proxy to allow UI usage without a concrete implementation
+            if (gsClass.isInterface()) {
+                Object proxy = java.lang.reflect.Proxy.newProxyInstance(
+                        gsClass.getClassLoader(),
+                        new Class[]{gsClass},
+                        (proxyObj, method, args) -> {
+                            Class<?> ret = method.getReturnType();
+                            if (ret == void.class) return null;
+                            if (ret.isPrimitive()) {
+                                if (ret == boolean.class) return false;
+                                if (ret == byte.class || ret == short.class || ret == int.class || ret == long.class) return 0;
+                                if (ret == float.class || ret == double.class) return 0.0;
+                                if (ret == char.class) return '\0';
+                            }
+                            return null;
+                        }
+                );
+                return (GameSession) proxy;
+            }
+        } catch (Exception e) {
+            System.err.println("Warning: could not instantiate GameSession: " + e.getMessage());
+        }
+
         return null;
     }
     @Override
     public void endGame() {
-        //if no more space to move on the board or if both players pass their turn
-        calculateTerritory();
-        calculatePiecesCaught();
+        //compute final scoring when game ends
+        markDeadGroups();
+        for (Position p : deadGroups) {
+            BoardCell cell = board.getCell(p);
+            if (cell != null) cell.setPiece(null);
+        }
         calculatePiecesCaptured();
+        calculateTerritory();
+
+        //count stones remaining on board
+        int[] stones = countStonesOnBoard();
+        int blackStones = stones[0];
+        int whiteStones = stones[1];
+
+        //build final score
+        lastScore = new GoScore(lastBlackTerritory, lastWhiteTerritory, lastBlackCaptured, lastWhiteCaptured, blackStones, whiteStones);
+
+        displayTerritory();
+
+        //print a summary for now (UI/controller can query getLastScore())
+        System.out.println("Game ended. Score: " + lastScore);
+        notifyBoardChanged();
+    }
+
+    public void displayTerritory() {
+        if (board == null) {
+            System.out.println("Board not initialized.");
+            return;
+        }
+
+        Set<Position> deadPositions = new HashSet<>(deadGroups);
+        Map<Position, PieceColour> territoryMap = TerritoryCalculator.computeTerritoryMap(board, deadPositions);
+
+        int rows = board.getRows();
+        int cols = board.getColumns();
+        BoardCell[][] grid = board.getBoard();
+
+        // column labels
+        System.out.print("   ");
+        for (int c = 0; c < cols; c++) {
+            char label = (c < 26) ? (char)('A' + c) : '?';
+            System.out.print(" " + label);
+        }
+        System.out.println();
+        for (int r = 0; r < rows; r++) {
+            System.out.printf("%2d ", r + 1);
+            for (int c = 0; c < cols; c++) {
+                Position pos = new Position(r, c);
+                BoardCell cell = (grid != null && grid.length > r && grid[r] != null && grid[r].length > c) ? grid[r][c] : null;
+                Piece piece = (cell != null) ? cell.getPiece() : null;
+
+                String symbol = "."; // default neutral empty
+
+                if (deadGroups.contains(pos)) {
+                    symbol = "x";
+                } else if (piece instanceof GoPiece gp) {
+                    symbol = (gp.getColour() == PieceColour.WHITE) ? "●" : "○";
+                } else if (territoryMap.containsKey(pos)) {
+                    PieceColour owner = territoryMap.get(pos);
+                    symbol = (owner == PieceColour.WHITE) ? "●" : "○";
+                }
+
+                System.out.print(" " + symbol);
+            }
+            System.out.println();
+        }
+
+        // summary line for territories (use last computed values)
+        System.out.println("Territory - BLACK: " + lastBlackTerritory + " WHITE: " + lastWhiteTerritory);
     }
     @Override
     public void displayBoard() {
-        // Console/text representation of the board
         if (board == null) {
             System.out.println("Board not initialized.");
             return;
@@ -47,7 +190,7 @@ public class Go implements Game {
         int cols = board.getColumns();
         BoardCell[][] grid = board.getBoard();
 
-        // Column labels (A, B, C, ...)
+        //column labels
         System.out.print("   ");
         for (int c = 0; c < cols; c++) {
             char label = (c < 26) ? (char)('A' + c) : '?';
@@ -55,24 +198,23 @@ public class Go implements Game {
         }
         System.out.println();
 
-        // Rows
+        //rows
         for (int r = 0; r < rows; r++) {
             System.out.printf("%2d ", r + 1);
             for (int c = 0; c < cols; c++) {
-                BoardCell cell = null;
-                if (grid != null && grid.length > r && grid[r] != null && grid[r].length > c) {
-                    cell = grid[r][c];
+                BoardCell cell = (grid != null && grid.length > r && grid[r] != null && grid[r].length > c) ? grid[r][c] : null;
+                Piece piece = (cell != null) ? cell.getPiece() : null;
+                Position pos = new Position(r, c);
+
+                String symbol = "."; // empty by default
+
+                if (deadGroups.contains(pos)) {
+                    symbol = "x"; // dead stone
+                } else if (piece instanceof GoPiece gp) {
+                    // NOTE: white should be displayed as "●" and black as "○" (swapped from previous mapping)
+                    symbol = (gp.getColour() == PieceColour.WHITE) ? "●" : "○";
                 }
 
-                Piece piece = (cell != null) ? cell.getPiece() : null;
-                String symbol = "."; // empty
-                if (piece instanceof GoPiece gp) {
-                    if (gp.getColour() == PieceColour.BLACK) {
-                        symbol = "●"; // black stone
-                    } else if (gp.getColour() == PieceColour.WHITE) {
-                        symbol = "○"; // white stone
-                    }
-                }
                 System.out.print(" " + symbol);
             }
             System.out.println();
@@ -80,66 +222,95 @@ public class Go implements Game {
     }
     @Override
     public void initializeBoard() {
-        // use 13x13 board for now
-        this.board = new Board(13, 13);
+        //use 19x19 board for now
+        this.board = new Board(19, 19);
+        this.capturedPieces.clear();
+        this.passTracker.reset();
+        this.lastScore = null;
+        notifyBoardChanged();
     }
     @Override
     public boolean updateBoard(Move move) {
-        // Place a stone at move.to, detect captures, and prevent suicide.
-        if (this.board == null || move == null) return false;
+        if (!isValidMove(move)) return false;
 
         Position to = move.getTo();
-        if (to == null) return false;
-
         BoardCell target = board.getCell(to);
-        if (target == null) return false; // out of bounds
-        if (!target.isEmpty()) return false; // cannot place on occupied cell
+        if (target == null) return false;
 
-        Piece pm = move.getPieceMoved();
-        if (!(pm instanceof GoPiece)) {
-            // Require the Move to carry a GoPiece to determine colour.
+        GoPiece pm = (GoPiece) move.getPieceMoved();
+        PieceColour colour = pm.getColour();
+
+        //simple ko: forbid move if it repeats last single-capture position
+        if (lastMovePosition != null && to.equals(lastMovePosition) && !lastCapturedPositions.isEmpty()) {
             return false;
         }
-        PieceColour colour = ((GoPiece) pm).getColour();
 
-        // Place the stone provisionally
+        //place stone provisionally
         GoPiece placed = new GoPiece(colour);
         target.setPiece(placed);
 
         boolean anyCaptures = false;
-        // Check four neighbors for opponent groups that have zero liberties
+        ArrayList<Position> capturedThisMove = new ArrayList<>();
         int[][] deltas = {{-1,0},{1,0},{0,-1},{0,1}};
+
+        //check neighbors for opponent captures
         for (int[] d : deltas) {
             int nr = to.getRow() + d[0];
             int nc = to.getColumn() + d[1];
             Position neighborPos = new Position(nr, nc);
             BoardCell neighborCell = board.getCell(neighborPos);
             if (neighborCell == null) continue;
+
             Piece neighborPiece = neighborCell.getPiece();
-            if (neighborPiece instanceof GoPiece ngp) {
-                if (ngp.getColour() != colour) {
-                    ArrayList<Position> group = collectGroup(neighborPos);
-                    int liberties = countLiberties(group);
-                    if (liberties == 0) {
-                        removeGroup(group);
-                        anyCaptures = true;
+            if (neighborPiece instanceof GoPiece ngp && ngp.getColour() != colour) {
+                ArrayList<Position> group = collectGroup(neighborPos);
+                int liberties = countLiberties(group);
+                if (liberties == 0) {
+                    removeGroup(group);
+                    capturedThisMove.addAll(group);
+                    anyCaptures = true;
+                }
+            }
+        }
+
+        //check if own group is dead (suicide)
+        ArrayList<Position> ourGroup = collectGroup(to);
+        int ourLiberties = countLiberties(ourGroup);
+        if (ourLiberties == 0 && !anyCaptures) {
+            target.setPiece(null);
+            return false;
+        }
+
+        //automatic dead group detection for all stones (opponent or self)
+        for (int r = 0; r < board.getRows(); r++) {
+            for (int c = 0; c < board.getColumns(); c++) {
+                Position pos = new Position(r,c);
+                BoardCell cell = board.getCell(pos);
+                if (cell == null || cell.isEmpty()) continue;
+                Piece piece = cell.getPiece();
+                if (!(piece instanceof GoPiece)) continue;
+
+                ArrayList<Position> group = collectGroup(pos);
+                if (countLiberties(group) == 0) {
+                    removeGroup(group);
+                    if (!capturedThisMove.containsAll(group)) {
+                        capturedThisMove.addAll(group);
                     }
                 }
             }
         }
 
-        // After removing opponent groups, check if our placed group has liberties
-        ArrayList<Position> ourGroup = collectGroup(to);
-        int ourLiberties = countLiberties(ourGroup);
-        if (ourLiberties == 0 && !anyCaptures) {
-            // Suicide move: revert placement and reject
-            target.setPiece(null);
-            return false;
-        }
+        //move accepted
+        calculatePiecesCaptured();
+        calculateTerritory();
+        markDeadGroups(); //mark dead stones as "x" for display
+        this.passTracker.reset();
+        notifyBoardChanged();
 
-        // Move accepted; reset pass tracking
-        this.consecutivePasses = 0;
-        this.lastPasser = null;
+        //update ko info
+        lastMovePosition = to;
+        lastCapturedPositions = capturedThisMove;
+
         return true;
     }
     @Override
@@ -151,14 +322,15 @@ public class Go implements Game {
         if (target == null) return false;
         if (!target.isEmpty()) return false;
         Piece pm = move.getPieceMoved();
-        if (!(pm instanceof GoPiece)) return false;
-        // Additional rules (ko, superko) not implemented.
-        return true;
+        return pm instanceof GoPiece;
+        //additional rules (ko, superko) not implemented.
     }
     @Override
     public Player checkWinner() {
-        // Go scoring is performed after the game ends; leave as a stub for now.
-        return null;
+        //return winner by lastScore if available
+        if (lastScore == null) return null;
+        PieceColour winner = lastScore.getWinner();
+        return null; //for now, player objects are not mapped to colours here
     }
     @Override
     public boolean validateMove(Move move) {
@@ -166,24 +338,16 @@ public class Go implements Game {
     }
 
     // Go Methods
-    //creates a default game with a standard 13x13 go board to be used in GameLibrary
+    //creates a default game with a standard 19x19 go board to be used in GameLibrary
     public static Go createDefaultGame() {
-        Board defaultBoard = new Board(13, 13);
+        Board defaultBoard = new Board(19, 19);
         return new Go(defaultBoard);
     }
     public void passTurn(Player player) {
         if (player == null) return;
-        if (player.equals(this.lastPasser)) {
-            this.consecutivePasses++;
-        } else {
-            this.consecutivePasses = 1;
-        }
-        this.lastPasser = player;
-
-        //if both players have passed consecutively, end the game
-        if (this.consecutivePasses >= 2) {
-            endGame();
-        }
+        boolean shouldEnd = this.passTracker.recordPass(player);
+        if (shouldEnd) endGame();
+        notifyBoardChanged();
     }
 
     //simple accessor for captured pieces (may be populated by future logic)
@@ -191,22 +355,37 @@ public class Go implements Game {
         return capturedPieces;
     }
 
+    public GoScore getLastScore() { return lastScore; }
+
     public void calculateTerritory() {
-        //calculate territory logic for each player after game ends
-        //if no more moves can be made, then the game will calculate territory
-        //or should it be calculated when both players plays turns
+        Set<Position> deadPositions = new HashSet<>(deadGroups);
+        int[] t = TerritoryCalculator.computeTerritory(this.board, deadPositions);
+        this.lastBlackTerritory = t[0];
+        this.lastWhiteTerritory = t[1];
     }
+
     public void calculatePiecesCaptured() {
-        //calculate captured pieces for each player after game ends
-        //if player surrounds opponent's pieces, those pieces are captured
+        int[] c = CapturedPiecesCounter.countCaptured(this.capturedPieces);
+        int black = c[0];
+        int white = c[1];
+
+        //count actual captured stones stored in capturedPieces
+        for (GoPiece gp : this.capturedPieces) {
+            if (gp == null) continue;
+            if (gp.getColour() == PieceColour.BLACK) white++;
+            else if (gp.getColour() == PieceColour.WHITE) black++;
+        }
+        // add dead stones as captured
+        for (PieceColour colour : deadGroupColours) {
+            if (colour == PieceColour.BLACK) white++;
+            else if (colour == PieceColour.WHITE) black++;
+        }
+
+        this.lastBlackCaptured = black;
+        this.lastWhiteCaptured = white;
     }
 
-    //backwards-compatible helper used earlier -- kept for API parity with previous edit
-    private void calculatePiecesCaught() {
-        //no-op alias for now
-    }
-
-    // --- Helper methods for group/liberty capture detection ---
+    //helper methods for group/liberty capture detection
     private ArrayList<Position> collectGroup(Position start) {
         ArrayList<Position> group = new ArrayList<>();
         if (start == null) return group;
@@ -247,6 +426,11 @@ public class Go implements Game {
         return group;
     }
 
+    /**
+     * counts the number of liberties, which are the empty adjacent points, for a given group of stones.
+     * @param group the group of positions representing the stones
+     * @return the count of liberties
+     */
     private int countLiberties(ArrayList<Position> group) {
         if (group == null || group.isEmpty()) return 0;
         int rows = board.getRows();
@@ -285,4 +469,63 @@ public class Go implements Game {
             cell.setPiece(null);
         }
     }
+
+    //count existing stones on board: black, white
+    private int[] countStonesOnBoard() {
+        int black = 0;
+        int white = 0;
+        if (board == null) return new int[]{0,0};
+        BoardCell[][] grid = board.getBoard();
+        int rows = board.getRows();
+        int cols = board.getColumns();
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                BoardCell cell = grid[r][c];
+                if (cell == null) continue;
+                Piece piece = cell.getPiece();
+                if (piece instanceof GoPiece gp) {
+                    if (gp.getColour() == PieceColour.BLACK) black++;
+                    else if (gp.getColour() == PieceColour.WHITE) white++;
+                }
+            }
+        }
+        return new int[]{black, white};
+    }
+
+    public int getLastBlackTerritory() {
+        return lastBlackTerritory;
+    }
+
+    public int getLastWhiteTerritory() {
+        return lastWhiteTerritory;
+    }
+
+    private final ArrayList<Position> deadGroups = new ArrayList<>();
+    private final ArrayList<PieceColour> deadGroupColours = new ArrayList<>();
+    private void markDeadGroups() {
+        deadGroups.clear();
+        deadGroupColours.clear();
+
+        for (int r = 0; r < board.getRows(); r++) {
+            for (int c = 0; c < board.getColumns(); c++) {
+                Position pos = new Position(r, c);
+                BoardCell cell = board.getCell(pos);
+                if (cell == null || cell.isEmpty()) continue;
+
+                Piece piece = cell.getPiece();
+                if (!(piece instanceof GoPiece)) continue;
+
+                ArrayList<Position> group = collectGroup(pos);
+                if (countLiberties(group) == 0) {
+                    for (Position p : group) {
+                        if (!deadGroups.contains(p)) {
+                            deadGroups.add(p);
+                            deadGroupColours.add(((GoPiece) board.getCell(p).getPiece()).getColour());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
 }
