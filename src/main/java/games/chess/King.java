@@ -37,9 +37,7 @@ public class King extends ChessPiece {
             for(ChessPiece chessPiece : alivePieces) {
                 // If piece is own piece
                 if(chessPiece.getClass() == King.class) {
-                    if (chessPiece.getColour() != piece.getColour()) {
 
-                    }
                     continue;
                 }
 
@@ -56,6 +54,7 @@ public class King extends ChessPiece {
                                 break;
                             }
                         }
+                        break;
                     }
 
                     for (Move move : chessPiece.getValidMoves(board, pieceRow, pieceCol, alivePieces)) {

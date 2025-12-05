@@ -102,7 +102,7 @@ public class Chess implements Game {
         placePiece(bbishop1, 0, 2);
 
         Bishop bbishop2 = new Bishop(PieceColour.BLACK);
-        placePiece(bbishop2, 0, 4);
+        placePiece(bbishop2, 0, 5);
 
         Queen blackqueen = new Queen(PieceColour.BLACK);
         placePiece(blackqueen, 0, 3);
