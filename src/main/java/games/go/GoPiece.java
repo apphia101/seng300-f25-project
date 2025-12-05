@@ -16,16 +16,29 @@ public class GoPiece extends Piece {
         this.colour = colour;
     }
 
+    /**
+     * returns a list of valid moves for this piece on the given board
+     * @param board the current game board
+     * @return a list of valid moves
+     */
     @Override
     public ArrayList<Move> getValidMoves(Board board) {
         //for now, return an empty list to avoid returning null.
         return new ArrayList<>();
     }
 
+    /**
+     * moves the piece to the specified position
+     * @param pos the position to move to
+     */
     public void moveTo(Position pos) {
         super.moveTo(pos);
     }
 
+    /**
+     * gets the colour of the piece
+     * @return the colour of the piece
+     */
     public PieceColour getColour() {
         return colour;
     }
