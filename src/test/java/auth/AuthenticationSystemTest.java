@@ -1,121 +1,113 @@
 package auth;
 
+
 import core_logic.Player;
 import network.Database;
-import network.FakeDatabase;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
-
-class AuthenticationSystemTest {
-
-    private AuthenticationSystem auth;
-    private FakeDatabase fakeDb;
+public class AuthenticationSystemTest {
+    AuthenticationSystem authSystem = AuthenticationSystem.getInstance();
+    Database db = Database.getInstance();
+    Player p1 = new Player(11111, "hanish", "pw123");
+    Player p2 = new Player(22222, "tom", "pw123");
 
     @BeforeEach
     void setup() {
-        auth = AuthenticationSystem.getInstance();
-
-        fakeDb = new FakeDatabase();
-        fakeDb.clear();
-
-        // Replace the real database with the fake one
-        Database.setInstance(fakeDb);
+        db.getAllPlayers().clear();
     }
 
-    // Both username and password are correct
+    // Correct username and password
     @Test
     void testAuthenticate_CorrectCredentials() {
-        Player p = new Player(11111, "hanish", "pw123");
-        fakeDb.getAllPlayers().put("hanish", p);
+        db.getAllPlayers().put(11111, p1);
 
-        assertTrue(auth.authenticate("hanish", "pw123"));
+        Assertions.assertTrue(authSystem.authenticate("hanish", "pw123"));
     }
 
-    // Wrong password
     @Test
     void testAuthenticate_WrongPassword() {
-        Player p = new Player(11111, "tom", "pw123");
-        fakeDb.getAllPlayers().put("tom", p);
+        db.getAllPlayers().put(11111, p2);
 
-        assertFalse(auth.authenticate("tom", "wrong"));
+        // Call authenticate() with the wrong password
+        Assertions.assertFalse(authSystem.authenticate("tom", "wrong"));
     }
 
-    // User does not exist
     @Test
     void testAuthenticate_UserDoesNotExist() {
-        assertFalse(auth.authenticate("nobody", "pw"));
+        Assertions.assertFalse(authSystem.authenticate("nobody", "pw"));
     }
 
     // Either username or password is null
     @Test
     void testAuthenticate_NullUsername() {
-        assertFalse(auth.authenticate(null, "pw"));
+        Assertions.assertFalse(authSystem.authenticate(null, "pw"));
     }
 
     @Test
     void testAuthenticate_NullPassword() {
-        fakeDb.getAllPlayers().put("hanish", new Player(11111, "hanish", "pw123"));
-        assertFalse(auth.authenticate("hanish", null));
+        db.getAllPlayers().put(11111, p1);
+        Assertions.assertFalse(authSystem.authenticate("hanish", null));
     }
 
     @Test
     void testAuthenticate_BothNull() {
-        assertFalse(auth.authenticate(null, null));
+        Assertions.assertFalse(authSystem.authenticate(null, null));
     }
 
     // Check if username exists
     @Test
     void testCheckExistingUsername_True() {
-        fakeDb.getAllPlayers().put("angel", new Player(22222, "angeli", "pw"));
-        assertTrue(auth.checkExistingUsername("angel"));
+        db.getAllPlayers().put(22222, new Player(22222, "angeli", "pw"));
+        Assertions.assertTrue(authSystem.checkExistingUsername("angeli"));
     }
 
     // Check if username exists that doesn't exist'
     @Test
     void testCheckExistingUsername_False() {
-        assertFalse(auth.checkExistingUsername("random"));
+        Assertions.assertFalse(authSystem.checkExistingUsername("random"));
     }
 
     // Check if username is null
     @Test
     void testCheckExistingUsername_Null() {
-        assertFalse(auth.checkExistingUsername(null));
+        Assertions.assertFalse(authSystem.checkExistingUsername(null));
     }
 
     // Register user
     @Test
     void testRegisterUser_InvalidInputs() {
-        assertNull(auth.registerUser(null, "pw"));
-        assertNull(auth.registerUser("user", null));
-        assertNull(auth.registerUser("", "pw"));
-        assertNull(auth.registerUser("user", ""));
+        Assertions.assertNull(authSystem.registerUser(null, "pw"));
+        Assertions.assertNull(authSystem.registerUser("user", null));
+        Assertions.assertNull(authSystem.registerUser("", "pw"));
+        Assertions.assertNull(authSystem.registerUser("user", ""));
     }
 
     // Register user but username already exists
     @Test
     void testRegisterUser_UsernameAlreadyExists() {
-        fakeDb.getAllPlayers().put("tom", new Player(11111, "hanish", "pw"));
-        assertNull(auth.registerUser("tom", "newpw"));
+        db.getAllPlayers().put(11111, p1);
+        Assertions.assertNull(authSystem.registerUser("hanish", "newpw"));
     }
 
     // Register user successfully
     @Test
     void testRegisterUser_SuccessfulCreation() {
-        User u = auth.registerUser("newuser", "mypw");
-        assertNotNull(u);
+        User u = authSystem.registerUser("newuser", "mypw");
+        Assertions.assertNotNull(u);
 
-        assertEquals("newuser", u.getUsername());
-        assertEquals("mypw", u.getPassword());
+        Assertions.assertEquals("newuser", u.getUsername());
+        Assertions.assertEquals("mypw", u.getPassword());
     }
 
     // Check if generated player id is within the correct range
     @Test
     void testRegisterUser_GeneratedPlayerIdIsFiveDigits() {
-        User u = auth.registerUser("idtest", "pw123");
+        User u = authSystem.registerUser("idtest", "pw123");
         Player p = (Player) u;
 
-        assertTrue(p.getPlayerId() >= 10000 && p.getPlayerId() <= 99999);
+        Assertions.assertTrue(p.getPlayerId() >= 10000 && p.getPlayerId() <= 99999);
     }
+
 }
