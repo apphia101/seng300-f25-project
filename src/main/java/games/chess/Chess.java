@@ -273,4 +273,6 @@ public class Chess implements Game {
     public boolean isStalemate() {
         return false;
     }
+
+
 }

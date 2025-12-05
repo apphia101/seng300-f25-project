@@ -4,6 +4,7 @@ import core_logic.*;
 import games.chess.Chess;
 import games.chess.ChessPiece;
 import games.chess.Queen;
+import network.Client;
 import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -278,6 +279,7 @@ public class ChessPageController {
 
 
 
+
                 }
             } else if (!board.getCell(posTo).isEmpty()) { //first click: Piece, second click: has a piece
                 if(chess.isValidMove(move)){
@@ -302,6 +304,7 @@ public class ChessPageController {
 
 
             }
+
 
 
             waitingForFirstClick = true;

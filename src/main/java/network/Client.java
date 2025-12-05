@@ -16,7 +16,7 @@
 // to do these actions, IT MUST BE DONE BY SERVER!
 
 package network;
-
+import core_logic.Move;
 
 
 import core_logic.Game;
@@ -107,7 +107,13 @@ public class Client {
     public void setState(ClientState state) {
         this.state = state;
     }
-
+    public void sendMove(Move move) {
+        if (currentSessionId == null) return;
+        server.playerMakeMove(currentSessionId, localPlayer, move);
+    }
+    public Integer getCurrentSessionId() {
+        return currentSessionId;
+    }
 
 
 }
