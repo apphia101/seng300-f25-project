@@ -229,6 +229,7 @@ public class GoController {
     }
 
 
+    //
     private void buildGoBoard() {
         goBoardGrid.getChildren().clear();
         goBoardGrid.getColumnConstraints().clear();
@@ -269,7 +270,7 @@ public class GoController {
         }
     }
 
-
+    //handles click on any square
     private void handleGridClick(Button btn) {
         String coords = (String) btn.getUserData();
         System.out.println("Clicked intersection: (" + coords + ")");
