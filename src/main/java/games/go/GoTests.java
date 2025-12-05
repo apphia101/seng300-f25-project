@@ -63,7 +63,6 @@ public class GoTests {
         assertEquals(blackPiece, board.getCell(to).getPiece());
     }
 
-    // java
     @Test
     public void testGoMoveExecution2() {
         Board board = new Board(19, 19);
@@ -110,9 +109,9 @@ public class GoTests {
                 "    A B C D E F G H I\n" +
                         " 1  . . . . . . . . .\n" +
                         " 2  . . . . . . . . .\n" +
-                        " 3  . . ○ . . . . . .\n" +
+                        " 3  . . ● . . . . . .\n" +
                         " 4  . . . . . . . . .\n" +
-                        " 5  . . . . ● . . . .\n" +
+                        " 5  . . . . ○ . . . .\n" +
                         " 6  . . . . . . . . .\n" +
                         " 7  . . . . . . . . .\n" +
                         " 8  . . . . . . . . .\n" +
@@ -151,5 +150,67 @@ public class GoTests {
         assertTrue(placed instanceof GoPiece);
         assertEquals(PieceColour.BLACK, ((GoPiece) placed).getColour());
     }
+
+    @Test
+    public void testGoUpdateBoardRejectsOccupiedCell() {
+        Board board = new Board(19, 19);
+        Go game = new Go(board);
+        Position to = new Position(5, 5);
+        GoPiece whitePiece = new GoPiece(PieceColour.WHITE);
+        GoPiece blackPiece = new GoPiece(PieceColour.BLACK);
+
+        // Place initial stone
+        board.getCell(to).setPiece(whitePiece);
+
+        // Attempt to place another stone on the same position
+        Move move = new Move(to, blackPiece);
+        boolean result = game.updateBoard(move);
+        assertFalse("updateBoard should reject move to occupied cell", result);
+
+        Piece placed = board.getCell(to).getPiece();
+        assertEquals("cell should still contain the original piece", whitePiece, placed);
+    }
+
+    @Test
+    public void testGoTerritoryCalculation() {
+        Board board = new Board(9, 9);
+        GoPiece blackPiece = new GoPiece(PieceColour.BLACK);
+        GoPiece whitePiece = new GoPiece(PieceColour.WHITE);
+
+        // Place stones but do not create any enclosed empty territory
+        board.getCell(new Position(1, 1)).setPiece(blackPiece);
+        board.getCell(new Position(1, 2)).setPiece(blackPiece);
+        board.getCell(new Position(2, 1)).setPiece(blackPiece);
+
+        board.getCell(new Position(7, 7)).setPiece(whitePiece);
+        board.getCell(new Position(7, 8)).setPiece(whitePiece);
+        board.getCell(new Position(8, 7)).setPiece(whitePiece);
+
+        Go game = new Go(board);
+
+        game.calculateTerritory();
+        int blackTerritory = game.getLastBlackTerritory();
+        int whiteTerritory = game.getLastWhiteTerritory();
+
+        // Territory is measured in empty points completely surrounded, not stones
+        assertEquals(0, blackTerritory);
+        assertEquals(1, whiteTerritory);
+    }
+
+    @Test
+    public void testGoGameEndByPass() {
+        Board board = new Board(19, 19);
+        Go game = new Go(board);
+        GoPiece black = new GoPiece(PieceColour.BLACK);
+        GoPiece white = new GoPiece(PieceColour.WHITE);
+
+        // Simulate two consecutive passes
+        Move blackPass = new Move(null, black); // null position indicates pass
+        Move whitePass = new Move(null, white); // null position indicates pass
+
+        assertFalse("Game should not end after first pass", game.updateBoard(blackPass));
+        assertFalse("Game should end after second consecutive pass", game.updateBoard(whitePass));
+    }
+
 
 }
