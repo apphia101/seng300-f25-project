@@ -286,23 +286,34 @@ public class Chess implements Game {
                 }
                 if (isCheckArray().size() == 2) {
                     ArrayList<Position> posArrayList = new ArrayList<>();
-                    Position pos = king.getPosition();
+                    Position pos = pieces.getFirst().getPosition();
                     int row = pos.getRow();
                     int col = pos.getColumn();
                     //Color = king.getColour();
                     if (row - king.getPosition().getRow() == 0) { // Horizontal
                         //create array here
-                        for (int c = Math.min(row, king.getPosition().getRow()); c < Math.max(row, king.getPosition().getRow()); c++) {
+                        for (int c = Math.min(col, king.getPosition().getColumn()); c < Math.max(col, king.getPosition().getColumn()); c++) {
                             posArrayList.add(new Position(row, c));
                         }
                     }
                     else if (col - king.getPosition().getColumn() == 0) { // Vertical
-                        for (int r = Math.min(col, king.getPosition().getColumn()); r < Math.max(col, king.getPosition().getColumn()); r++) {
+                        for (int r = Math.min(row, king.getPosition().getRow()); r < Math.max(row, king.getPosition().getRow()); r++) {
                             posArrayList.add(new Position(r, col));
                         }
                     }
                     else { // Diagonal
-                        // loop through diagonal checks, too much thinking i do tomorrow morning sorz
+                        int c = Math.min(col, king.getPosition().getColumn());
+                        for (int r = Math.min(row, king.getPosition().getRow()); r < Math.max(row, king.getPosition().getRow()); r++) {
+                            // forward slash (/) diagonal
+                            if((king.getPosition().getColumn() < col && king.getPosition().getRow() < row) || (king.getPosition().getColumn() > col && king.getPosition().getRow() > row)){
+                                posArrayList.add(new Position(r, c));
+                                c++;
+                            } // back slash (\) diagonal
+                            else {
+                                posArrayList.add(new Position(r, c));
+                                c--;
+                            }
+                        }
                     }
                     for (ChessPiece piece : alivePieces) {
                         if(piece.getColour() != king.getColour()){
