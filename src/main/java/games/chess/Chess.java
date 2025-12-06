@@ -285,29 +285,38 @@ public class Chess implements Game {
                     return true;
                 }
                 if (isCheckArray().size() == 2) {
-                    ArrayList<Position> posArrayList = new ArrayList<Position>();
+                    ArrayList<Position> posArrayList = new ArrayList<>();
                     Position pos = king.getPosition();
                     int row = pos.getRow();
                     int col = pos.getColumn();
                     //Color = king.getColour();
-                    if (row - king.getPosition().getRow() == 0) {
+                    if (row - king.getPosition().getRow() == 0) { // Horizontal
                         //create array here
-
                         for (int c = Math.min(row, king.getPosition().getRow()); c < Math.max(row, king.getPosition().getRow()); c++) {
                             posArrayList.add(new Position(row, c));
-
                         }
-                    } else if (col - king.getPosition().getColumn() == 0) {
+                    }
+                    else if (col - king.getPosition().getColumn() == 0) { // Vertical
                         for (int r = Math.min(col, king.getPosition().getColumn()); r < Math.max(col, king.getPosition().getColumn()); r++) {
                             posArrayList.add(new Position(r, col));
                         }
-                    } else {
-
                     }
+                    else { // Diagonal
+                        // loop through diagonal checks, too much thinking i do tomorrow morning sorz
+                    }
+                    for (ChessPiece piece : alivePieces) {
+                        if(piece.getColour() != king.getColour()){
+                            for(Move m : piece.getValidMoves(board, king.getPosition().getRow(), king.getPosition().getColumn(), alivePieces)) {
+                                if (m.getTo() == pos){
+                                    return false;
+                                }
+                            }
+                        }
+                    }
+                    return true;
                 }
 
             }
-
         }
         return false;
     }
