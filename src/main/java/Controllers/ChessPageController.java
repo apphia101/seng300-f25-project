@@ -276,7 +276,9 @@ public class ChessPageController {
                     currentCell.removePiece();
                     removePiece(currentRow,currentCol);
 
-                    if(newCell.getPiece() instanceof Pawn && (newCell.getPosition().getRow() == 0 || newCell.getPosition().getRow() == 7)){
+
+
+                    if(newCell.getPiece() instanceof Pawn && (newCell.getPosition().getRow() == 0 || newCell.getPosition().getRow() == 7)){//PAWN PROMOTION
                         Queen q = new Queen(((Pawn) newCell.getPiece()).getColour());
                         removePiece(row, col);
                         newCell.setPiece(q);
@@ -285,7 +287,7 @@ public class ChessPageController {
                         placePiece(chessPieceNew2.getImage(), newCell.getPosition().getRow(), newCell.getPosition().getColumn());
 
                     }
-
+                    chess.isCheck();
                 }
             } else if (!board.getCell(posTo).isEmpty()) { //first click: Piece, second click: has a piece
                 if(chess.isValidMove(move)){
@@ -307,6 +309,7 @@ public class ChessPageController {
 
                         currentCell.removePiece(); //removing piece on current cell because it moved
                         removePiece(currentRow,currentCol);
+
                         if(newCell.getPiece() instanceof Pawn && (newCell.getPosition().getRow() == 0 || newCell.getPosition().getRow() == 7)){
                             Queen q = new Queen(((Pawn) newCell.getPiece()).getColour());
                             removePiece(row, col);
@@ -316,6 +319,7 @@ public class ChessPageController {
                             placePiece(chessPieceNew2.getImage(), newCell.getPosition().getRow(), newCell.getPosition().getColumn());
 
                         }
+                        chess.isCheck();
                     }
                 }
 

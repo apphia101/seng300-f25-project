@@ -217,22 +217,28 @@ public class Chess implements Game {
         for (ChessPiece king : alivePieces){
             if(king instanceof King){
 
-                Position position = king.getPosition(); // get position of the king
+                Position kingPosition = king.getPosition(); // get position of the king
                 // Loops through all pieces on the board
                 for (ChessPiece piece : alivePieces){
                     // Check valid moves of opponent pieces
                     if(piece.getColour() != king.getColour()){
-                        ArrayList<Move> moves = piece.getAttackingMoves(board, piece.getPosition().getRow(), piece.getPosition().getColumn());
-                        // Check if moves hits king position
-                        for(Move m : moves){
-
-                            int pieceRow = m.getTo().getRow();
-                            int pieceCol = m.getTo().getColumn();
-
-                            if(pieceRow == position.getRow() && pieceCol == position.getColumn()){
+                        for(Move m : piece.getAttackingMoves(board, piece.getPosition().getRow(),piece.getPosition().getColumn() )) {
+                            if(m.getTo().getRow() == kingPosition.getRow() && m.getTo().getColumn() == kingPosition.getColumn()){
+                                System.out.println("KING IN CHECK#########################");
                                 return true;
                             }
                         }
+//                        ArrayList<Move> moves = piece.getAttackingMoves(board, piece.getPosition().getRow(), piece.getPosition().getColumn());
+//                        // Check if moves hits king position
+//                        for(Move m : moves){
+//
+//                            int pieceRow = m.getTo().getRow();
+//                            int pieceCol = m.getTo().getColumn();
+//
+//                            if(pieceRow == kingPosition.getRow() && pieceCol == kingPosition.getColumn()){
+//                                return true;
+//                            }
+//                        }
                     }
                 }
             }
