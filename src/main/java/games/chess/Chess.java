@@ -267,6 +267,42 @@ public class Chess implements Game {
     }
 
     public boolean isCheckMate() {
+//        board.getCell(isCheckArray().getLast()).getPiece().getValidMoves(board, );
+        if (isCheck()) {
+
+//                && isCheckArray().getLast().getValidMoves(board)==null ) {
+            ArrayList<ChessPiece> pieces = isCheckArray();
+            King king = (King) pieces.getLast();
+            if (king.getValidMoves(board, king.getPosition().getRow(), king.getPosition().getColumn(), alivePieces) == null){
+
+                if (isCheckArray().size() >= 3) {
+                    return true;
+                }
+                if (isCheckArray().size() == 2) {
+                    ArrayList<Position> posArrayList = new ArrayList<Position>();
+                    Position pos = king.getPosition();
+                    int row = pos.getRow();
+                    int col = pos.getColumn();
+                    //Color = king.getColour();
+                    if (row - king.getPosition().getRow() == 0) {
+                        //create array here
+
+                        for (int c = Math.min(row, king.getPosition().getRow()); c < Math.max(row, king.getPosition().getRow()); c++) {
+                            posArrayList.add(new Position(row, c));
+
+                        }
+                    } else if (col - king.getPosition().getColumn() == 0) {
+                        for (int r = Math.min(col, king.getPosition().getColumn()); r < Math.max(col, king.getPosition().getColumn()); r++) {
+                            posArrayList.add(new Position(r, col));
+                        }
+                    } else {
+
+                    }
+                }
+
+            }
+
+        }
         return false;
     }
 
