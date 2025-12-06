@@ -267,30 +267,39 @@ public class ChessPageController {
 
             if (board.getCell(posTo).isEmpty()) { //first click: Piece, second click: empty
                 if(chess.isValidMove(move)){
-                    removePiece(row, col);
+                    if(chess.isPinned(currentRow, currentCol, row, col)){
+                        waitingForFirstClick = true;
+                        return;
+                    }else {
 
-                    newCell.setPiece(piece);
-                    placePiece(chessPieceCurrent.getImage(),row,col);
-                    ((ChessPiece) piece).callMoveTo(posTo);
-
-                    currentCell.removePiece();
-                    removePiece(currentRow,currentCol);
-
-
-
-                    if(newCell.getPiece() instanceof Pawn && (newCell.getPosition().getRow() == 0 || newCell.getPosition().getRow() == 7)){//PAWN PROMOTION
-                        Queen q = new Queen(((Pawn) newCell.getPiece()).getColour());
                         removePiece(row, col);
-                        newCell.setPiece(q);
 
-                        ChessPiece chessPieceNew2 = (ChessPiece) newCell.getPiece();
-                        placePiece(chessPieceNew2.getImage(), newCell.getPosition().getRow(), newCell.getPosition().getColumn());
+                        newCell.setPiece(piece);
+                        placePiece(chessPieceCurrent.getImage(), row, col);
+                        ((ChessPiece) piece).callMoveTo(posTo);
 
+                        currentCell.removePiece();
+                        removePiece(currentRow, currentCol);
+
+
+                        if (newCell.getPiece() instanceof Pawn && (newCell.getPosition().getRow() == 0 || newCell.getPosition().getRow() == 7)) {//PAWN PROMOTION
+                            Queen q = new Queen(((Pawn) newCell.getPiece()).getColour());
+                            removePiece(row, col);
+                            newCell.setPiece(q);
+
+                            ChessPiece chessPieceNew2 = (ChessPiece) newCell.getPiece();
+                            placePiece(chessPieceNew2.getImage(), newCell.getPosition().getRow(), newCell.getPosition().getColumn());
+
+                        }
                     }
                     chess.isCheck();
                 }
             } else if (!board.getCell(posTo).isEmpty()) { //first click: Piece, second click: has a piece
                 if(chess.isValidMove(move)){
+                    if(chess.isPinned(currentRow, currentCol, row, col)){
+                        waitingForFirstClick = true;
+                        return;
+                    }else{
                     if(currentRow == row && currentCol == col) { //if first and second click is the same cell
                         System.out.println("You clicked the same cell twice");
                         return;
@@ -301,24 +310,24 @@ public class ChessPageController {
                         //capturing
                         newCell.setPiece(piece); //placing piece on actual board
 
-                        removePiece(row,col); //remove picture of old piece on the new cell
-                        placePiece(chessPieceCurrent.getImage(),row,col); //placing image of the new piece on new cell
+                        removePiece(row, col); //remove picture of old piece on the new cell
+                        placePiece(chessPieceCurrent.getImage(), row, col); //placing image of the new piece on new cell
                         ((ChessPiece) piece).callMoveTo(posTo);
                         chess.addCapturedPiece(chessPieceNew);
 
 
                         currentCell.removePiece(); //removing piece on current cell because it moved
-                        removePiece(currentRow,currentCol);
+                        removePiece(currentRow, currentCol);
 
-                        if(newCell.getPiece() instanceof Pawn && (newCell.getPosition().getRow() == 0 || newCell.getPosition().getRow() == 7)){
+                        if (newCell.getPiece() instanceof Pawn && (newCell.getPosition().getRow() == 0 || newCell.getPosition().getRow() == 7)) {
                             Queen q = new Queen(((Pawn) newCell.getPiece()).getColour());
                             removePiece(row, col);
                             newCell.setPiece(q);
 
                             ChessPiece chessPieceNew2 = (ChessPiece) newCell.getPiece();
                             placePiece(chessPieceNew2.getImage(), newCell.getPosition().getRow(), newCell.getPosition().getColumn());
-
                         }
+                    }
                         chess.isCheck();
                     }
                 }

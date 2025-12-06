@@ -10,7 +10,7 @@ public class Chess implements Game {
     // Fields
     private ArrayList<ChessPiece> capturedPieces;
     private ArrayList<ChessPiece> alivePieces;
-    private boolean inCheck;
+    private PieceColour inCheck;
     private Board board;
 
     // Constructor
@@ -18,14 +18,14 @@ public class Chess implements Game {
         this.board = board;
         this.capturedPieces = new ArrayList<>();
         this.alivePieces = new ArrayList<>();
-        this.inCheck = false;
+        this.inCheck = null;
     }
 
     public Chess(Board board) {
         this.board = board;
         this.capturedPieces = new ArrayList<>();
         this.alivePieces = new ArrayList<>();
-        this.inCheck = false;
+        this.inCheck = null;
     }
 
     // Methods from interface
@@ -183,12 +183,13 @@ public class Chess implements Game {
     }
 
     // Getters and Setters
-    public boolean isInCheck() {
+    public PieceColour isCheckColour() {
         return inCheck;
     }
-    public void setInCheck(boolean inCheck) {
+    public void setIsCheckColour(PieceColour inCheck) {
         this.inCheck = inCheck;
     }
+
 
     public Board getBoard() {
         return board;
@@ -211,6 +212,39 @@ public class Chess implements Game {
         Board defaultBoard = new Board(8, 8);
         return new Chess(defaultBoard);
     }
+    public boolean isPinned(int currentRow, int currentCol, int newRow, int newCol) {
+        boolean pinned = false;
+        Position currentPos = new Position(currentRow, currentCol);
+        Position newPos = new Position(newRow, newCol);
+
+        BoardCell currentCell = board.getCell(currentPos);
+        BoardCell newCell = board.getCell(newPos);
+
+        Piece movingPiece = currentCell.getPiece();
+        Piece capturedPiece = newCell.getPiece();
+
+        ChessPiece piece = (ChessPiece) currentCell.getPiece();
+
+        // pretend move
+        piece.callMoveTo(newPos);
+
+        newCell.setPiece(movingPiece);
+        currentCell.removePiece();
+        if(isCheck()) {
+
+            if (isCheckColour() == piece.getColour()) {
+                pinned = true;
+            } else {
+                pinned = false; //is king in check
+            }
+        }
+        // undo move
+        piece.callMoveTo(currentPos);
+        currentCell.setPiece(movingPiece);
+        newCell.setPiece(capturedPiece);
+
+        return pinned;
+    }
     public boolean isCheck() {
         // Checks if either king is in check based on the current state of the board
         // Gets for all kings on the board
@@ -220,31 +254,34 @@ public class Chess implements Game {
                 Position kingPosition = king.getPosition(); // get position of the king
                 // Loops through all pieces on the board
                 for (ChessPiece piece : alivePieces){
+                    if (piece == null) continue;
+
+                    // piece temporarily removed from board
+                    if (piece.getPosition() == null) continue;
+
                     // Check valid moves of opponent pieces
                     if(piece.getColour() != king.getColour()){
                         for(Move m : piece.getAttackingMoves(board, piece.getPosition().getRow(),piece.getPosition().getColumn() )) {
                             if(m.getTo().getRow() == kingPosition.getRow() && m.getTo().getColumn() == kingPosition.getColumn()){
-                                System.out.println("KING IN CHECK#########################");
+                                if(piece.getColour() == PieceColour.BLACK){ //white king in check because black piece is causing the check
+                                    System.out.println("WHITE KING IN CHECK#########################");
+                                    setIsCheckColour(PieceColour.WHITE);
+                                }else{
+                                    System.out.println("BLACK KING IN CHECK#########################");
+                                    setIsCheckColour(PieceColour.BLACK);
+                                }
+
                                 return true;
                             }
                         }
-//                        ArrayList<Move> moves = piece.getAttackingMoves(board, piece.getPosition().getRow(), piece.getPosition().getColumn());
-//                        // Check if moves hits king position
-//                        for(Move m : moves){
-//
-//                            int pieceRow = m.getTo().getRow();
-//                            int pieceCol = m.getTo().getColumn();
-//
-//                            if(pieceRow == kingPosition.getRow() && pieceCol == kingPosition.getColumn()){
-//                                return true;
-//                            }
-//                        }
+
                     }
                 }
             }
         }
         return false;
     }
+
 
     public ArrayList<ChessPiece> isCheckArray(){
         ArrayList<ChessPiece> pieces = new ArrayList<>();
