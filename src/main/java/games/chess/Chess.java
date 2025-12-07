@@ -47,6 +47,9 @@ public class Chess implements Game {
         board.getCell(pos).setPiece(piece);
         alivePieces.add(piece);
     }
+    public void addPieceForTest(ChessPiece piece, int row, int col) {
+        placePiece(piece, row, col);
+    }
 
     @Override
     public void initializeBoard() {

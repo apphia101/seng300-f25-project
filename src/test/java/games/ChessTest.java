@@ -1,6 +1,7 @@
 package games;
 
 import core_logic.Board;
+import core_logic.BoardCell;
 import core_logic.Move;
 import core_logic.Position;
 import games.chess.*;
@@ -9,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.*;
 
 public class ChessTest {
 
@@ -159,5 +160,130 @@ public class ChessTest {
         expectedMoves.add(new Move(position, new Position(0,0)));
 
         assertEquals(expectedMoves, moves);
+    }
+
+
+    /**
+     * CHESS.java-------------------------------------------------------------------------------
+     */
+
+    @Test
+    void isCheckWithQueenHorizontal(){
+        Board board = new Board(8,8);
+        Chess chess = new Chess(board);
+
+        King whiteKing = new King(PieceColour.WHITE);
+
+        Queen blackQueen = new Queen(PieceColour.BLACK);
+
+        chess.addPieceForTest(whiteKing, 5,5);
+
+        chess.addPieceForTest(blackQueen, 4,1);
+
+        assertFalse(chess.isCheck()); //queen is not checking king currently
+
+        //black queen now checking King
+        chess.addPieceForTest(blackQueen, 5,1);
+
+        assertTrue(chess.isCheck());
+    }
+
+    @Test
+    void isCheckWithQueenVertical(){
+        Board board = new Board(8,8);
+        Chess chess = new Chess(board);
+
+        King blackKing = new King(PieceColour.BLACK);
+
+        Queen whiteQueen = new Queen(PieceColour.WHITE);
+
+        chess.addPieceForTest(blackKing, 5,3);
+
+        chess.addPieceForTest(whiteQueen, 0,4);
+
+        assertFalse(chess.isCheck()); //queen is not checking king currently
+
+        //white queen now checking King
+        chess.addPieceForTest(whiteQueen, 0,3);
+
+        assertTrue(chess.isCheck());
+    }
+
+    @Test
+    void isCheckFalseSameColorPieces(){
+        Board board = new Board(8,8);
+        Chess chess = new Chess(board);
+
+        King blackKing = new King(PieceColour.BLACK);
+
+        Queen blackQueen = new Queen(PieceColour.BLACK);
+
+        chess.addPieceForTest(blackKing, 5,5);
+
+        chess.addPieceForTest(blackQueen, 5,1);
+
+        assertFalse(chess.isCheck()); //queen is not checking king because they are same color pieces
+
+    }
+
+    @Test
+    void isCheckWithKnight(){
+        Board board = new Board(8,8);
+        Chess chess = new Chess(board);
+
+        King whiteKing = new King(PieceColour.WHITE);
+
+        Knight blackKnight = new Knight(PieceColour.BLACK);
+
+        chess.addPieceForTest(whiteKing, 5,3);
+
+        chess.addPieceForTest(blackKnight, 1,5);
+
+        assertFalse(chess.isCheck()); //knight is not checking king currently
+
+        //knight now checking King
+        chess.addPieceForTest(blackKnight, 3,4);
+
+        assertTrue(chess.isCheck());
+    }
+
+    @Test
+    void isCheckWithPawnDiagonal(){
+        Board board = new Board(8,8);
+        Chess chess = new Chess(board);
+
+        King blackKing = new King(PieceColour.BLACK);
+
+        Pawn whitePawn = new Pawn(PieceColour.WHITE);
+
+        chess.addPieceForTest(blackKing, 5,5);
+
+        chess.addPieceForTest(whitePawn, 6,5);
+
+        assertFalse(chess.isCheck()); //white pawn should not check king when right under it
+
+        //white pawn now checking king because diagonal attacking move
+        chess.addPieceForTest(whitePawn, 6,4);
+
+        assertTrue(chess.isCheck());
+    }
+    @Test
+    void isCheckFalsePieceBlocking(){
+        Board board = new Board(8,8);
+        Chess chess = new Chess(board);
+
+        King whiteKing = new King(PieceColour.WHITE);
+
+        Queen whiteQueen = new Queen(PieceColour.WHITE); //white queen to block bishop from checking
+
+        Bishop blackBishop = new Bishop(PieceColour.BLACK);
+
+        chess.addPieceForTest(whiteKing, 2,2);
+
+        chess.addPieceForTest(whiteQueen, 4,4);
+
+        chess.addPieceForTest(blackBishop, 6,6);
+
+        assertFalse(chess.isCheck()); //queen is not checking king currently
     }
 }
