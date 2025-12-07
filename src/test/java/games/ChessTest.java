@@ -167,6 +167,7 @@ public class ChessTest {
      * CHESS.java-------------------------------------------------------------------------------
      */
 
+    //isCheck() tests
     @Test
     void isCheckWithQueenHorizontal(){
         Board board = new Board(8,8);
@@ -285,5 +286,52 @@ public class ChessTest {
         chess.addPieceForTest(blackBishop, 6,6);
 
         assertFalse(chess.isCheck()); //queen is not checking king currently
+
+        assertTrue(chess.isPinned(4,4,0,4)); //also can check queen isPinned()
+    }
+
+    //isPinned() tests
+
+    @Test
+    void isPinnedRook(){
+        Board board = new Board(8,8);
+        Chess chess = new Chess(board);
+
+        King whiteKing = new King(PieceColour.WHITE);
+
+        Rook whiteRook = new Rook(PieceColour.WHITE);
+
+        Rook blackRook = new Rook(PieceColour.BLACK);
+
+        chess.addPieceForTest(whiteKing, 2,2);
+
+        chess.addPieceForTest(whiteRook, 2,4);
+
+        chess.addPieceForTest(blackRook, 2,6);
+
+        assertTrue(chess.isPinned(2,4,7,4)); //moving rook to check if it's pinned
+    }
+
+    @Test
+    void isPinnedFalseTwoPiecesBlocking(){
+        Board board = new Board(8,8);
+        Chess chess = new Chess(board);
+
+        King whiteKing = new King(PieceColour.WHITE);
+
+        Rook whiteRook1 = new Rook(PieceColour.WHITE);
+        Rook whiteRook2 = new Rook(PieceColour.WHITE);
+
+        Rook blackRook = new Rook(PieceColour.BLACK);
+
+        chess.addPieceForTest(whiteKing, 2,2);
+
+        chess.addPieceForTest(whiteRook1, 2,4);
+
+        chess.addPieceForTest(whiteRook1, 2,5);
+
+        chess.addPieceForTest(blackRook, 2,6);
+
+        assertFalse(chess.isPinned(2,4,7,4)); //moving rook to check if it's pinned
     }
 }
