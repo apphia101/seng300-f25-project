@@ -1,10 +1,9 @@
-package games;
+package games.chess;
 
-import Controllers.ChessPageController;
 import core_logic.Board;
 import core_logic.Move;
 import core_logic.Position;
-import games.chess.*;
+import games.PieceColour;
 
 import org.junit.jupiter.api.Test;
 
