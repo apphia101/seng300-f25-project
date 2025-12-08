@@ -248,7 +248,9 @@ public class Chess implements Game {
         piece.callMoveTo(currentPos);
         currentCell.setPiece(movingPiece);
         newCell.setPiece(capturedPiece);
-        alivePieces.add((ChessPiece) capturedPiece);
+        if (capturedPiece != null) {
+            alivePieces.add((ChessPiece) capturedPiece);
+        }
 
         return pinned;
     }
