@@ -224,7 +224,7 @@ public class Chess implements Game {
         BoardCell newCell = board.getCell(newPos);
 
         Piece movingPiece = currentCell.getPiece();
-        Piece capturedPiece = newCell.getPiece();
+        ChessPiece capturedPiece = (ChessPiece) newCell.getPiece();
 
         ChessPiece piece = (ChessPiece) currentCell.getPiece();
 
@@ -233,15 +233,16 @@ public class Chess implements Game {
 
         newCell.setPiece(movingPiece);
         currentCell.removePiece();
-        if (capturedPiece != null) {
-            alivePieces.remove(capturedPiece);
+        if(capturedPiece != null){
+            capturedPiece.callMoveTo(null);
         }
-        if(isCheck()) {
+//        if (capturedPiece != null) {
+//            alivePieces.remove(capturedPiece);
+//        }
+        if(isCheckCurrent((ChessPiece) movingPiece)) {
 
             if (isCheckColour() == piece.getColour()) {
                 pinned = true;
-            } else {
-                pinned = false; //is king in check
             }
         }
         // undo move
@@ -249,11 +250,44 @@ public class Chess implements Game {
         currentCell.setPiece(movingPiece);
         newCell.setPiece(capturedPiece);
         if (capturedPiece != null) {
-            alivePieces.add((ChessPiece) capturedPiece);
+            capturedPiece.callMoveTo(newPos);
         }
+//        if (capturedPiece != null) {
+//            alivePieces.add((ChessPiece) capturedPiece);
+//        }
 
         return pinned;
     }
+
+    public boolean isCheckCurrent(ChessPiece currentPiece) {
+        // Checks if either king is in check based on the current state of the board
+        // Gets for all kings on the board
+        for (ChessPiece king : alivePieces){
+            if(king instanceof King && king.getColour() == currentPiece.getColour()){
+
+                Position kingPosition = king.getPosition(); // get position of the king
+                // Loops through all pieces on the board
+                for (ChessPiece piece : alivePieces){
+                    if (piece == null) continue;
+
+                    // piece temporarily removed from board
+                    if (piece.getPosition() == null) continue;
+
+                    // Check valid moves of opponent pieces
+                    if(piece.getColour() != king.getColour()){
+                        for(Move m : piece.getValidMoves(board, piece.getPosition().getRow(),piece.getPosition().getColumn(), alivePieces)) {
+                            if(m.getTo().getRow() == kingPosition.getRow() && m.getTo().getColumn() == kingPosition.getColumn()){
+                                return true;
+                            }
+                        }
+
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     public boolean isCheck() {
         // Checks if either king is in check based on the current state of the board
         // Gets for all kings on the board
@@ -270,7 +304,7 @@ public class Chess implements Game {
 
                     // Check valid moves of opponent pieces
                     if(piece.getColour() != king.getColour()){
-                        for(Move m : piece.getAttackingMoves(board, piece.getPosition().getRow(),piece.getPosition().getColumn() )) {
+                        for(Move m : piece.getValidMoves(board, piece.getPosition().getRow(),piece.getPosition().getColumn(), alivePieces)) {
                             if(m.getTo().getRow() == kingPosition.getRow() && m.getTo().getColumn() == kingPosition.getColumn()){
                                 if(piece.getColour() == PieceColour.BLACK){ //white king in check because black piece is causing the check
                                     System.out.println("WHITE KING IN CHECK#########################");
