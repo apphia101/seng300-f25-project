@@ -90,6 +90,11 @@ public class GameServer {
     public GameSession findSessionById(int sessionId) {
         return activeSessions.get(sessionId);
     }
+    public void addSession(GameSession session) {
+        if (session == null) return;
+        activeSessions.put(session.getSessionId(), session);
+    }
+
 
 
     // Game state updates

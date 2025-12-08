@@ -72,6 +72,7 @@ public class TicTacToe implements Game {
      * @return boolean True if update succeeds, false if move is invalid.
      */
     @Override
+    // VERSION MAIN
     public boolean updateBoard(Move move) {
         if (!isValidMove(move) ) return false;
 
@@ -89,6 +90,21 @@ public class TicTacToe implements Game {
         }
         return true;
     }
+    // VERSION NETWORK
+//    public boolean updateBoard(Move move) {
+//        if (!isValidMove(move)) return false;
+//
+//        Position to = move.getTo();
+//        BoardCell cell = board.getCell(to);
+//
+//        TicTacToePiece piece = (TicTacToePiece) move.getPieceMoved();
+//        cell.setPiece(piece);
+//
+//        // switch turn
+//        CurrentTurn = (piece.getSymbol() == TicTacToeSymbol.X) ? Player2 : Player1;
+//
+//        return true;
+//    }
 
     /**
      * Checks if a given move is valid for TicTacToe.

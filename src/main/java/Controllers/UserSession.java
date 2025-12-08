@@ -25,4 +25,10 @@ public class UserSession {
 
     public static void setCurrentGame(Game g) { currentGame = g; }
     public static Game getCurrentGame() { return currentGame; }
+    public static Player getPlayer() {
+        if (client != null) {
+            return client.getLocalPlayer();
+        }
+        return null;
+    }
 }

@@ -31,7 +31,7 @@ public class GameSession {
     private final int sessionId;
 
     // Canonical shared state
-    private Game canonState;
+    public Game canonState;
 
     // Current turn and lifecycle flags
     private Player currentTurn;

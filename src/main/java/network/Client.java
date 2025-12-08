@@ -115,6 +115,11 @@ public class Client {
         return currentSessionId;
     }
 
+    public void setCurrentSessionId(Integer sessionId) {
+        this.currentSessionId = sessionId;
+    }
+
+
 
 }
 
