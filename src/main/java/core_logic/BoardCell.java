@@ -33,4 +33,8 @@ public class BoardCell {
     public boolean isEmpty() {
         return this.piece == null;
     }
+
+    public void removePiece() {
+        this.piece = null;
+    }
 }

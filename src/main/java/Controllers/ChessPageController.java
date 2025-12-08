@@ -1,8 +1,8 @@
 package Controllers;
 
 import core_logic.*;
-import games.chess.Chess;
-import games.chess.ChessPiece;
+import games.PieceColour;
+import games.chess.*;
 import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -32,7 +32,8 @@ public class ChessPageController {
     private Integer selectedCol = -1;
     private Rectangle selectedPiece = null;
     private Timeline dotAnimation;
-
+    private int currentRow;
+    private int currentCol;
 
     @FXML private GridPane chessGrid;
 
@@ -47,7 +48,7 @@ public class ChessPageController {
 
     @FXML private VBox chatMessagesBox;
     @FXML private TextField chatInputField;
-
+    private boolean waitingForFirstClick = true;
 //    Chess chess = new Chess();
 //    Board board = chess.getBoard();
 
@@ -204,6 +205,7 @@ public class ChessPageController {
         if (piece == null) {
             System.out.println("No piece on the selected FROM square.");
             return;
+
         }
 
 
@@ -219,69 +221,145 @@ public class ChessPageController {
 
     // TODO make it send locations to chess code
 
-
-
-        private void handleSquareClick(int row, int col) {
-
-        StackPane cell = getCell(row, col);
-
-        // Find piece (ImageView) in this cell, if any
-        Rectangle pieceInCell = null;
-        for (Node child : cell.getChildren()) {
-            if (child instanceof Rectangle iv) {
-                pieceInCell = iv;
-                break;
-            }
-        }
-
-        // FIRST CLICK: select FROM square (must have a piece)
-        if (selectedRow == null || selectedCol == null) {
-
-            if (pieceInCell == null) {
-                System.out.println("Clicked empty square at (" + row + ", " + col + "), nothing selected.");
+    private void handleSquareClick(int row, int col) {
+        if(waitingForFirstClick==true){
+            setCellHighlight(row, col, true);
+                System.out.println("Clicked square at row " + row + ", col " + col);
+            /**
+             * first segment of code (first click)
+             */
+                //get piece
+            Position posFrom = new Position(row,col);
+            BoardCell cell = board.getCell(posFrom);
+            if(cell.getPiece()==null) {
+                System.out.println("Your first click does not have a piece");
+                setCellHighlight(row, col, false);
                 return;
             }
+                Piece piece = cell.getPiece();//getting the piece in the cell
 
-            // remove highlight from previously selected piece
-            if (selectedPiece != null) {
-                selectedPiece.setEffect(null);
+                currentRow = row;
+                currentCol = col;
+                //TODO then probably highlight the cell here
+
+                waitingForFirstClick = false;
+        } else if (waitingForFirstClick==false) {
+            System.out.println("second Clicked square at row " + row + ", col " + col);
+            /**
+             * second segment of code (second click)
+             */
+
+            setCellHighlight(currentRow, currentCol, false);
+            //getting the first cell clicked
+            Position posFrom = new Position(currentRow,currentCol);
+            BoardCell currentCell = board.getCell(posFrom);
+            Piece piece = currentCell.getPiece();
+            ChessPiece chessPieceCurrent = (ChessPiece) piece;
+
+            //getting the second cell clicked
+            Position posTo = new Position(row, col);
+            BoardCell newCell = board.getCell(posTo);
+            Piece newPiece = newCell.getPiece();
+            ChessPiece chessPieceNew = (ChessPiece) newPiece;
+
+            //create Move
+            Move move = new Move(posFrom, posTo);
+
+            if (board.getCell(posTo).isEmpty()) { //first click: Piece, second click: empty
+                if(chess.isValidMove(move)){
+                    if(chess.isPinned(currentRow, currentCol, row, col)){
+                        waitingForFirstClick = true;
+                        return;
+                    }else{
+
+                        removePiece(row, col);
+
+                        newCell.setPiece(piece);
+                        placePiece(chessPieceCurrent.getImage(), row, col);
+                        ((ChessPiece) piece).callMoveTo(posTo);
+
+                        currentCell.removePiece();
+                        removePiece(currentRow, currentCol);
+
+
+                        if (newCell.getPiece() instanceof Pawn && (newCell.getPosition().getRow() == 0 || newCell.getPosition().getRow() == 7)) {//PAWN PROMOTION
+                            ChessPiece pawn = (ChessPiece) newCell.getPiece();
+                            chess.addCapturedPiece(pawn);
+                            Queen q = new Queen(((Pawn) newCell.getPiece()).getColour());
+                            removePiece(row, col);
+                            newCell.setPiece(q);
+
+                            ChessPiece chessPieceNew2 = (ChessPiece) newCell.getPiece();
+                            placePiece(chessPieceNew2.getImage(), newCell.getPosition().getRow(), newCell.getPosition().getColumn());
+                            chess.addPieceForTest(q, row, col);
+                        }
+                    }
+                    chess.isCheck();
+                    if (chess.isCheckMate()){
+                        System.out.println("CHECKMATE: " + ((ChessPiece) piece).getColour() + " WINS");
+                        return;
+                    }
+                    if (chess.isStalemate((ChessPiece) piece)){
+                        System.out.println("STALEMATE");
+                        return;
+                    }
+                }
+            } else if (!board.getCell(posTo).isEmpty()) { //first click: Piece, second click: has a piece
+                if(chess.isValidMove(move)){
+                    if(chess.isPinned(currentRow, currentCol, row, col)){
+                        waitingForFirstClick = true;
+                        return;
+                    }else{
+                    if(currentRow == row && currentCol == col) { //if first and second click is the same cell
+                        System.out.println("You clicked the same cell twice");
+                        return;
+                    } else if (chessPieceCurrent.getColour() == chessPieceNew.getColour()) { //if first and second piece are the same color
+                        System.out.println("You tried moving your piece into one of your pieces");
+                        return;
+                    } else if (chessPieceCurrent.getColour() != chessPieceNew.getColour()) { //if first and second pieces are different color
+                        //capturing
+                        newCell.setPiece(piece); //placing piece on actual board
+
+                        removePiece(row, col); //remove picture of old piece on the new cell
+                        placePiece(chessPieceCurrent.getImage(), row, col); //placing image of the new piece on new cell
+                        ((ChessPiece) piece).callMoveTo(posTo);
+                        chess.addCapturedPiece(chessPieceNew);
+
+
+                        currentCell.removePiece(); //removing piece on current cell because it moved
+                        removePiece(currentRow, currentCol);
+
+                        if (newCell.getPiece() instanceof Pawn && (newCell.getPosition().getRow() == 0 || newCell.getPosition().getRow() == 7)) {
+                            ChessPiece pawn = (ChessPiece) newCell.getPiece();
+                            chess.addCapturedPiece(pawn);
+                            Queen q = new Queen(((Pawn) newCell.getPiece()).getColour());
+                            removePiece(row, col);
+                            newCell.setPiece(q);
+
+                            ChessPiece chessPieceNew2 = (ChessPiece) newCell.getPiece();
+                            placePiece(chessPieceNew2.getImage(), newCell.getPosition().getRow(), newCell.getPosition().getColumn());
+                            chess.addPieceForTest(q, row, col);
+
+                        }
+                    }
+                        chess.isCheck();
+                        System.out.println(chess.isCheckMate());
+                        if (chess.isCheckMate()){
+                            System.out.println("CHECKMATE: " + ((ChessPiece) piece).getColour() + " WINS");
+                            return;
+                        }
+                        if (chess.isStalemate((ChessPiece) piece)){
+                            System.out.println("STALEMATE TIED");
+                            return;
+                        }
+                    }
+                }
             }
-
-            selectedRow = row;
-            selectedCol = col;
-            selectedPiece = pieceInCell;
-
-            //  highlight the PIECE
-            DropShadow glow = new DropShadow();
-            glow.setColor(Color.RED);
-            glow.setRadius(25);
-            selectedPiece.setEffect(glow);
-
-            System.out.println("Selected FROM square: (" + row + ", " + col + ")");
-            return;
+            waitingForFirstClick = true;
         }
-
-        // SECOND CLICK: TO square
-        int fromRow = selectedRow;
-        int fromCol = selectedCol;
-        int toRow   = row;
-        int toCol   = col;
-
-        movePiece(fromRow, fromCol, toRow, toCol);
-        //TODO check for win
-        System.out.println("Move from (" + fromRow + ", " + fromCol + ") to (" + toRow + ", " + toCol + ")");
-
-        // remove highlight from piece after move
-        if (selectedPiece != null) {
-            selectedPiece.setEffect(null);
-            selectedPiece = null;
-        }
-
-        // reset for next selection
-        selectedRow = null;
-        selectedCol = null;
     }
-    //TODO MAKE IT CHECK IF MOVES LEGAL
+
+
     private Boolean checkMovePiece(int fromRow, int fromCol, int toRow, int toCol) {
 
         return Boolean.TRUE;
@@ -358,5 +436,23 @@ public class ChessPageController {
 
         chatMessagesBox.getChildren().add(messageLabel);
         chatInputField.clear();
+    }
+
+    private void setCellHighlight(int row, int col, boolean on) {
+        StackPane cell = getCell(row, col);
+        if (cell == null) return;
+
+        // base is index 0, highlight is index 1
+        if (cell.getChildren().size() < 2) return;
+
+        Rectangle highlight = (Rectangle) cell.getChildren().get(1);
+
+        if (on) {
+            // semi-transparent red overlay
+            highlight.setFill(Color.color(1, 0, 0, 0.4));
+        } else {
+            // clear highlight
+            highlight.setFill(Color.TRANSPARENT);
+        }
     }
 }

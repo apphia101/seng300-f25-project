@@ -17,7 +17,6 @@
     </properties>
 
     <dependencies>
-
         <!-- JavaFX controls -->
         <dependency>
             <groupId>org.openjfx</groupId>
@@ -25,7 +24,6 @@
             <version>${javafx.version}</version>
             <classifier>win</classifier>
         </dependency>
-
         <!-- JavaFX FXML -->
         <dependency>
             <groupId>org.openjfx</groupId>
@@ -33,13 +31,19 @@
             <version>${javafx.version}</version>
             <classifier>win</classifier>
         </dependency>
-
         <!-- JavaFX graphics (REQUIRED!) -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-graphics</artifactId>
             <version>${javafx.version}</version>
             <classifier>win</classifier>
+        </dependency>
+        <!-- https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-api -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>5.14.0</version>
+            <scope>test</scope>
         </dependency>
         <!-- https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-engine -->
         <dependency>
@@ -61,7 +65,6 @@
             <version>4.13.1</version>
             <scope>compile</scope>
         </dependency>
-
     </dependencies>
 
     <build>
@@ -96,7 +99,6 @@
                     <useModulePath>false</useModulePath>
                 </configuration>
             </plugin>
-
         </plugins>
     </build>
 

@@ -94,14 +94,13 @@ public class Move {
             return false;
         }
         Move other = (Move) obj;
-        System.out.println("MOVE FALSE1");
 //        return Objects.equals(this.from, other.from) &&
 //                Objects.equals(this.to, other.to);
         return this.from.equals(other.from) && this.to.equals(other.to);
     }
 //
-//    @Override
-//    public int hashCode() {
-//        return Objects.hash(from, to);
-//    }
+    @Override
+    public int hashCode() {
+        return Objects.hash(from, to);
+    }
 }
