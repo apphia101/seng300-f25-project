@@ -97,6 +97,9 @@ public class GameSession {
         if (winnerCheck != null) {
             this.winner = winnerCheck;
             this.finished = true;
+        } else if (canonState.getBoard().isFull()) {
+            this.winner= null;
+            this.finished = true;
         } else {
             swapTurn(); // next player's turn
         }
@@ -107,6 +110,12 @@ public class GameSession {
         if (finished) broadcastEnd();
 
         return true;
+    }
+    public void setWinner(Player winner) {
+        this.winner = winner;
+    }
+    public void setFinished(boolean finished) {
+        this.finished = finished;
     }
 
 
