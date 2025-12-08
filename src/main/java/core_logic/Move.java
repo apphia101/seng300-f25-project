@@ -103,7 +103,4 @@ public class Move {
     public int hashCode() {
         return Objects.hash(from, to);
     }
-    public Position getFrom() {
-        return from;
-    }
 }
