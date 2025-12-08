@@ -1,5 +1,6 @@
 package games;
 
+import Controllers.ChessPageController;
 import core_logic.Board;
 import core_logic.Move;
 import core_logic.Position;
@@ -55,22 +56,119 @@ public class ChessTest {
         board.getCell(position2).setPiece(pawn);
         alivePieces.add(pawn);
 
-
         ArrayList<Move> moves = knight.getValidMoves(board, knight.getPosition().getRow(), knight.getPosition().getColumn(), alivePieces);
         ArrayList<Move> moves2 = knight.getAttackingMoves(board, knight.getPosition().getRow(), knight.getPosition().getColumn());
 
-
-//        ArrayList<Move> expectedMoves = new ArrayList<>();
-//        expectedMoves.add(new Move(position, new Position(2,3)));
-//        expectedMoves.add(new Move(position, new Position(6,3)));
-//        expectedMoves.add(new Move(position, new Position(6,5)));
-//        expectedMoves.add(new Move(position, new Position(3,2)));
-//        expectedMoves.add(new Move(position, new Position(3,6)));
-//        expectedMoves.add(new Move(position, new Position(5,2)));
-//        expectedMoves.add(new Move(position, new Position(5,6)));
-
         assertTrue(moves2.containsAll(moves));
         assertFalse(moves.containsAll(moves2));
+    }
+
+    @Test
+    void testPawn(){
+        Board board = new Board(8,8);
+        ArrayList<ChessPiece> alivePieces = new ArrayList<>();
+
+        Pawn pawn = new Pawn(PieceColour.WHITE);
+        Position position = new Position(6, 4);
+        pawn.callMoveTo(position);
+        board.getCell(position).setPiece(pawn);
+        alivePieces.add(pawn);
+
+        ArrayList<Move> moves = pawn.getValidMoves(board, pawn.getPosition().getRow(), pawn.getPosition().getColumn(), alivePieces);
+        ArrayList<Move> expectedMoves = new ArrayList<>();
+        expectedMoves.add(new Move(position, new Position(4,4)));
+        expectedMoves.add(new Move(position, new Position(5,4)));
+
+        assertTrue(moves.containsAll(expectedMoves));
+    }
+
+    @Test
+    void testPawnCapture(){
+        Board board = new Board(8,8);
+        ArrayList<ChessPiece> alivePieces = new ArrayList<>();
+
+        Pawn pawn = new Pawn(PieceColour.WHITE);
+        Position position = new Position(6, 4);
+        pawn.callMoveTo(position);
+        board.getCell(position).setPiece(pawn);
+        alivePieces.add(pawn);
+
+        Knight knight = new Knight(PieceColour.BLACK);
+        Position position2 = new Position(5, 3);
+        knight.callMoveTo(position2);
+        board.getCell(position2).setPiece(knight);
+        alivePieces.add(knight);
+
+        Rook rook = new Rook(PieceColour.BLACK);
+        Position position3 = new Position(5, 5);
+        rook.callMoveTo(position3);
+        board.getCell(position3).setPiece(rook);
+        alivePieces.add(rook);
+
+
+        ArrayList<Move> moves = pawn.getValidMoves(board, pawn.getPosition().getRow(), pawn.getPosition().getColumn(), alivePieces);
+        ArrayList<Move> expectedMoves = new ArrayList<>();
+        expectedMoves.add(new Move(position, new Position(4,4)));
+        expectedMoves.add(new Move(position, new Position(5,4)));
+        expectedMoves.add(new Move(position, new Position(5,3)));
+        expectedMoves.add(new Move(position, new Position(5,5)));
+
+        assertTrue(moves.containsAll(expectedMoves));
+    }
+
+    @Test
+    void testPawnBlocked(){
+        Board board = new Board(8,8);
+        ArrayList<ChessPiece> alivePieces = new ArrayList<>();
+
+        Pawn pawn = new Pawn(PieceColour.WHITE);
+        Position position = new Position(6, 4);
+        pawn.callMoveTo(position);
+        board.getCell(position).setPiece(pawn);
+        alivePieces.add(pawn);
+
+        Pawn pawn2 = new Pawn(PieceColour.WHITE);
+        Position position2 = new Position(5, 4);
+        pawn2.callMoveTo(position2);
+        board.getCell(position2).setPiece(pawn2);
+        alivePieces.add(pawn2);
+
+        ArrayList<Move> moves = pawn.getValidMoves(board, pawn.getPosition().getRow(), pawn.getPosition().getColumn(), alivePieces);
+        ArrayList<Move> expectedMoves = new ArrayList<>();
+        expectedMoves.add(new Move(position, new Position(4,4)));
+
+        assertFalse(moves.containsAll(expectedMoves));
+
+        expectedMoves.add(new Move(position, new Position(5,4)));
+
+        assertFalse(moves.containsAll(expectedMoves));
+    }
+
+    @Test
+    void testPawnProtect(){
+        Board board = new Board(8,8);
+        ArrayList<ChessPiece> alivePieces = new ArrayList<>();
+
+        Pawn pawn = new Pawn(PieceColour.WHITE);
+        Position position = new Position(4, 4);
+        pawn.callMoveTo(position);
+        board.getCell(position).setPiece(pawn);
+        alivePieces.add(pawn);
+
+        Bishop bishop = new Bishop(PieceColour.WHITE);
+        Position position2 = new Position(3, 5);
+        bishop.callMoveTo(position2);
+        board.getCell(position2).setPiece(bishop);
+        alivePieces.add(bishop);
+
+        System.out.println(pawn.getValidMoves(board, position.getRow(), position.getColumn(), alivePieces));
+        System.out.println(pawn.getAttackingMoves(board, position.getRow(), position.getColumn()));
+
+        ArrayList<Move> moves = pawn.getValidMoves(board, pawn.getPosition().getRow(), pawn.getPosition().getColumn(), alivePieces);
+        ArrayList<Move> moves2 = pawn.getAttackingMoves(board, pawn.getPosition().getRow(), pawn.getPosition().getColumn());
+
+        assertFalse(moves.containsAll(moves2));
+        assertFalse(moves2.containsAll(moves));
     }
 
     @Test
