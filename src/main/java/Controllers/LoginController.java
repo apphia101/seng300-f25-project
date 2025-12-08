@@ -1,5 +1,7 @@
 package Controllers;
 
+import auth.AuthenticationSystem;
+import auth.User;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -22,14 +24,29 @@ public class LoginController {
 
     @FXML
     private void handleGuestLogin(ActionEvent event) throws Exception {
-        // Set the session name
-        UserSession.setUsername("Guest");
 
-        // Switch to the main page
-        Parent newRoot = FXMLLoader.load(getClass().getResource("/Controllers/Main-page.fxml"));
+        Player guest = new Player(-1, "Guest", null);
+
+        Client guestClient = new Client(guest);
+        guestClient.connectToServer();
+
+        UserSession.setClient(guestClient);
+
+        Parent newRoot = FXMLLoader.load(
+                getClass().getResource("/Controllers/Main-page.fxml")
+        );
 
         Scene scene = ((Node) event.getSource()).getScene();
         scene.setRoot(newRoot);
+
+//        // Set the session name
+//        UserSession.setUsername("Guest");
+//
+//        // Switch to the main page
+//        Parent newRoot = FXMLLoader.load(getClass().getResource("/Controllers/Main-page.fxml"));
+//
+//        Scene scene = ((Node) event.getSource()).getScene();
+//        scene.setRoot(newRoot);
     }
 
 
@@ -42,22 +59,55 @@ public class LoginController {
 
         // Authenticate via GameServer
         GameServer server = GameServer.getInstance();
+
         if (!server.authenticate(username, password)) {
             System.out.println("Invalid credentials.");
             return;
         }
 
-        // Create Player & Client
-        Player currentUser = new Player(0, username, password); // fetch actual ID from DB
+        Database db = Database.getInstance();
+        Player currentUser = null;
+        for (Player p : db.getAllPlayers().values()) {
+            if (username.equals(p.getUsername())) {
+                currentUser = p;
+                break;
+            }
+        }
+
+        if (currentUser == null) {
+            User registered = AuthenticationSystem.getInstance().registerUser(username, password);
+            if (registered == null) {
+                System.out.println("Registration/fetch failed.");
+                return;
+            }
+            currentUser = (Player) registered;
+            db.addPlayerData(currentUser);
+        }
+
         Client currentClient = new Client(currentUser);
         currentClient.connectToServer();
-        UserSession.setClient(currentClient); // save globally for other controllers
+        UserSession.setClient(currentClient);
 
-        // Switch scene
-        Parent newRoot = FXMLLoader.load(getClass().getResource("Main-page.fxml"));
+        Parent newRoot = FXMLLoader.load(getClass().getResource("/Controllers/Main-page.fxml"));
+
         Scene scene = ((Node) event.getSource()).getScene();
         scene.setRoot(newRoot);
         ((Stage) scene.getWindow()).setMaximized(true);
+
+
+
+
+        // Create Player & Client
+//        Player currentUser = new Player(0, username, password); // fetch actual ID from DB
+//        Client currentClient = new Client(currentUser);
+//        currentClient.connectToServer();
+//        UserSession.setClient(currentClient); // save globally for other controllers
+//
+//        // Switch scene
+//        Parent newRoot = FXMLLoader.load(getClass().getResource("Main-page.fxml"));
+//        Scene scene = ((Node) event.getSource()).getScene();
+//        scene.setRoot(newRoot);
+//        ((Stage) scene.getWindow()).setMaximized(true);
     }
 }
 
