@@ -48,11 +48,44 @@ public class TicTacToeController {
         BoardCell cell = client.getLocalGameState().getBoard().getCell(new Position(rr, cc));
         if (!cell.isEmpty()) return;
 
-        // Send move with null Piece
+        // Create move with null piece (TicTacToe piece is abstract, use null)
         Move move = new Move(new Position(-1, -1), new Position(rr, cc), null);
-        client.sendMove(move);
+
+        // Apply move through the server so canonical state updates
+        GameServer.getInstance().playerMakeMove(client.getCurrentSessionId(), me, move);
+
+        // Pull updated state
         client.updateLocalGameState();
 
+        // Refresh UI
+        refreshUI();
+
+        // Simulate opponent
+        simulateOpponent();
+    }
+
+    private void simulateOpponent() {
+        GameSession session = GameServer.getInstance()
+                .findSessionById(client.getCurrentSessionId());
+        if (session == null || session.isFinished()) return;
+
+        Player opponent = session.getPlayerOne().equals(client.getLocalPlayer()) ?
+                session.getPlayerTwo() : session.getPlayerOne();
+
+        BoardCell[][] grid = client.getLocalGameState().getBoard().getBoard();
+
+        outer:
+        for (int r = 0; r < grid.length; r++) {
+            for (int c = 0; c < grid[r].length; c++) {
+                if (grid[r][c].isEmpty()) {
+                    Move move = new Move(new Position(-1, -1), new Position(r, c), null);
+                    GameServer.getInstance().playerMakeMove(client.getCurrentSessionId(), opponent, move);
+                    break outer;
+                }
+            }
+        }
+
+        client.updateLocalGameState();
         refreshUI();
     }
 
