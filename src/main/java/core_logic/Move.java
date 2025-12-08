@@ -52,7 +52,7 @@ public class Move {
         }
     }
 
-    //getters added for other games to inspect the move details
+    // Getters added for other games to inspect the move details
     public Position getFrom() {
         return this.from;
     }
@@ -69,7 +69,7 @@ public class Move {
         return pieceCaptured;
     }
 
-    //setters to allow callers to construct moves programmatically
+    // Setters to allow callers to construct moves programmatically
     public void setFrom(Position from) {
         this.from = from;
     }
@@ -97,7 +97,6 @@ public class Move {
 //        return Objects.equals(this.from, other.from) &&
 //                Objects.equals(this.to, other.to);
         return this.from.equals(other.from) && this.to.equals(other.to);
-
     }
 //
     @Override

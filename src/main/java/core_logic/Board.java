@@ -10,7 +10,6 @@ public class Board {
     public Board(int rows, int columns) {
         this.rows = rows;
         this.columns = columns;
-
         this.grid = new BoardCell[this.rows][this.columns];
 
         //initializing each cell with BoardCell(pos)
@@ -21,7 +20,6 @@ public class Board {
             }
         }
     }
-
 
     // Methods
     public int getRows() {
@@ -44,8 +42,8 @@ public class Board {
         }
         // return cell at that position
         return this.grid[r][c];
-
     }
+
     // This method is not useful for Chess and Go but needed for TicTacToe
     public boolean isFull() {
         for (int r = 0; r < rows; r++) {
