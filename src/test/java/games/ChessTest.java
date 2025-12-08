@@ -1,7 +1,6 @@
 package games;
 
 import core_logic.Board;
-import core_logic.BoardCell;
 import core_logic.Move;
 import core_logic.Position;
 import games.chess.*;
@@ -352,5 +351,107 @@ public class ChessTest {
         assertTrue(chess.isCheckMate());
     }
 
+    @Test
+    void isCheckmateFalseMoveAway(){
+        Board board = new Board(8,8);
+        Chess chess = new Chess(board);
+        King blackKing = new King(PieceColour.BLACK);
 
+        Queen whiteQueen = new Queen(PieceColour.WHITE);
+        Rook whiteRook = new Rook(PieceColour.WHITE);
+
+        chess.addPieceForTest(blackKing, 1,1);
+        chess.addPieceForTest(whiteQueen, 2,2);
+        chess.addPieceForTest(whiteRook, 2,4);
+        assertFalse(chess.isCheckMate());
+    }
+
+    @Test
+    void isCheckmateFalseCapture(){
+        Board board = new Board(8,8);
+        Chess chess = new Chess(board);
+        King whiteKing = new King(PieceColour.WHITE);
+        Bishop whiteBishop = new Bishop(PieceColour.WHITE);
+
+        Queen blackQueen = new Queen(PieceColour.BLACK);
+        Rook blackRook = new Rook(PieceColour.BLACK);
+
+        chess.addPieceForTest(whiteKing, 0,0);
+        chess.addPieceForTest(blackQueen, 1,1);
+        chess.addPieceForTest(blackRook, 1,2);
+        chess.addPieceForTest(whiteBishop, 2,2);
+
+        assertFalse(chess.isCheckMate());
+
+    }
+
+    @Test
+    void isCheckmateFalseBlock(){
+        Board board = new Board(8,8);
+        Chess chess = new Chess(board);
+        King whiteKing = new King(PieceColour.WHITE);
+        Bishop whiteBishop = new Bishop(PieceColour.WHITE);
+
+        Queen blackQueen = new Queen(PieceColour.BLACK);
+        Rook blackRook = new Rook(PieceColour.BLACK);
+        Rook blackRook2 = new Rook(PieceColour.BLACK);
+        Rook blackRook3 = new Rook(PieceColour.BLACK);
+
+        chess.addPieceForTest(whiteKing, 0,0);
+        chess.addPieceForTest(blackQueen, 2,2);
+        chess.addPieceForTest(blackRook, 2,4);
+        chess.addPieceForTest(whiteBishop, 2,0);
+        chess.addPieceForTest(blackRook2, 5,1);
+        chess.addPieceForTest(blackRook3, 1,7);
+
+        assertFalse(chess.isCheckMate());
+    }
+
+    // isStalemate() tests
+
+    @Test
+    void isStalemateTrue(){
+        Board board = new Board(8,8);
+        Chess chess = new Chess(board);
+        King whiteKing = new King(PieceColour.WHITE);
+
+        Queen blackQueen = new Queen(PieceColour.BLACK);
+
+        chess.addPieceForTest(whiteKing, 0,0);
+        chess.addPieceForTest(blackQueen, 2,1);
+
+        // black just went, checks if white can make a move, if not, stalemate
+        assertTrue(chess.isStalemate(blackQueen));
+    }
+
+    @Test
+    void isStalemateFalseNotTurn(){
+        Board board = new Board(8,8);
+        Chess chess = new Chess(board);
+        King whiteKing = new King(PieceColour.WHITE);
+
+        Queen blackQueen = new Queen(PieceColour.BLACK);
+
+        chess.addPieceForTest(whiteKing, 0,0);
+        chess.addPieceForTest(blackQueen, 2,1);
+
+        // white just went, checks if black can make a move
+        assertFalse(chess.isStalemate(whiteKing));
+    }
+
+    @Test
+    void isStalemateFalseCheckMate(){
+        Board board = new Board(8,8);
+        Chess chess = new Chess(board);
+        King whiteKing = new King(PieceColour.WHITE);
+
+        Queen blackQueen = new Queen(PieceColour.BLACK);
+        Rook blackRook = new Rook(PieceColour.BLACK);
+
+        chess.addPieceForTest(whiteKing, 0,0);
+        chess.addPieceForTest(blackQueen, 1,1);
+        chess.addPieceForTest(blackRook, 1,2);
+
+        assertFalse(chess.isStalemate(blackQueen));
+    }
 }

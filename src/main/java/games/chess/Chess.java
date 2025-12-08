@@ -361,6 +361,8 @@ public class Chess implements Game {
 //                    }
                     for (ChessPiece piece : alivePieces) {
                         if(piece.getColour() == king.getColour()){ // Only for own pieces
+                            System.out.println(piece.getClass());
+                            System.out.println(piece.getColour());
                             for(Move m : piece.getValidMoves(board, piece.getPosition().getRow(), piece.getPosition().getColumn(), alivePieces)) {
                                 if (!(isPinned(m.getFrom().getRow(), m.getFrom().getColumn(), m.getTo().getRow(), m.getTo().getColumn()))) {
                                     return false;
@@ -394,6 +396,9 @@ public class Chess implements Game {
                     return false;
                 }
             }
+        }
+        if(isCheck()){
+            return false;
         }
         return true;
     }
