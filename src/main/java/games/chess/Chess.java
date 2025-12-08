@@ -233,6 +233,9 @@ public class Chess implements Game {
 
         newCell.setPiece(movingPiece);
         currentCell.removePiece();
+        if (capturedPiece != null) {
+            alivePieces.remove(capturedPiece);
+        }
         if(isCheck()) {
 
             if (isCheckColour() == piece.getColour()) {
@@ -245,6 +248,7 @@ public class Chess implements Game {
         piece.callMoveTo(currentPos);
         currentCell.setPiece(movingPiece);
         newCell.setPiece(capturedPiece);
+        alivePieces.add((ChessPiece) capturedPiece);
 
         return pinned;
     }
