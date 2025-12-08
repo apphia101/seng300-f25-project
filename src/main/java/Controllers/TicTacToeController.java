@@ -45,10 +45,11 @@ public class TicTacToeController {
         Integer cc = GridPane.getColumnIndex(b);
         if (rr == null || cc == null) return;
 
-        Position from = new Position(-1, -1);
-        Position to   = new Position(rr, cc);
-        Move move     = new Move(from, to, null); // piece can be null for Tic-Tac-Toe
+        BoardCell cell = client.getLocalGameState().getBoard().getCell(new Position(rr, cc));
+        if (!cell.isEmpty()) return;
 
+        // Send move with null Piece
+        Move move = new Move(new Position(-1, -1), new Position(rr, cc), null);
         client.sendMove(move);
         client.updateLocalGameState();
 
@@ -61,8 +62,7 @@ public class TicTacToeController {
         Game g = client.getLocalGameState();
         if (g == null) return;
 
-        Board board = g.getBoard();
-        BoardCell[][] grid = board.getBoard(); // get 2D array of cells
+        BoardCell[][] grid = g.getBoard().getBoard();
 
         GameSession session = GameServer.getInstance()
                 .findSessionById(client.getCurrentSessionId());
@@ -82,10 +82,8 @@ public class TicTacToeController {
             Image img = null;
 
             if (!cell.isEmpty()) {
-                // infer ownership: first move = playerOne, second = playerTwo
-                // simple approach: use turn index in the session's canonical board
-                int pieceValue = cell.getPiece() == null ? 0 : (cell.getPiece() == null ? 1 : 2);
-                img = pieceValue == 1 ? xImg : oImg;
+                // simple heuristic: first player = X, second player = O
+                img = cell.getPiece() == null ? xImg : oImg;
             }
 
             if (img == null) {
@@ -104,13 +102,12 @@ public class TicTacToeController {
         }
     }
 
-    private Image load(String p) {
-        return new Image(getClass().getResourceAsStream(p));
-    }
-    @FXML
-    private void handleSendChat(javafx.event.ActionEvent e) {
-        // Chat disabled for now, do nothing
-        return;
+    private Image load(String path) {
+        return new Image(getClass().getResourceAsStream(path));
     }
 
+    @FXML
+    private void handleSendChat(javafx.event.ActionEvent e) {
+        // chat disabled
+    }
 }
