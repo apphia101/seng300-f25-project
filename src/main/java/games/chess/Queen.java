@@ -59,57 +59,14 @@ public class Queen extends ChessPiece {
                         break;
                     }
                 }
-
-                //if it's same color: don't add, go next direction (break;)
-//
-//                Position to = new Position(newRow, newCol);
-//                BoardCell cell = board.getCell(to);
-//                Piece p = board.getCell(to).getPiece();
-//                if (p != null) {
-//                    //chesspiece p in order to get getColour later
-//                    ChessPiece chessPiece = (ChessPiece) p;
-//
-//                    if (cell.isEmpty()) {//cell is empty
-//                        moves.add(new Move(this.position, to));
-//                    } else if (!cell.isEmpty()){//piece is in cell that queen wants to move to -->capture
-//                        //capture logic:
-//
-//                        if (chessPiece.getColour() != this.colour) { //capture piece
-//                            moves.add(new Move(this.position, to));
-//                            //TODO add this to captured pieces array^^^^^^
-//                        } else if (chessPiece.getColour() == this.colour) {
-//                            break; //don't add this moveset
-//                        }
-//                        //stop moving in this direction after hitting any piece
-//
-//                    }
-//                }
             }
-
-
         }
-//        Position position = new Position(0,0);
-//        Position position2 = new Position(0,3);
-//        Position position3 = new Position(6,5);
-//        Position position4 = new Position(5,5);//hardcoded to test stuff
-//        Position position1 = new Position(7,3);
-//
-//        moves.add(new Move(position1, position));
-//        moves.add(new Move(position1, position2));
-//        moves.add(new Move(position1, position3));
-//        moves.add(new Move(position1, position4));
-
         return moves;
-
-//        public int movePiece() {
-//            //return this.position.getColumn();
-//        }
     }
 
     @Override
     public ArrayList<Move> getAttackingMoves(Board board, int row, int col){
         ArrayList<Move> moves = new ArrayList<>();
-        // System.out.println(row + " " + col);
 
         int r = row;
         int c = col;
@@ -148,7 +105,6 @@ public class Queen extends ChessPiece {
                         break;
                     } else if (chessPiece1.getColour() != chessPiece2.getColour()) { //capturing opposing piece
                         moves.add(new Move(from, to));
-                        //System.out.println("QUEEN");
                         break;
                     }
                 }
@@ -165,8 +121,4 @@ public class Queen extends ChessPiece {
             return "/ChessPieces/black-queen.png";
         }
     }
-//    @Override
-//    public ArrayList<Move> getValidMoves(Board board) {
-//        return null;
-//    }
 }

@@ -20,8 +20,6 @@ public class Knight extends ChessPiece {
     public ArrayList<Move> getValidMoves(Board board, int row, int col, ArrayList<ChessPiece> alivePieces) {
         ArrayList<Move> moves = new ArrayList<>();
 
-//        int r = this.position.getRow();
-//        int c = this.position.getColumn();
 
         //8 positions: up2l1, up2r1, up1r2, ... etc
         int[] dr = {-2, -2, -1, 1, 2, 2, 1, -1};
@@ -52,7 +50,6 @@ public class Knight extends ChessPiece {
                 ChessPiece me = (ChessPiece) board.getCell(from).getPiece();
                 if (me.getColour() != chessPiece.getColour()) { //capture piece
                     moves.add(new Move(position, to));
-                    //TODO add this to captured pieces array^^^^^^
                 }
             }
         }
@@ -83,16 +80,7 @@ public class Knight extends ChessPiece {
         return moves;
     }
 
-    //
-//    @Override
-//    public ArrayList<Move> getValidMoves(Board board) {
-//        ArrayList<Move> validMoves = new ArrayList<>();
-//        Position f = new Position(5,5);
-//        Position t = new Position(3,6);
-//
-//        //validMoves.add(new Move(f, t));
-//        return validMoves;
-//    }
+
     @Override
     public String getImage() {
         if(getColour() == PieceColour.WHITE) {

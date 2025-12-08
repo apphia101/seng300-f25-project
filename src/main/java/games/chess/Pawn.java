@@ -79,9 +79,7 @@ public class Pawn extends ChessPiece {
                 //capture logic:
                 if ((dir == 2||dir == 3) && (me.getColour() != chessPiece.colour)) {
                     moves.add(new Move(from, to));
-                    //TODO add this to captured pieces array^^^^^^
                 }
-                //dont add anything if blocked by same-colored piece
             }
         }
         return moves;
