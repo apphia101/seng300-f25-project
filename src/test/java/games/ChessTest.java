@@ -334,4 +334,23 @@ public class ChessTest {
 
         assertFalse(chess.isPinned(2,4,7,4)); //moving rook to check if it's pinned
     }
+
+    // isCheckmate() Tests
+    @Test
+    void isCheckmateTrue(){
+        Board board = new Board(8,8);
+        Chess chess = new Chess(board);
+        King whiteKing = new King(PieceColour.WHITE);
+
+        Queen blackQueen = new Queen(PieceColour.BLACK);
+        Rook blackRook = new Rook(PieceColour.BLACK);
+
+        chess.addPieceForTest(whiteKing, 0,0);
+        chess.addPieceForTest(blackQueen, 1,1);
+        chess.addPieceForTest(blackRook, 1,2);
+
+        assertTrue(chess.isCheckMate());
+    }
+
+
 }

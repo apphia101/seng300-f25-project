@@ -293,6 +293,14 @@ public class ChessPageController {
                         }
                     }
                     chess.isCheck();
+                    if (chess.isCheckMate()){
+                        System.out.println("CHECKMATE: " + ((ChessPiece) piece).getColour() + " WINS");
+                        return;
+                    }
+                    if (chess.isStalemate((ChessPiece) piece)){
+                        System.out.println("STALEMATE");
+                        return;
+                    }
                 }
             } else if (!board.getCell(posTo).isEmpty()) { //first click: Piece, second click: has a piece
                 if(chess.isValidMove(move)){
@@ -329,13 +337,18 @@ public class ChessPageController {
                         }
                     }
                         chess.isCheck();
+                        System.out.println(chess.isCheckMate());
+                        if (chess.isCheckMate()){
+                            System.out.println("CHECKMATE: " + ((ChessPiece) piece).getColour() + " WINS");
+                            return;
+                        }
+                        if (chess.isStalemate((ChessPiece) piece)){
+                            System.out.println("STALEMATE TIED");
+                            return;
+                        }
                     }
                 }
-
-
             }
-
-
             waitingForFirstClick = true;
         }
     }

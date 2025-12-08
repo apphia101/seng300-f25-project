@@ -22,8 +22,6 @@ public class Rook extends ChessPiece {
         int r = row;
         int c = col;
 
-        System.out.println(r);
-        System.out.println(c);
         //8 directions: N, NE, E, SE, S, SW, W, NW
         int[] dr = {-1, 0, 1, 0};
         int[] dc = {0, 1, 0, -1};
@@ -57,7 +55,6 @@ public class Rook extends ChessPiece {
                         break;
                     } else if (chessPiece1.getColour() != chessPiece2.getColour()) { //capturing opposing piece
                         moves.add(new Move(from, to));
-                        System.out.println("ROOK");
                         break;
                     }
                 }
@@ -113,8 +110,8 @@ public class Rook extends ChessPiece {
         int r = row;
         int c = col;
 
-        System.out.println(r);
-        System.out.println(c);
+//        System.out.println(r);
+//        System.out.println(c);
         //8 directions: N, NE, E, SE, S, SW, W, NW
         int[] dr = {-1, 0, 1, 0};
         int[] dc = {0, 1, 0, -1};
@@ -149,7 +146,7 @@ public class Rook extends ChessPiece {
                         break;
                     } else if (chessPiece1.getColour() != chessPiece2.getColour()) { //capturing opposing piece
                         moves.add(new Move(from, to));
-                        System.out.println("ROOK");
+//                        System.out.println("ROOK");
                         break;
                     }
                 }

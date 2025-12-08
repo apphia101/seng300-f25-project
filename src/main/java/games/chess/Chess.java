@@ -295,88 +295,101 @@ public class Chess implements Game {
 
                 for (ChessPiece piece2 : alivePieces){
                     if(piece2.getColour() != piece.getColour()){
-                        for(Move m : piece2.getAttackingMoves(board, position.getRow(), position.getColumn())){
+                        for(Move m : piece2.getAttackingMoves(board, piece2.getPosition().getRow(), piece2.getPosition().getColumn())){
                             int pieceRow = m.getTo().getRow();
                             int pieceCol = m.getTo().getColumn();
                             if(pieceRow == position.getRow() && pieceCol == position.getColumn()){
-                                pieces.add(piece);
+                                pieces.add(piece2);
                             }
                         }
                     }
                 }
-            }
-            if (pieces.size() != 0){
-                pieces.add(piece);
+                if (pieces.size() != 0){
+                    pieces.add(piece);
+                    return pieces;
+                }
             }
         }
         return pieces;
     }
 
     public boolean isCheckMate() {
-//        board.getCell(isCheckArray().getLast()).getPiece().getValidMoves(board, );
         if (isCheck()) {
-
-//                && isCheckArray().getLast().getValidMoves(board)==null ) {
+//            System.out.println("CHECK");
             ArrayList<ChessPiece> pieces = isCheckArray();
             King king = (King) pieces.getLast();
-            if (king.getValidMoves(board, king.getPosition().getRow(), king.getPosition().getColumn(), alivePieces) == null){
+            System.out.println(king.getColour());
 
+            System.out.println(pieces.size());
+
+            System.out.println(king.getValidMoves(board, king.getPosition().getRow(), king.getPosition().getColumn(), alivePieces).size());
+            if (king.getValidMoves(board, king.getPosition().getRow(), king.getPosition().getColumn(), alivePieces).isEmpty()){
+                System.out.println("no moves");
                 if (isCheckArray().size() >= 3) {
                     return true;
                 }
                 if (isCheckArray().size() == 2) {
-                    ArrayList<Position> posArrayList = new ArrayList<>();
-                    Position pos = pieces.getFirst().getPosition();
-                    int row = pos.getRow();
-                    int col = pos.getColumn();
-                    //Color = king.getColour();
-                    if (row - king.getPosition().getRow() == 0) { // Horizontal
-                        //create array here
-                        for (int c = Math.min(col, king.getPosition().getColumn()); c < Math.max(col, king.getPosition().getColumn()); c++) {
-                            posArrayList.add(new Position(row, c));
-                        }
-                    }
-                    else if (col - king.getPosition().getColumn() == 0) { // Vertical
-                        for (int r = Math.min(row, king.getPosition().getRow()); r < Math.max(row, king.getPosition().getRow()); r++) {
-                            posArrayList.add(new Position(r, col));
-                        }
-                    }
-                    else { // Diagonal
-                        int c = Math.min(col, king.getPosition().getColumn());
-                        for (int r = Math.min(row, king.getPosition().getRow()); r < Math.max(row, king.getPosition().getRow()); r++) {
-                            // forward slash (/) diagonal
-                            if((king.getPosition().getColumn() < col && king.getPosition().getRow() < row) || (king.getPosition().getColumn() > col && king.getPosition().getRow() > row)){
-                                posArrayList.add(new Position(r, c));
-                                c++;
-                            } // back slash (\) diagonal
-                            else {
-                                posArrayList.add(new Position(r, c));
-                                c--;
-                            }
-                        }
-                    }
+//                    ArrayList<Position> posArrayList = new ArrayList<>();
+//                    Position pos = pieces.getFirst().getPosition();
+//                    int row = pos.getRow();
+//                    int col = pos.getColumn();
+
+//                    if (row - king.getPosition().getRow() == 0) { // Horizontal
+//                        //create array here
+//                        for (int c = Math.min(col, king.getPosition().getColumn()); c < Math.max(col, king.getPosition().getColumn()); c++) {
+//                            posArrayList.add(new Position(row, c));
+//                        }
+//                    }
+//                    else if (col - king.getPosition().getColumn() == 0) { // Vertical
+//                        for (int r = Math.min(row, king.getPosition().getRow()); r < Math.max(row, king.getPosition().getRow()); r++) {
+//                            posArrayList.add(new Position(r, col));
+//                        }
+//                    }
+//                    else { // Diagonal
+//                        int c = Math.min(col, king.getPosition().getColumn());
+//                        for (int r = Math.min(row, king.getPosition().getRow()); r < Math.max(row, king.getPosition().getRow()); r++) {
+//                            // forward slash (/) diagonal
+//                            if((king.getPosition().getColumn() < col && king.getPosition().getRow() < row) || (king.getPosition().getColumn() > col && king.getPosition().getRow() > row)){
+//                                posArrayList.add(new Position(r, c));
+//                                c++;
+//                            } // back slash (\) diagonal
+//                            else {
+//                                posArrayList.add(new Position(r, c));
+//                                c--;
+//                            }
+//                        }
+//                    }
                     for (ChessPiece piece : alivePieces) {
-                        if(piece.getColour() != king.getColour()){
-                            for(Move m : piece.getValidMoves(board, king.getPosition().getRow(), king.getPosition().getColumn(), alivePieces)) {
-                                if (m.getTo() == pos){
+                        if(piece.getColour() == king.getColour()){ // Only for own pieces
+                            for(Move m : piece.getValidMoves(board, piece.getPosition().getRow(), piece.getPosition().getColumn(), alivePieces)) {
+                                if (!(isPinned(m.getFrom().getRow(), m.getFrom().getColumn(), m.getTo().getRow(), m.getTo().getColumn()))) {
                                     return false;
                                 }
+
+//                                for (Position position : posArrayList){
+//                                    if (m.getTo().equals(position)){
+//                                        return false;
+//                                    }
+//                                }
+//                                if (m.getTo().equals(pos)){
+//                                    return false;
+//                            }
                             }
                         }
                     }
                     return true;
                 }
-
             }
+            return false;
         }
         return false;
     }
 
 
-    public boolean isStalemate() {
+    public boolean isStalemate(ChessPiece currentPiece) {
         for(ChessPiece piece : alivePieces){
             // Need to get color of current turn
-            if(piece.getColour() == PieceColour.WHITE){
+            if(piece.getColour() != currentPiece.getColour()){
                 if(piece.getValidMoves(board, piece.getPosition().getRow(), piece.getPosition().getColumn(), alivePieces).size() != 0){
                     return false;
                 }

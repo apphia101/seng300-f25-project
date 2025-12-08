@@ -22,8 +22,6 @@ public class Queen extends ChessPiece {
         int r = row;
         int c = col;
 
-        System.out.println(r);
-        System.out.println(c);
         //8 directions: N, NE, E, SE, S, SW, W, NW
         int[] dr = {-1, 0, 1, 0, -1, 1, 1, -1};
         int[] dc = {0, 1, 0, -1, 1, 1, -1, -1};
@@ -116,8 +114,6 @@ public class Queen extends ChessPiece {
         int r = row;
         int c = col;
 
-        System.out.println(r);
-        System.out.println(c);
         //8 directions: N, NE, E, SE, S, SW, W, NW
         int[] dr = {-1, 0, 1, 0, -1, 1, 1, -1};
         int[] dc = {0, 1, 0, -1, 1, 1, -1, -1};
