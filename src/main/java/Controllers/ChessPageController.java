@@ -270,7 +270,7 @@ public class ChessPageController {
                     if(chess.isPinned(currentRow, currentCol, row, col)){
                         waitingForFirstClick = true;
                         return;
-                    }else {
+                    }else{
 
                         removePiece(row, col);
 
