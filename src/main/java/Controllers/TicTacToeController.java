@@ -107,4 +107,10 @@ public class TicTacToeController {
     private Image load(String p) {
         return new Image(getClass().getResourceAsStream(p));
     }
+    @FXML
+    private void handleSendChat(javafx.event.ActionEvent e) {
+        // Chat disabled for now, do nothing
+        return;
+    }
+
 }
