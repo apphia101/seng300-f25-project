@@ -283,13 +283,15 @@ public class ChessPageController {
 
 
                         if (newCell.getPiece() instanceof Pawn && (newCell.getPosition().getRow() == 0 || newCell.getPosition().getRow() == 7)) {//PAWN PROMOTION
+                            ChessPiece pawn = (ChessPiece) newCell.getPiece();
+                            chess.addCapturedPiece(pawn);
                             Queen q = new Queen(((Pawn) newCell.getPiece()).getColour());
                             removePiece(row, col);
                             newCell.setPiece(q);
 
                             ChessPiece chessPieceNew2 = (ChessPiece) newCell.getPiece();
                             placePiece(chessPieceNew2.getImage(), newCell.getPosition().getRow(), newCell.getPosition().getColumn());
-
+                            chess.addPieceForTest(q, row, col);
                         }
                     }
                     chess.isCheck();
@@ -328,12 +330,16 @@ public class ChessPageController {
                         removePiece(currentRow, currentCol);
 
                         if (newCell.getPiece() instanceof Pawn && (newCell.getPosition().getRow() == 0 || newCell.getPosition().getRow() == 7)) {
+                            ChessPiece pawn = (ChessPiece) newCell.getPiece();
+                            chess.addCapturedPiece(pawn);
                             Queen q = new Queen(((Pawn) newCell.getPiece()).getColour());
                             removePiece(row, col);
                             newCell.setPiece(q);
 
                             ChessPiece chessPieceNew2 = (ChessPiece) newCell.getPiece();
                             placePiece(chessPieceNew2.getImage(), newCell.getPosition().getRow(), newCell.getPosition().getColumn());
+                            chess.addPieceForTest(q, row, col);
+
                         }
                     }
                         chess.isCheck();
