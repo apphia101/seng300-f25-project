@@ -241,9 +241,8 @@ public class Chess implements Game {
 //        }
         if(isCheckCurrent((ChessPiece) movingPiece)) {
 
-            if (isCheckColour() == piece.getColour()) {
                 pinned = true;
-            }
+
         }
         // undo move
         piece.callMoveTo(currentPos);
