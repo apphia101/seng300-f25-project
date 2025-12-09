@@ -13,7 +13,11 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -22,7 +26,17 @@ import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.stage.Modality;
+import javafx.stage.Screen;
+import javafx.stage.Stage;
 import javafx.util.Duration;
+import javafx.geometry.Pos;
+import javafx.geometry.Insets;
+import javafx.scene.control.Separator;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 import games.go.Go;
 import games.PieceColour;
@@ -30,6 +44,7 @@ import games.go.GoPiece;
 import javafx.util.Pair;
 
 import java.awt.*;
+import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 
@@ -411,6 +426,7 @@ public class GoController {
             setBoardEnabled(false);
             scoreTextArea.appendText("\n" + formatScore(score));
             updateStatusLabel("Game over!");
+            handleEndGame();
             return;
         }
 
@@ -437,6 +453,7 @@ public class GoController {
                 setBoardEnabled(false);
                 scoreTextArea.setText(formatScore(score));
                 updateStatusLabel("Game Over (Two Consecutive Passes)");
+                handleEndGame();
             } else {
 
                 //update UI
@@ -474,6 +491,7 @@ public class GoController {
                     "Winner: " + score.getWinner();
             scoreTextArea.appendText(finalScore + "\n");
             updateStatusLabel("Game ended");
+            Platform.runLater(() -> showWinPage(score)); //open the win page
         }
 
         //disable board
@@ -514,7 +532,160 @@ public class GoController {
         }
     }
 
+    /**
+     * Builds and shows the Win Page Popup
+     */
+    private void showWinPage(GoScore score) {
+        Stage winStage = new Stage();
+        winStage.initModality(Modality.APPLICATION_MODAL);
+        winStage.setTitle("Game Results");
+
+        // Center on parent window
+        if (goBoardGrid.getScene() != null) {
+            winStage.initOwner(goBoardGrid.getScene().getWindow());
+        }
+
+        VBox root = new VBox(15);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(30));
+        root.setStyle("-fx-background-color: #2b2b2b; -fx-border-color: #444; -fx-border-width: 2;");
+
+        // --- 1. DETERMINE WINNER (FIXED LOGIC) ---
+        String winnerText;
+        String colorStyle;
+
+        // Calculate totals manually to be safe
+        int blackTotal = score.getBlackStones() + score.getBlackTerritory() + score.getBlackCaptured();
+        int whiteTotal = score.getWhiteStones() + score.getWhiteTerritory() + score.getWhiteCaptured();
+
+        // Check Enum directly first
+        if (score.getWinner() == PieceColour.BLACK) {
+            winnerText = "Black Wins!";
+            colorStyle = "-fx-text-fill: #4db8ff;";
+        } else if (score.getWinner() == PieceColour.WHITE) {
+            winnerText = "White Wins!";
+            colorStyle = "-fx-text-fill: #ff6666;";
+        } else {
+            // If enum is NONE or totals are equal
+            if (blackTotal > whiteTotal) {
+                winnerText = "Black Wins!";
+                colorStyle = "-fx-text-fill: #4db8ff;";
+            } else if (whiteTotal > blackTotal) {
+                winnerText = "White Wins!";
+                colorStyle = "-fx-text-fill: #ff6666;";
+            } else {
+                winnerText = "It's a Draw!";
+                colorStyle = "-fx-text-fill: #e1e1e1;";
+            }
+        }
+
+        Label titleLabel = new Label(winnerText);
+        titleLabel.setFont(Font.font("System", FontWeight.BOLD, 32));
+        titleLabel.setStyle(colorStyle);
+
+        Label subLabel = new Label("Match Ended");
+        subLabel.setStyle("-fx-text-fill: #aaaaaa; -fx-font-size: 14px;");
+
+        // --- 2. DISPLAY STATS ---
+        HBox scoreBox = new HBox(40);
+        scoreBox.setAlignment(Pos.CENTER);
+
+        VBox blackStats = createPlayerStats("BLACK", "#4db8ff",
+                score.getBlackStones(), score.getBlackTerritory(), score.getBlackCaptured());
+
+        VBox whiteStats = createPlayerStats("WHITE", "#ff6666",
+                score.getWhiteStones(), score.getWhiteTerritory(), score.getWhiteCaptured());
+
+        scoreBox.getChildren().addAll(blackStats, new Separator(javafx.geometry.Orientation.VERTICAL), whiteStats);
+
+        // --- 3. BUTTONS ---
+        HBox buttonBox = new HBox(20);
+        buttonBox.setAlignment(Pos.CENTER);
+
+        Button menuBtn = new Button("Return to Menu");
+        menuBtn.setStyle("-fx-background-color: #666; -fx-text-fill: white; -fx-cursor: hand; -fx-font-size: 14px;");
+        menuBtn.setPadding(new Insets(10, 20, 10, 20));
+        menuBtn.setOnAction(e -> {
+            winStage.close();
+            goToMainMenu();
+        });
+
+        Button closeBtn = new Button("View Board");
+        closeBtn.setStyle("-fx-background-color: #3b82f6; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-font-size: 14px;");
+        closeBtn.setPadding(new Insets(10, 20, 10, 20));
+        closeBtn.setOnAction(e -> winStage.close());
+
+        buttonBox.getChildren().addAll(menuBtn, closeBtn);
+
+        root.getChildren().addAll(titleLabel, subLabel, new Separator(), scoreBox, new Separator(), buttonBox);
+
+        Scene scene = new Scene(root, 500, 450);
+        winStage.setScene(scene);
+        winStage.show();
+    }
+
     // -- Helpers --
+
+    /**
+     * Helper to create stat columns
+     */
+    private VBox createPlayerStats(String name, String color, int stones, int territory, int captured) {
+        VBox box = new VBox(8);
+        box.setAlignment(Pos.TOP_CENTER);
+
+        Label header = new Label(name);
+        header.setStyle("-fx-text-fill: " + color + "; -fx-font-weight: bold; -fx-underline: true; -fx-font-size: 16px;");
+
+        Label l1 = new Label("Stones: " + stones);
+        l1.setStyle("-fx-text-fill: white;");
+        Label l2 = new Label("Territory: " + territory);
+        l2.setStyle("-fx-text-fill: white;");
+        Label l3 = new Label("Captures: " + captured);
+        l3.setStyle("-fx-text-fill: white;");
+
+        int total = stones + territory + captured;
+        Label lTotal = new Label("Total: " + total);
+        lTotal.setFont(Font.font("System", FontWeight.BOLD, 18));
+        lTotal.setStyle("-fx-text-fill: " + color + ";");
+
+        box.getChildren().addAll(header, l1, l2, l3, lTotal);
+        return box;
+    }
+
+
+    /**
+     * Navigation Helper
+     */
+    private void goToMainMenu() {
+        try {
+            // Load the Main Menu
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/Controllers/Main-page.fxml"));
+            Parent root = loader.load();
+
+            if (goBoardGrid.getScene() != null) {
+                Stage primaryStage = (Stage) goBoardGrid.getScene().getWindow();
+
+                // Get the size of the user's screen
+                Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
+
+                // Create the scene matching the screen size
+                Scene scene = new Scene(root, screenBounds.getWidth(), screenBounds.getHeight());
+
+                primaryStage.setScene(scene);
+
+                // Force the window to be maximized
+                primaryStage.setMaximized(true);
+
+                // OPTIONAL: If you want true "Full Screen" (hides taskbar), uncomment the line below:
+                // primaryStage.setFullScreen(true);
+
+                primaryStage.show();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.err.println("Could not load Main-page.fxml");
+        }
+    }
 
     /**
      * enable or disable the Go board UI
