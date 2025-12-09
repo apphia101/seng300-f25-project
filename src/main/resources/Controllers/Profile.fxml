@@ -51,7 +51,7 @@
                 <Label text="Match History"
                        style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
 
-                <ScrollPane fitToWidth="true" prefViewportHeight="500">
+                <ScrollPane fitToWidth="true" prefViewportHeight="250">
                     <content>
                         <!-- VBox that will hold strings -->
                         <VBox fx:id="historyList" spacing="4" />

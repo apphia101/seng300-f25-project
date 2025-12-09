@@ -24,6 +24,12 @@
             <!-- CENTER: Chessboard -->
             <VBox alignment="CENTER">
                 <StackPane>
+                    <!-- Winner banner (hidden initially) -->
+                    <ImageView fx:id="winnerImageView"
+                               fitHeight="100"
+                               preserveRatio="true"
+                               visible="false"
+                               managed="false" />
                     <GridPane fx:id="chessGrid"
                               hgap="0" vgap="0"
                               prefHeight="720" prefWidth="720"

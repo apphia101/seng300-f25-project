@@ -53,9 +53,9 @@ public class ProfileController {
     private void loadMatchHistory() {
         ArrayList<GameSession> matchHistory = UserSession.getClient().getLocalPlayer().getGameHistory();
 
-
         for (GameSession entry : matchHistory) {
-            String gameName = entry.getClass().getName()+ ": Winner:" + entry.getWinner();
+
+            String gameName =  entry.getCanonState().getClass().getName().split("\\.")[2] + "    Winner: " + entry.getWinner().getUsername();
 
             Label item = new Label(gameName);
             item.setStyle("-fx-font-size: 14px;");

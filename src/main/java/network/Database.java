@@ -57,9 +57,4 @@ public class Database {
 
         return allPlayers.get(playerId);
     }
-
-    public void clearDataBase() {
-        instance.allPlayers.clear();
-        instance.allMatches.clear();
-    }
 }

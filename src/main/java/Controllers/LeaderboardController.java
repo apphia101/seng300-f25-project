@@ -56,14 +56,20 @@ public class LeaderboardController {
             worldRanks.getChildren().add(row);
             rank++;
         }
-        //Player p = Userplayer()
-        //Node row = buildRow(
-        //        String.valueOf(rank),
-        //p.getUsername(),
-        //        String.valueOf(p.getSkillRating()),
-        //        false
-        //);
-        //worldRanks.getChildren().add(row);
+
+        Label spacer = new Label(" ");
+        spacer.setMinHeight(15);   // adjust spacing as needed
+        spacer.setMaxHeight(15);
+        worldRanks.getChildren().add(spacer);
+        Player p = UserSession.getClient().getLocalPlayer();
+        Node row = buildRow(
+                String.valueOf(leaderboard.getPlayerLeaderboardRank(p.getPlayerId())),
+        p.getUsername(),
+                String.valueOf(p.getSkillRating()),
+                false
+        );
+
+        worldRanks.getChildren().add(row);
 
     }
 
