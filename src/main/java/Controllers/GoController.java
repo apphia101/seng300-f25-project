@@ -550,15 +550,14 @@ public class GoController {
         root.setPadding(new Insets(30));
         root.setStyle("-fx-background-color: #2b2b2b; -fx-border-color: #444; -fx-border-width: 2;");
 
-        // --- 1. DETERMINE WINNER (FIXED LOGIC) ---
         String winnerText;
         String colorStyle;
 
-        // Calculate totals manually to be safe
+        //calculate totals manually to be safe
         int blackTotal = score.getBlackStones() + score.getBlackTerritory() + score.getBlackCaptured();
         int whiteTotal = score.getWhiteStones() + score.getWhiteTerritory() + score.getWhiteCaptured();
 
-        // Check Enum directly first
+        //check Enum directly first
         if (score.getWinner() == PieceColour.BLACK) {
             winnerText = "Black Wins!";
             colorStyle = "-fx-text-fill: #4db8ff;";
@@ -566,7 +565,7 @@ public class GoController {
             winnerText = "White Wins!";
             colorStyle = "-fx-text-fill: #ff6666;";
         } else {
-            // If enum is NONE or totals are equal
+            //if enum is NONE or totals are equal
             if (blackTotal > whiteTotal) {
                 winnerText = "Black Wins!";
                 colorStyle = "-fx-text-fill: #4db8ff;";
@@ -586,7 +585,6 @@ public class GoController {
         Label subLabel = new Label("Match Ended");
         subLabel.setStyle("-fx-text-fill: #aaaaaa; -fx-font-size: 14px;");
 
-        // --- 2. DISPLAY STATS ---
         HBox scoreBox = new HBox(40);
         scoreBox.setAlignment(Pos.CENTER);
 
@@ -598,7 +596,6 @@ public class GoController {
 
         scoreBox.getChildren().addAll(blackStats, new Separator(javafx.geometry.Orientation.VERTICAL), whiteStats);
 
-        // --- 3. BUTTONS ---
         HBox buttonBox = new HBox(20);
         buttonBox.setAlignment(Pos.CENTER);
 
@@ -654,7 +651,7 @@ public class GoController {
 
 
     /**
-     * Navigation Helper
+     * navigation Helper
      */
     private void goToMainMenu() {
         try {
@@ -676,7 +673,6 @@ public class GoController {
                 // Force the window to be maximized
                 primaryStage.setMaximized(true);
 
-                // OPTIONAL: If you want true "Full Screen" (hides taskbar), uncomment the line below:
                 // primaryStage.setFullScreen(true);
 
                 primaryStage.show();
