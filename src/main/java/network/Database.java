@@ -51,7 +51,7 @@ public class Database {
     }
     public Player getPlayerData(int playerId) {
         // Check if the playerId doesn't exist
-        if (!allMatches.containsKey(playerId)) {
+        if (!allPlayers.containsKey(playerId)) {
             return null;
         }
 

@@ -125,7 +125,13 @@ public class GameSession {
     }
 
     private void broadcastEnd() {
-        System.out.println("Session " + sessionId + " finished. Winner: " + winner.getPlayerId());
+        if (winner != null) {
+            System.out.println("Session " + sessionId + " finished. Winner: " + winner.getPlayerId());
+        } else {
+            System.out.println("Session " + sessionId + " finished. Result: DRAW");
+        }
+
+        //System.out.println("Session " + sessionId + " finished. Winner: " + winner.getPlayerId());
     }
 
 
@@ -145,6 +151,13 @@ public class GameSession {
     }
 
     public Player getLoser() {
-        return null;
+        // No loser if game is not finished or winner is not set (e.g., draw)
+        if (!finished || winner == null) {
+            return null;
+        }
+
+        // Return the player who is NOT the winner
+        return (winner == playerOne) ? playerTwo : playerOne;
     }
 }
+
