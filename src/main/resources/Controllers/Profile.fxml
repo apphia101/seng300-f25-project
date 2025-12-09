@@ -1,74 +1,66 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.text.Text?>
-<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
-<BorderPane xmlns="http://javafx.com/javafx/25"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="Controllers.ProfileController">
+<BorderPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Controllers.ProfileController">
 
     <!-- Top: shared headbar -->
     <top>
-        <fx:include source="Headbar.fxml"/>
+        <fx:include source="Headbar.fxml" />
     </top>
 
     <!-- Center: profile content -->
     <center>
-        <VBox alignment="CENTER" spacing="20">
+        <VBox alignment="TOP_CENTER" spacing="20">
 
             <!-- Username title -->
-            <Text fx:id="usernameTitle"
-                  text="User Profile"
-                  style="-fx-font-size: 24px; -fx-fill: black;"/>
+            <Text fx:id="usernameTitle" style="-fx-font-size: 24px; -fx-fill: black;" text="User Profile" />
 
             <!-- Small centered stats box -->
+            <VBox alignment="TOP_CENTER" spacing="10" style="-fx-background-color: #ffffff;                      -fx-background-radius: 10;                      -fx-border-color: #cccccc;                      -fx-border-radius: 10;                      -fx-border-width: 2;                      -fx-padding: 15;                      -fx-min-width: 320;                      -fx-max-width: 320;">
+
+                <!-- Header row -->
+                <GridPane hgap="10" vgap="5">
+                    <Label text="Rank:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                    <Label fx:id = "playerRankLabel" text="0" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                    <Label text="ID:" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+                    <Label fx:id = "playerIdLabel" text="0" GridPane.columnIndex="3" GridPane.rowIndex="0" />
+
+
+                    <Label text="Rating:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                    <Label fx:id="playerRatingLabel" text="0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+
+                </GridPane>
+
+            </VBox>
+            <!-- 🔻 Match History box with scroll wheel -->
             <VBox alignment="TOP_CENTER"
-                  spacing="10"
+                  spacing="8"
                   style="-fx-background-color: #ffffff;
                      -fx-background-radius: 10;
                      -fx-border-color: #cccccc;
                      -fx-border-radius: 10;
                      -fx-border-width: 2;
-                     -fx-padding: 15;
+                     -fx-padding: 10;
                      -fx-min-width: 320;
                      -fx-max-width: 320;">
 
-                <!-- Header row -->
-                <GridPane hgap="10" vgap="5">
-                    <Label text="Game" GridPane.columnIndex="0" GridPane.rowIndex="0"
-                           style="-fx-font-weight: bold;"/>
-                    <Label text="Played" GridPane.columnIndex="1" GridPane.rowIndex="0"
-                           style="-fx-font-weight: bold;"/>
-                    <Label text="Won" GridPane.columnIndex="2" GridPane.rowIndex="0"
-                           style="-fx-font-weight: bold;"/>
-                    <Label text="MMR" GridPane.columnIndex="3" GridPane.rowIndex="0"
-                           style="-fx-font-weight: bold;"/>
+                <Label text="Match History"
+                       style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
 
-                    <!-- Chess row -->
-                    <Label text="Chess" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-                    <Label fx:id="chessPlayedLabel" text="0" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-                    <Label fx:id="chessWonLabel" text="0" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
-                    <Label fx:id="chessMmrLabel" text="0" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
-
-                    <!-- TicTacToe row -->
-                    <Label text="TicTacToe" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
-                    <Label fx:id="tttPlayedLabel" text="0" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-                    <Label fx:id="tttWonLabel" text="0" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
-                    <Label fx:id="tttMmrLabel" text="0" GridPane.columnIndex="3" GridPane.rowIndex="2"/>
-
-                    <!-- Go row -->
-                    <Label text="Go" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
-                    <Label fx:id="goPlayedLabel" text="0" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
-                    <Label fx:id="goWonLabel" text="0" GridPane.columnIndex="2" GridPane.rowIndex="3"/>
-                    <Label fx:id="goMmrLabel" text="0" GridPane.columnIndex="3" GridPane.rowIndex="3"/>
-                </GridPane>
+                <ScrollPane fitToWidth="true" prefViewportHeight="500">
+                    <content>
+                        <!-- VBox that will hold strings -->
+                        <VBox fx:id="historyList" spacing="4" />
+                    </content>
+                </ScrollPane>
 
             </VBox>
         </VBox>
+
     </center>
 
 

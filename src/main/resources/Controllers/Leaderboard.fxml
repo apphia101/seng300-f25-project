@@ -17,81 +17,18 @@
 
     <!-- Center: three boxes, each with its own list -->
     <center>
-        <VBox alignment="TOP_CENTER" spacing="20" style="-fx-padding: 20;">
+        <StackPane alignment="TOP_CENTER">
+            <VBox spacing="10" alignment="TOP_CENTER">
+                <!-- This title will NOT be cleared -->
+                <Text text="World Ranks"
+                      style="-fx-font-size: 60px; -fx-font-weight: bold;"/>
 
-            <HBox alignment="CENTER" spacing="20">
-                <children>
-
-                    <!-- Chess box -->
-                    <StackPane prefWidth="250" prefHeight="250"
-                               style="-fx-background-color: #ffffff;
-                                      -fx-background-radius: 10;
-                                      -fx-border-color: #cccccc;
-                                      -fx-border-radius: 10;
-                                      -fx-border-width: 2;">
-                        <children>
-                            <VBox alignment="TOP_CENTER" spacing="8" style="-fx-padding: 10;">
-                                <children>
-                                    <Text text="Chess"
-                                          style="-fx-font-size: 20px; -fx-fill: #333333;"/>
-
-                                    <!-- List for Chess -->
-                                    <VBox fx:id="chessList"
-                                          spacing="4"
-                                          alignment="TOP_LEFT"/>
-                                </children>
-                            </VBox>
-                        </children>
-                    </StackPane>
-
-                    <!-- TicTacToe box -->
-                    <StackPane prefWidth="250" prefHeight="250"
-                               style="-fx-background-color: #ffffff;
-                                      -fx-background-radius: 10;
-                                      -fx-border-color: #cccccc;
-                                      -fx-border-radius: 10;
-                                      -fx-border-width: 2;">
-                        <children>
-                            <VBox alignment="TOP_CENTER" spacing="8" style="-fx-padding: 10;">
-                                <children>
-                                    <Text text="TicTacToe"
-                                          style="-fx-font-size: 20px; -fx-fill: #333333;"/>
-
-                                    <!-- List for TicTacToe -->
-                                    <VBox fx:id="tictactoeList"
-                                          spacing="4"
-                                          alignment="TOP_LEFT"/>
-                                </children>
-                            </VBox>
-                        </children>
-                    </StackPane>
-
-                    <!-- Go box -->
-                    <StackPane prefWidth="250" prefHeight="250"
-                               style="-fx-background-color: #ffffff;
-                                      -fx-background-radius: 10;
-                                      -fx-border-color: #cccccc;
-                                      -fx-border-radius: 10;
-                                      -fx-border-width: 2;">
-                        <children>
-                            <VBox alignment="TOP_CENTER" spacing="8" style="-fx-padding: 10;">
-                                <children>
-                                    <Text text="Go"
-                                          style="-fx-font-size: 20px; -fx-fill: #333333;"/>
-
-                                    <!-- List for Go -->
-                                    <VBox fx:id="goList"
-                                          spacing="4"
-                                          alignment="TOP_LEFT"/>
-                                </children>
-                            </VBox>
-                        </children>
-                    </StackPane>
-
-                </children>
-            </HBox>
-
-        </VBox>
+                <!-- Only this VBox is populated from the controller -->
+                <VBox fx:id="worldRanks"
+                      spacing="8"
+                      alignment="TOP_CENTER" />
+            </VBox>
+        </StackPane>
     </center>
 
 </BorderPane>

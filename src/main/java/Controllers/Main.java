@@ -9,6 +9,7 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import network.Database;
 import network.GameSession;
@@ -58,6 +59,7 @@ public class Main extends Application {
 
             Parent root = FXMLLoader.load(getClass().getResource("login-view.fxml"));
             Scene scene = new Scene(root);
+            stage.getIcons().add(new Image(getClass().getResourceAsStream("/img.png")));
             stage.setMaximized(true);
             stage.setScene(scene);
             stage.show();

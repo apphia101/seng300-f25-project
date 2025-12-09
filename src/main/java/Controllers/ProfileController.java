@@ -2,12 +2,22 @@ package Controllers;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
+import network.GameSession;
+
+import java.util.ArrayList;
 
 public class ProfileController {
 
     @FXML
     private Text usernameTitle;
+    @FXML private Label Rank;
+    @FXML private Label ID;
+    @FXML private Label Rating;
+    @FXML private Label Games;
+    @FXML private VBox historyList;
+
 
     @FXML
     private Label playerRankLabel;
@@ -19,26 +29,7 @@ public class ProfileController {
     private Label gameHistoryLabel;
 
     // TODO: Can remove these below
-    @FXML
-    private Label chessPlayedLabel;
-    @FXML
-    private Label chessWonLabel;
-    @FXML
-    private Label chessMmrLabel;
 
-    @FXML
-    private Label tttPlayedLabel;
-    @FXML
-    private Label tttWonLabel;
-    @FXML
-    private Label tttMmrLabel;
-
-    @FXML
-    private Label goPlayedLabel;
-    @FXML
-    private Label goWonLabel;
-    @FXML
-    private Label goMmrLabel;
     // TODO: Can remove these above
 
     @FXML
@@ -54,17 +45,23 @@ public class ProfileController {
         playerIdLabel.setText(Integer.toString(UserSession.getClient().getLocalPlayer().getPlayerId()));
 
         // TODO: replace these placeholders with real values from your data
-        chessPlayedLabel.setText("12");
-        chessWonLabel.setText("7");
-        chessMmrLabel.setText("1420");
 
-        tttPlayedLabel.setText("20");
-        tttWonLabel.setText("11");
-        tttMmrLabel.setText("1675");
 
-        goPlayedLabel.setText("5");
-        goWonLabel.setText("2");
-        goMmrLabel.setText("1300");
+
+        loadMatchHistory();
     }
+    private void loadMatchHistory() {
+        ArrayList<GameSession> matchHistory = UserSession.getClient().getLocalPlayer().getGameHistory();
+
+
+        for (GameSession entry : matchHistory) {
+            String gameName = entry.getClass().getName()+ ": Winner:" + entry.getWinner();
+
+            Label item = new Label(gameName);
+            item.setStyle("-fx-font-size: 14px;");
+            historyList.getChildren().add(item);
+        }
+    }
+
 }
 
