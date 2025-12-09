@@ -312,7 +312,15 @@ public class Chess implements Game {
             ArrayList<ChessPiece> pieces = isCheckArray();
             King king = (King) pieces.getLast();
 
-            if (king.getValidMoves(board, king.getPosition().getRow(), king.getPosition().getColumn(), alivePieces).isEmpty()){
+            boolean kingPinned = false;
+
+            ArrayList<Move> kingMoves = king.getValidMoves(board, king.getPosition().getRow(), king.getPosition().getColumn(), alivePieces);
+            for(Move m : kingMoves) {
+                if (isPinned(m.getFrom().getRow(), m.getFrom().getColumn(), m.getTo().getRow(), m.getTo().getColumn())) {
+                    kingPinned = true;
+                }
+            }
+            if (king.getValidMoves(board, king.getPosition().getRow(), king.getPosition().getColumn(), alivePieces).isEmpty() || kingPinned){
 
                 if (isCheckArray().size() >= 3) {
                     return true;
