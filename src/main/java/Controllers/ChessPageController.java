@@ -202,7 +202,7 @@ public class ChessPageController {
             Move move = new Move(posFrom, posTo);
 
             if (board.getCell(posTo).isEmpty()) { //first click: Piece, second click: empty
-                if(chess.isValidMove(move)){
+                if(chess.isValidMove(move) || (currentCell.getPiece() instanceof King)){
                     if(chess.isPinned(currentRow, currentCol, row, col)){
                         waitingForFirstClick = true;
                         return;
@@ -240,7 +240,11 @@ public class ChessPageController {
                         System.out.println("STALEMATE");
                         return;
                     }
+                }else{
+                    waitingForFirstClick = true;
+                    return;
                 }
+
             } else if (!board.getCell(posTo).isEmpty()) { //first click: Piece, second click: has a piece
                 if(chess.isValidMove(move)){
                     if(chess.isPinned(currentRow, currentCol, row, col)){
@@ -249,12 +253,15 @@ public class ChessPageController {
                     }else{
                         if(currentRow == row && currentCol == col) { //if first and second click is the same cell
                             System.out.println("You clicked the same cell twice");
+                            waitingForFirstClick = true;
                             return;
                         } else if (chessPieceCurrent.getColour() == chessPieceNew.getColour()) { //if first and second piece are the same color
                             System.out.println("You tried moving your piece into one of your pieces");
+                            waitingForFirstClick = true;
                             return;
                         } else if (chessPieceCurrent.getColour() != chessPieceNew.getColour()) { //if first and second pieces are different color
                             //capturing
+
                             newCell.setPiece(piece); //placing piece on actual board
 
                             removePiece(row, col); //remove picture of old piece on the new cell
@@ -291,6 +298,10 @@ public class ChessPageController {
                             return;
                         }
                     }
+
+                }else{
+                    waitingForFirstClick = true;
+                    return;
                 }
             }
             if(currentTurn == PieceColour.WHITE){
