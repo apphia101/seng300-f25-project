@@ -32,6 +32,7 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import network.Client;
+import network.ClientState;
 import network.GameSession;
 import network.GameServer;
 
@@ -363,6 +364,11 @@ public class TicTacToeController {
 
     private void goToMainMenu() {
         try {
+            if (client != null) {
+                client.setCurrentSessionId(null);
+                client.setLocalGameState(null);
+                client.setState(ClientState.NOT_AUTH);
+            }
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/Controllers/Main-page.fxml"));
             Parent root = loader.load();
 
