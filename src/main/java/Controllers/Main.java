@@ -1,12 +1,17 @@
 package Controllers;
 
+import core_logic.Game;
 import core_logic.Player;
+import games.chess.Chess;
+import games.go.Go;
+import games.tictactoe.TicTacToe;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import network.Database;
+import network.GameSession;
 
 import java.util.HashMap;
 
@@ -27,6 +32,27 @@ public class Main extends Application {
             for (Player player : map.values()) {
                 player.setSkillRating((int)(Math.random() * 350 + 1)); // 1 <= x < 350
                 player.updateRank();
+            }
+
+            //
+            for (int i = 0; i < playerId.length - 1; i = i+2) {
+                int rand = (int) (Math.random() * 3);
+                Game g = new Chess();
+                if (rand == 0) {
+                    g = new Chess();
+                } else if (rand == 1) {
+                    g = new TicTacToe();
+                } else if (rand == 2) {
+                    g = new Go();
+                }
+
+                GameSession gs = new GameSession(map.get(playerId[i]), map.get(playerId[i+1]), g);
+                gs.setWinner(map.get(playerId[i]));
+                map.get(playerId[i]).addGameToHistory(gs);
+
+                GameSession gs2 = new GameSession(map.get(playerId[i]), map.get(playerId[i+1]), g);
+                gs2.setWinner(map.get(playerId[i]));
+                map.get(playerId[i+1]).addGameToHistory(gs2);
             }
 
 
