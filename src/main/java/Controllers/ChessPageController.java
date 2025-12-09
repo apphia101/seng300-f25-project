@@ -244,6 +244,7 @@ public class ChessPageController {
                     waitingForFirstClick = true;
                     return;
                 }
+
             } else if (!board.getCell(posTo).isEmpty()) { //first click: Piece, second click: has a piece
                 if(chess.isValidMove(move)){
                     if(chess.isPinned(currentRow, currentCol, row, col)){
