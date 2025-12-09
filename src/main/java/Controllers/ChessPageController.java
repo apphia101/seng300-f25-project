@@ -6,7 +6,11 @@ import core_logic.*;
 import games.PieceColour;
 import games.chess.*;
 import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -61,6 +65,10 @@ public class ChessPageController {
             chatPanel.setVisible(false);
             chatPanel.setManaged(false);
         }
+
+        // test: win
+        Platform.runLater(() -> winningPopUp(PieceColour.WHITE));  // Simulate a win IF WHITE, else Lose if Black
+
     }
 
     private void generateChessBoard() {
@@ -144,6 +152,7 @@ public class ChessPageController {
         to.getChildren().add(piece);
     }
 
+
     private void handleSquareClick(int row, int col) {
         if (board == null) return;
 
@@ -187,6 +196,33 @@ public class ChessPageController {
             return;
         }
 
+        // --- Enforce only moves that resolve check ---
+        if (chess.isCheck()) {
+            PieceColour inCheckColor = chess.isCheckColour();
+            if (mover.getColour() != inCheckColor) {
+                waitingForFirstClick = true;
+                return; // cannot move pieces of other color while in check
+            }
+
+            // Simulate move temporarily
+            BoardCell src = board.getCell(from);
+            BoardCell dst = board.getCell(to);
+            ChessPiece captured = (ChessPiece) dst.getPiece();
+
+            src.removePiece();
+            dst.setPiece(mover);
+            boolean resolvesCheck = !chess.isCheckCurrent(mover);
+            // Undo move
+            dst.setPiece(captured);
+            src.setPiece(mover);
+
+            if (!resolvesCheck) {
+                waitingForFirstClick = true;
+                return; // move does not resolve check
+            }
+        }
+
+        // Apply the move
         if (!dest.isEmpty()) chess.addCapturedPiece((ChessPiece) dest.getPiece());
 
         dest.setPiece(mover);
@@ -217,6 +253,7 @@ public class ChessPageController {
         currentTurn = (currentTurn == PieceColour.WHITE) ? PieceColour.BLACK : PieceColour.WHITE;
         waitingForFirstClick = true;
     }
+
 
     @FXML
     private void handleQueue(ActionEvent e) {
@@ -260,5 +297,52 @@ public class ChessPageController {
         Label l = new Label(UserSession.getUsername()+": "+msg.trim());
         chatMessagesBox.getChildren().add(l);
         chatInputField.clear();
+    }
+
+    private void winningPopUp(PieceColour winner) {
+        // Create root pane for popup
+        StackPane overlay = new StackPane();
+        overlay.setStyle("-fx-background-color: rgba(0,0,0,0.7);");
+
+        // Load winner image
+        String imgPath = (winner == currentTurn) ? "/winner.png" : "/loser.png";
+        ImageView imgView = new ImageView(new Image(getClass().getResourceAsStream(imgPath)));
+        imgView.setFitWidth(200);
+        imgView.setFitHeight(200);
+
+        Label message = new Label(winner == currentTurn ? "You Win!" : "You Lose!");
+        message.setStyle("-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: bold;");
+
+        VBox content = new VBox(20, imgView, message);
+        content.setAlignment(javafx.geometry.Pos.CENTER);
+        overlay.getChildren().add(content);
+
+        // Add overlay on top of the current scene root
+        Scene scene = chessGrid.getScene();
+        if (scene.getRoot() instanceof StackPane root) {
+            root.getChildren().add(overlay);
+        } else {
+            // Wrap existing root in a StackPane
+            Parent oldRoot = scene.getRoot();
+            StackPane newRoot = new StackPane(oldRoot, overlay);
+            scene.setRoot(newRoot);
+        }
+
+        // Close after 10 seconds or on click
+        PauseTransition wait = new PauseTransition(Duration.seconds(10));
+        wait.setOnFinished(e -> returnToHome());
+        wait.play();
+
+        overlay.setOnMouseClicked(e -> returnToHome());
+    }
+
+
+    private void returnToHome() {
+        try {
+            Parent homeRoot = FXMLLoader.load(getClass().getResource("Main-page.fxml"));
+            chessGrid.getScene().setRoot(homeRoot);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
     }
 }
