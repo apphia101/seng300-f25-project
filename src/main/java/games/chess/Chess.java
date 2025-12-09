@@ -306,21 +306,23 @@ public class Chess implements Game {
         return pieces;
     }
 
+    private boolean isKingPinned(ChessPiece king){
+        ArrayList<Move> kingMoves = king.getValidMoves(board, king.getPosition().getRow(), king.getPosition().getColumn(), alivePieces);
+        for (Move move : kingMoves){
+            if(!(isPinned(move.getFrom().getRow(), move.getFrom().getColumn(), move.getTo().getRow(), move.getTo().getColumn()))){
+                return false;
+            }
+        }
+        return true;
+    }
+
     public boolean isCheckMate() {
         if (isCheck()) {
 
             ArrayList<ChessPiece> pieces = isCheckArray();
             King king = (King) pieces.getLast();
 
-            boolean kingPinned = false;
-
-            ArrayList<Move> kingMoves = king.getValidMoves(board, king.getPosition().getRow(), king.getPosition().getColumn(), alivePieces);
-            for(Move m : kingMoves) {
-                if (isPinned(m.getFrom().getRow(), m.getFrom().getColumn(), m.getTo().getRow(), m.getTo().getColumn())) {
-                    kingPinned = true;
-                }
-            }
-            if (king.getValidMoves(board, king.getPosition().getRow(), king.getPosition().getColumn(), alivePieces).isEmpty() || kingPinned){
+            if (king.getValidMoves(board, king.getPosition().getRow(), king.getPosition().getColumn(), alivePieces).isEmpty() || isKingPinned(king)) {
 
                 if (isCheckArray().size() >= 3) {
                     return true;
