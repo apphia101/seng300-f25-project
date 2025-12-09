@@ -172,7 +172,7 @@ public class ChessPageController {
                 setCellHighlight(row, col, false);
                 return;
             }
-            Piece piece = cell.getPiece();//getting the piece in the cell
+
 
             currentRow = row;
             currentCol = col;

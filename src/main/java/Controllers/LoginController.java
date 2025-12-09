@@ -40,14 +40,7 @@ public class LoginController {
         Scene scene = ((Node) event.getSource()).getScene();
         scene.setRoot(newRoot);
 
-//        // Set the session name
-//        UserSession.setUsername("Guest");
 //
-//        // Switch to the main page
-//        Parent newRoot = FXMLLoader.load(getClass().getResource("/Controllers/Main-page.fxml"));
-//
-//        Scene scene = ((Node) event.getSource()).getScene();
-//        scene.setRoot(newRoot);
     }
 
 
@@ -102,19 +95,6 @@ public class LoginController {
         ((Stage) scene.getWindow()).setMaximized(true);
 
 
-
-
-        // Create Player & Client
-//        Player currentUser = new Player(0, username, password); // fetch actual ID from DB
-//        Client currentClient = new Client(currentUser);
-//        currentClient.connectToServer();
-//        UserSession.setClient(currentClient); // save globally for other controllers
-//
-//        // Switch scene
-//        Parent newRoot = FXMLLoader.load(getClass().getResource("Main-page.fxml"));
-//        Scene scene = ((Node) event.getSource()).getScene();
-//        scene.setRoot(newRoot);
-//        ((Stage) scene.getWindow()).setMaximized(true);
     }
 
     @FXML
@@ -152,55 +132,7 @@ public class LoginController {
             System.out.println("Failed to register.");
         }
     }
-    @FXML
-    private void handleRegister(ActionEvent event) throws Exception {
-        String username = usernameField.getText().trim();
-        String password = passwordField.getText().trim();
 
-        if (username.isEmpty() || password.isEmpty()) {
-            System.out.println("Username and password cannot be empty.");
-            return;
-        }
-
-        // Check if username already exists in our player DB
-        Database db = Database.getInstance();
-        for (Player p : db.getAllPlayers().values()) {
-            if (username.equals(p.getUsername())) {
-                System.out.println("Username already taken.");
-                return;
-            }
-        }
-
-        // Register via AuthenticationSystem
-        User registered = AuthenticationSystem.getInstance()
-                .registerUser(username, password);
-        if (registered == null) {
-            System.out.println("Registration failed.");
-            return;
-        }
-
-        // Convert to Player and store in DB
-        Player newPlayer = (Player) registered;
-        db.addPlayerData(newPlayer);
-
-        // Save username globally
-        UserSession.setUsername(username);
-
-        // Create client for this player and connect
-        Client currentClient = new Client(newPlayer);
-        currentClient.connectToServer();
-        UserSession.setClient(currentClient);
-
-        // Switch to main page
-        Parent newRoot = FXMLLoader.load(
-                getClass().getResource("/Controllers/Main-page.fxml")
-        );
-        Scene scene = ((Node) event.getSource()).getScene();
-        scene.setRoot(newRoot);
-        ((Stage) scene.getWindow()).setMaximized(true);
-
-        System.out.println("Registered and logged in as: " + username);
-    }
 }
 
 

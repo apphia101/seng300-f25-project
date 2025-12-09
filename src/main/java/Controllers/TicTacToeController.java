@@ -208,7 +208,17 @@ public class TicTacToeController {
 
     @FXML
     private void handleSendChat(javafx.event.ActionEvent e) {
-        // chat disabled
+        if (chatInputField == null || chatMessagesBox == null) return;
+
+        String msg = chatInputField.getText();
+        if (msg == null || msg.trim().isEmpty()) return;
+
+        Label line = new Label("You: " + msg.trim());
+        line.setWrapText(true);
+        chatMessagesBox.getChildren().add(line);
+
+        chatInputField.clear();
+
     }
 
     @FXML

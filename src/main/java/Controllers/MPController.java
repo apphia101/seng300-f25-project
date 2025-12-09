@@ -1,7 +1,6 @@
 package Controllers;
 
 import javafx.animation.*;
-import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -12,16 +11,11 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javafx.stage.Window;
-import javafx.util.Duration;
 import network.Client;
-
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.Random;
 
 public class MPController {
@@ -44,26 +38,7 @@ public class MPController {
     @FXML
     private Pane animationPane;
 
-    private final Random rnd = new Random();
-    private Timeline spawnTimeline;
-    private final String[] iconPaths = new String[]{
-            "/ChessPieces/black-bishop.png",
-            "/ChessPieces/black-king.png",
-            "/ChessPieces/black-knight.png",
-            "/ChessPieces/black-pawn.png",
-            "/ChessPieces/black-queen.png",
-            "/ChessPieces/black-rook.png",
-            "/ChessPieces/white-bishop.png",
-            "/ChessPieces/white-king.png",
-            "/ChessPieces/white-knight.png",
-            "/ChessPieces/white-pawn.png",
-            "/ChessPieces/white-queen.png",
-            "/ChessPieces/white-rook.png",
-            "/TicTacToePieces/x-icon.png",
-            "/TicTacToePieces/o-icon.png",
-            "/GoPieces/black-piece.jpg",
-            "/GoPieces/white-piece.jpg"
-    };
+
 
 
     // ==========================
