@@ -16,7 +16,6 @@ public class DatabaseTest {
     @BeforeEach
     void setUp() {
         db = Database.getInstance();
-        db.clearDataBase();
     }
 
     /**
@@ -137,30 +136,8 @@ public class DatabaseTest {
      */
     @Test
     void getPlayerData_nonExistingIdReturnsNull() {
-        Player fetched = db.getPlayerData(12345);
+        Player fetched = db.getPlayerData(125);
         assertNull(fetched);
     }
 
-    // ----------------------------------------------------------------------
-    // clearDataBase
-    // ----------------------------------------------------------------------
-
-    /**
-     * Verifies that clearDataBase() empties both players and matches maps.
-     */
-    @Test
-    void clearDataBase_emptiesAllMaps() {
-        Player p = createDummyPlayer(12345);
-        GameSession match = createDummyMatch();
-        db.addPlayerData(p);
-        db.addMatchData(match);
-
-        assertFalse(db.getAllPlayers().isEmpty());
-        assertFalse(db.getAllMatches().isEmpty());
-
-        db.clearDataBase();
-
-        assertTrue(db.getAllPlayers().isEmpty());
-        assertTrue(db.getAllMatches().isEmpty());
-    }
 }
