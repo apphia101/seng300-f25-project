@@ -63,7 +63,6 @@ public class TicTacToeController {
     private Image winnerImg;
     private Image loserImg;
 
-    // NEW: Flag to track if the popup is already open
     private boolean resultShown = false;
 
     public void setClient(Client c) {
