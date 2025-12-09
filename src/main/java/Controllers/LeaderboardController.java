@@ -68,6 +68,7 @@ public class LeaderboardController {
     @FXML
     public void initialize() {
         // TODO: USE ONLY ONE LEADERBOARD INSTEAD OF THREE
+        // NEED TO BE ABLE TO RE-POPULATE THE LIST ON LEADERBOARD BUTTON PRESS
         populateList(chessList, chessEntries);
 //        populateList(tictactoeList, tttEntries);
 //        populateList(goList, goEntries);
@@ -94,11 +95,12 @@ public class LeaderboardController {
             int rating = player.getSkillRating();
 
             Label row = new Label (
-                    rank + ".    Name: " + name + "    MMR: " + rating
+                    rank + ". " + name + "    MMR: " + rating
             );
 
             row.setStyle("-fx-text-fill: black; -fx-font-size: 14px;");
             box.getChildren().add(row);
+            rank++;
         }
 
         // TODO: USE THE PLAYER ID FROM THE PLAYER GIVEN IN THE PARAMETER
@@ -107,7 +109,7 @@ public class LeaderboardController {
         String name = "player";
         int rating = 100;
         Label row = new Label(
-                rank + ".    Name: " + name + "    MMR: " + rating
+                rank + ". " + name + "    MMR: " + rating
         );
 
         row.setStyle("-fx-text-fill: black; -fx-font-size: 14px;");
