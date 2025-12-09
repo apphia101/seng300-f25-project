@@ -63,11 +63,6 @@ public class GameServer {
 
 
 
-    private final MatchmakingSystem matchmakingSystem = MatchmakingSystem.getInstance();
-    private final Leaderboard leaderboard = Leaderboard.getInstance();
-    private final AuthenticationSystem authenticationSystem = AuthenticationSystem.getInstance();
-    private final Database database = Database.getInstance();
-
     // ---------------
     // Client management
     // -------------------------------
@@ -95,13 +90,9 @@ public class GameServer {
     public GameSession findSessionById(int sessionId) {
         return activeSessions.get(sessionId);
     }
-
-
-
-    // Methods
-
-    private void listener(){
-        return;
+    public void addSession(GameSession session) {
+        if (session == null) return;
+        activeSessions.put(session.getSessionId(), session);
     }
 
 
@@ -138,11 +129,24 @@ public class GameServer {
     }
 
 // NOT IMPLEMENTED YET
+    private final MatchmakingSystem matchmakingSystem = MatchmakingSystem.getInstance();
+    private final Leaderboard leaderboard = Leaderboard.getInstance();
+    private final AuthenticationSystem authenticationSystem = AuthenticationSystem.getInstance();
+    private final Database database = Database.getInstance();
+
 
     // Authentication & DB stubs
     // -------------------------------
-    public boolean authenticateClient(Client client) {
-        return true;
+    public boolean authenticate(String username, String password) {
+        return authenticationSystem.authenticate(username, password);
+    }
+
+    public Player registerPlayer(String username, String password) {
+        // create via AuthenticationSystem (returns Player already)
+        Player p = (Player) AuthenticationSystem.getInstance().registerUser(username, password);
+        if (p == null) return null;
+        database.addPlayerData(p);
+        return p;
     }
 
     public boolean addPlayerToDB() {

@@ -18,7 +18,9 @@ import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.Duration;
+import network.Client;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.Random;
 
@@ -87,8 +89,16 @@ public class MPController {
 
     @FXML
     private void handleTicTacToe(ActionEvent event) throws Exception {
-        switchPage(event, "TicTacToe.fxml");
-        // switchPage(event, "tictactoe.fxml");
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("TicTacToe.fxml"));
+        Parent newRoot = loader.load();
+
+        // Get controller
+        TicTacToeController controller = loader.getController();
+        controller.setClient(UserSession.getClient()); // inject your client here
+
+        // Set scene root
+        Scene scene = resolveSceneFromEvent(event);
+        scene.setRoot(newRoot);
     }
 
     @FXML
@@ -164,4 +174,20 @@ public class MPController {
 
         throw new IllegalStateException("Unsupported event source: " + source);
     }
+    @FXML
+    private void handleLogout(ActionEvent event) throws IOException {
+        Client client = UserSession.getClient();
+        if (client != null) client.disconnectFromServer();
+        Parent profileRoot = FXMLLoader.load(getClass().getResource("login-view.fxml"));
+
+        // Get the current scene
+        Scene scene = ((Node) event.getSource()).getScene();
+
+        // Replace root (same window)
+        scene.setRoot(profileRoot);
+
+        // Return to login page
+//        switchPage(event, "/Controllers/Login.fxml");
+    }
+
 }

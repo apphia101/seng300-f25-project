@@ -1,246 +1,391 @@
 package Controllers;
 
+import core_logic.*;
+import games.tictactoe.TicTacToe;
+import games.tictactoe.TicTacToePiece;
+import games.tictactoe.TicTacToeSymbol;
+import javafx.animation.KeyFrame;
+import javafx.animation.PauseTransition;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
+import javafx.fxml.FXMLLoader;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Separator;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.event.ActionEvent;
-import javafx.animation.Timeline;
-import javafx.animation.KeyFrame;
-import javafx.animation.PauseTransition;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.stage.Modality;
+import javafx.stage.Screen;
+import javafx.stage.Stage;
 import javafx.util.Duration;
+import network.Client;
+import network.ClientState;
+import network.GameSession;
+import network.GameServer;
 
-import java.io.InputStream;
-
+import java.io.IOException;
 
 public class TicTacToeController {
 
-    private boolean xTurn = true; // true = X's turn, false = O's turn
-    private Timeline dotAnimation;       // for the ... animation
-
     @FXML private GridPane ticTacToeGrid;
-    @FXML private Label searchLabel;
 
-    @FXML private VBox chatPanel;
+    // Queue & Chat UI
     @FXML private Button queueButton;
-    @FXML private Label opponentLabel;
-    @FXML private Label userLabel;
+    @FXML private Label searchLabel;
+    @FXML private VBox chatPanel;
     @FXML private VBox chatMessagesBox;
     @FXML private TextField chatInputField;
+    @FXML private Label userLabel;
+    @FXML private Label opponentLabel;
 
-    private static final int SIZE = 1;
-    private final ImageView[][] cells = new ImageView[SIZE][SIZE];
-    private final int[][] board = new int[SIZE][SIZE]; // 0 empty, 1 X, 2 O
-    private Image xImage;
-    private Image oImage;
+    // These are from your original code (left unused if not in FXML, but kept to avoid breaking)
+    @FXML private ImageView resultImageView;
+    @FXML private Label resultLabel;
 
+    private Timeline dotAnimation;
+    private Client client;
 
-    @FXML
-    public void initialize() {
-        // load icons from /TicTacToePieces/
-        xImage = loadImage("/TicTacToePieces/x-icon.png");
-        oImage = loadImage("/TicTacToePieces/o-icon.png");
+    // Images
+    private Image xImg;
+    private Image oImg;
+    private Image winnerImg;
+    private Image loserImg;
 
-        // board should not be interactable at the start
-        if (ticTacToeGrid != null) {
-            ticTacToeGrid.setDisable(true);
-        }
+    private boolean resultShown = false;
 
-        // chat hidden initially
-        chatPanel.setVisible(false);
-        chatPanel.setManaged(false);
-
-        // labels
-        userLabel.setText(UserSession.getUsername()); // or "Guest"
-        opponentLabel.setText("Opponent");
-
-        // ensure search label is hidden
-        if (searchLabel != null) {
-            searchLabel.setVisible(false);
-            searchLabel.setManaged(false);
-        }
+    public void setClient(Client c) {
+        this.client = c;
+        refreshUI();
     }
 
     @FXML
-    private void handleQueue(ActionEvent e) {
-        // hide queue button
-        queueButton.setVisible(false);
-        queueButton.setManaged(false);
+    public void initialize() {
+        xImg = load("/TicTacToePieces/x-icon.png");
+        oImg = load("/TicTacToePieces/o-icon.png");
+        winnerImg = load("/winner.png");
+        loserImg = load("/loser.png");
+    }
 
-        // show "Searching for game" label
-        searchLabel.setText("Searching for game");
-        searchLabel.setVisible(true);
-        searchLabel.setManaged(true);
+    @FXML
+    private void handleSquareClick(ActionEvent e) {
+        if (client == null) return;
 
-        // keep board disabled while searching
+        GameSession session = GameServer.getInstance().findSessionById(client.getCurrentSessionId());
+        if (session == null || session.isFinished()) return;
+
+        TicTacToe ttc = (TicTacToe) client.getLocalGameState();
+        if (ttc == null) return;
+
+        Player me = client.getLocalPlayer();
+        if (!session.getCurrentTurn().equals(me)) return;
+
+        Button b = (Button) e.getSource();
+        Integer rr = GridPane.getRowIndex(b);
+        Integer cc = GridPane.getColumnIndex(b);
+        if (rr == null || cc == null) return;
+
+        BoardCell cell = ttc.getBoard().getCell(new Position(rr, cc));
+        if (!cell.isEmpty()) return;
+
+        TicTacToeSymbol symbol = (me == session.getPlayerOne()) ? TicTacToeSymbol.X : TicTacToeSymbol.O;
+        TicTacToePiece ttcPiece = new TicTacToePiece(symbol);
+        Move move = new Move(null, new Position(rr, cc), ttcPiece);
+
+        boolean success = session.applyMove(me, move);
+        if (!success) return;
+
+        client.updateLocalGameState();
+        Platform.runLater(this::refreshUI);
+
+        if (session.isFinished()) return;
+
+        // Simulate opponent
+        PauseTransition pause = new PauseTransition(Duration.millis(50));
+        pause.setOnFinished(ev -> {
+            if (!session.isFinished()) {
+                simulateOpponent();
+            }
+        });
+        pause.play();
+    }
+
+
+    private void simulateOpponent() {
+        GameSession session = GameServer.getInstance().findSessionById(client.getCurrentSessionId());
+        if (session == null || session.isFinished()) return;
+
+        Player opponent = session.getPlayerOne().equals(client.getLocalPlayer()) ?
+                session.getPlayerTwo() : session.getPlayerOne();
+
+        TicTacToe ttc = (TicTacToe) client.getLocalGameState();
+        BoardCell[][] grid = ttc.getBoard().getBoard();
+
+        outer:
+        for (int r = 0; r < grid.length; r++) {
+            for (int c = 0; c < grid[r].length; c++) {
+                if (grid[r][c].isEmpty()) {
+                    TicTacToeSymbol symbol = (opponent == session.getPlayerOne()) ?
+                            TicTacToeSymbol.X : TicTacToeSymbol.O;
+                    TicTacToePiece ttp = new TicTacToePiece(symbol);
+                    Move move = new Move(null, new Position(r, c), ttp);
+
+                    boolean success = session.applyMove(opponent, move);
+
+                    if (success) {
+                        client.updateLocalGameState();
+                        Platform.runLater(this::refreshUI);
+                        break outer;
+                    }
+                }
+            }
+        }
+    }
+
+    private void refreshUI() {
+        if (client == null) return;
+
+        Game g = client.getLocalGameState();
+        if (g == null) return;
+
+        BoardCell[][] grid = g.getBoard().getBoard();
+        GameSession session = GameServer.getInstance().findSessionById(client.getCurrentSessionId());
+        if (session == null) return;
+
+        // Update buttons
+        for (var node : ticTacToeGrid.getChildren()) {
+            if (!(node instanceof Button b)) continue;
+            Integer rr = GridPane.getRowIndex(b);
+            Integer cc = GridPane.getColumnIndex(b);
+            if (rr == null || cc == null) continue;
+
+            BoardCell cell = grid[rr][cc];
+            Image img = null;
+
+            if (!cell.isEmpty() && cell.getPiece() instanceof TicTacToePiece ttp) {
+                img = (ttp.getSymbol() == TicTacToeSymbol.X) ? xImg : oImg;
+            }
+
+            b.setGraphic(img == null ? null : new ImageView(img) {{
+                setFitWidth(40);
+                setFitHeight(40);
+                setPreserveRatio(true);
+            }});
+        }
+
+        // --- UPDATED END GAME LOGIC ---
+        if (session.isFinished()) {
+            ticTacToeGrid.setDisable(true);
+
+            // Only show the popup if we haven't shown it yet for this specific game
+            if (!resultShown) {
+                resultShown = true;
+                Platform.runLater(() -> showWinPage(session));
+            }
+        }
+    }
+
+    private Image load(String path) {
+        var stream = getClass().getResourceAsStream(path);
+        if (stream == null) {
+            System.err.println("Image not found: " + path);
+            return null;
+        }
+        return new Image(stream);
+    }
+
+    @FXML
+    private void handleSendChat(javafx.event.ActionEvent e) {
+        // chat disabled
+    }
+
+    @FXML
+    private void handleQueue(javafx.event.ActionEvent event) {
+        if (queueButton != null) {
+            queueButton.setVisible(false);
+            queueButton.setManaged(false);
+        }
+
+        if (searchLabel != null) {
+            searchLabel.setText("Searching for game");
+            searchLabel.setVisible(true);
+            searchLabel.setManaged(true);
+        }
+
+        // NEW: Clean the board visually when queueing
+        for (var node : ticTacToeGrid.getChildren()) {
+            if (node instanceof Button b) b.setGraphic(null);
+        }
+
         ticTacToeGrid.setDisable(true);
 
-        // DOT DOT DOT animation
+        // NEW: Reset result flag so the next game triggers the popup again
+        resultShown = false;
+
+        // Dot animation
         dotAnimation = new Timeline(
-                new KeyFrame(Duration.ZERO,          ev -> searchLabel.setText("Searching for game")),
-                new KeyFrame(Duration.millis(400),   ev -> searchLabel.setText("Searching for game.")),
-                new KeyFrame(Duration.millis(800),   ev -> searchLabel.setText("Searching for game..")),
-                new KeyFrame(Duration.millis(1200),  ev -> searchLabel.setText("Searching for game..."))
+                new KeyFrame(Duration.ZERO, ev -> searchLabel.setText("Searching for game")),
+                new KeyFrame(Duration.millis(400), ev -> searchLabel.setText("Searching for game.")),
+                new KeyFrame(Duration.millis(800), ev -> searchLabel.setText("Searching for game..")),
+                new KeyFrame(Duration.millis(1200), ev -> searchLabel.setText("Searching for game..."))
         );
         dotAnimation.setCycleCount(Timeline.INDEFINITE);
         dotAnimation.play();
 
-        // 2-second wait
         PauseTransition pause = new PauseTransition(Duration.seconds(2));
         pause.setOnFinished(ev -> {
-            // stop animation
-            dotAnimation.stop();
+            if (dotAnimation != null) dotAnimation.stop();
+            if (searchLabel != null) {
+                searchLabel.setVisible(false);
+                searchLabel.setManaged(false);
+            }
+            if (chatPanel != null) {
+                chatPanel.setVisible(true);
+                chatPanel.setManaged(true);
+            }
 
-            // hide searching label
-            searchLabel.setVisible(false);
-            searchLabel.setManaged(false);
+            // Setup session properly using GameServer
+            Client client = UserSession.getClient();
+            Player me = this.client.getLocalPlayer();
+            Player opponent = new Player(2, "Bot", "");
 
-            // show chat panel
-            chatPanel.setVisible(true);
-            chatPanel.setManaged(true);
+            // Create TicTacToe game with players assigned
+            Game game = TicTacToe.createDefaultGame(me, opponent);
 
-            // now allow board interaction
+            // Use GameServer.createSession to properly register
+            GameSession session = GameServer.getInstance().createSession(me, opponent, game);
+
+            // Join session
+            this.client.joinSession(session.getSessionId(), game);
+
             ticTacToeGrid.setDisable(false);
-
+            refreshUI(); // Ensure UI syncs
             System.out.println("Game found! You can play now.");
         });
-
         pause.play();
-        // safely show/enable the quitGame button after the scene is ready
-        Platform.runLater(() -> {
-            if (ticTacToeGrid == null || ticTacToeGrid.getScene() == null) return;
-            Node n = ticTacToeGrid.getScene().lookup("#quitGame");
-            if (n instanceof Button quitBtn) {
-                // make it visible and managed so layout and hit-testing work
-                quitBtn.setVisible(true);
-                quitBtn.setManaged(true);
-                // ensure it's enabled (not disabled by a parent or previous code)
-                quitBtn.setDisable(false);
-            }
+    }
+
+    // ---------------------------------------------------------
+    // WIN PAGE & NAVIGATION METHODS
+    // ---------------------------------------------------------
+
+    private void showWinPage(GameSession session) {
+        Stage winStage = new Stage();
+        winStage.initModality(Modality.APPLICATION_MODAL);
+        winStage.setTitle("Game Results");
+
+        // Prevent closing via 'X' (force user to use Menu button)
+        winStage.setOnCloseRequest(e -> {
+            e.consume();
+            winStage.close();
+            goToMainMenu();
         });
-    }
 
-    @FXML
-    private void handleSendChat(ActionEvent e) {
-        String msg = chatInputField.getText();
-        if (msg == null || msg.trim().isEmpty()) return;
-        Label l = new Label("You: " + msg.trim());
-        l.setWrapText(true);
-        chatMessagesBox.getChildren().add(l);
-        chatInputField.clear();
-    }
-
-    @FXML
-    private void handleSquareClick(ActionEvent event) {
-        Button clicked = (Button) event.getSource();
-        if (clicked.getGraphic() != null) return;
-
-        Integer rowIdx = GridPane.getRowIndex(clicked);
-        Integer colIdx = GridPane.getColumnIndex(clicked);
-        int row = (rowIdx != null) ? rowIdx : -1;
-        int col = (colIdx != null) ? colIdx : -1;
-
-        // try id fallback but do not return if we can't resolve coordinates
-        if (row == -1 || col == -1) {
-            String id = clicked.getId();
-            if (id != null && id.length() >= 3) {
-                try {
-                    row = Character.getNumericValue(id.charAt(1));
-                    col = Character.getNumericValue(id.charAt(2));
-                } catch (Exception ex) {
-                    System.out.println("DEBUG: couldn't parse row/col from id " + id + " — will still apply graphic");
-                }
-            } else {
-                System.out.println("DEBUG: row/col unknown for clicked button (no GridPane constraints or id) — will still apply graphic");
-            }
+        if (ticTacToeGrid.getScene() != null) {
+            winStage.initOwner(ticTacToeGrid.getScene().getWindow());
         }
 
-        Image img = xTurn ? xImage : oImage;
-        if (img == null) {
-            System.out.println("DEBUG: image missing for current turn");
-            return;
-        }
+        VBox root = new VBox(20);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(30));
+        root.setStyle("-fx-background-color: #2b2b2b; -fx-nborder-color: #444; -fx-border-width: 2;");
 
-        ImageView iv = new ImageView(img);
-        iv.setPreserveRatio(true);
-        iv.setMouseTransparent(true);
+        // 1. Determine Winner & Image
+        Player winner = session.getWinner();
+        Player me = client.getLocalPlayer();
 
-        java.util.function.Consumer<Double> applyGraphic = size -> {
-            double bw = Math.max(1, clicked.getWidth());
-            double bh = Math.max(1, clicked.getHeight());
-            // only lock sizes if button already has a real size to prevent layout thrash
-            if (bw > 1 && bh > 1) {
-                clicked.setMinWidth(bw);
-                clicked.setPrefWidth(bw);
-                clicked.setMaxWidth(bw);
-                clicked.setMinHeight(bh);
-                clicked.setPrefHeight(bh);
-                clicked.setMaxHeight(bh);
-            }
+        String titleText;
+        String colorStyle;
+        Image resultImage = null;
 
-            iv.setFitWidth(size);
-            iv.setFitHeight(size);
-
-            javafx.scene.layout.StackPane container = new javafx.scene.layout.StackPane(iv);
-            container.setPrefSize(size, size);
-            container.setMinSize(size, size);
-            container.setMaxSize(size, size);
-            container.setMouseTransparent(true);
-            container.setManaged(true); // allow it to be visible
-            clicked.setGraphic(container);
-            clicked.setContentDisplay(javafx.scene.control.ContentDisplay.GRAPHIC_ONLY);
-        };
-
-        double w = clicked.getWidth();
-        double h = clicked.getHeight();
-        double base = (w > 1 && h > 1) ? Math.min(w, h) : Math.max(w, h);
-        double targetSize = Math.max(24, Math.min(120, base * 0.75));
-
-        if (base > 1) {
-            applyGraphic.accept(targetSize);
+        if (winner == null) {
+            titleText = "It's a Draw!";
+            colorStyle = "-fx-text-fill: #e1e1e1;";
+        } else if (winner.equals(me)) {
+            titleText = "You Won!";
+            colorStyle = "-fx-text-fill: #4db8ff;";
+            resultImage = winnerImg;
         } else {
-            Platform.runLater(() -> {
-                double bw = Math.max(1, clicked.getWidth());
-                double bh = Math.max(1, clicked.getHeight());
-                double size = Math.max(24, Math.min(120, Math.min(bw, bh) * 0.75));
-                applyGraphic.accept(size);
-            });
+            titleText = "You Lost!";
+            colorStyle = "-fx-text-fill: #ff6666;";
+            resultImage = loserImg;
         }
 
-        xTurn = !xTurn;
+        // 2. Add Image
+        if (resultImage != null) {
+            ImageView resultIcon = new ImageView(resultImage);
+            resultIcon.setFitWidth(120);
+            resultIcon.setFitHeight(120);
+            resultIcon.setPreserveRatio(true);
+            root.getChildren().add(resultIcon);
+        }
 
+        // 3. Labels
+        Label titleLabel = new Label(titleText);
+        titleLabel.setFont(Font.font("System", FontWeight.BOLD, 36));
+        titleLabel.setStyle(colorStyle);
+
+        Label subLabel = new Label("Tic-Tac-Toe");
+        subLabel.setStyle("-fx-text-fill: #aaaaaa; -fx-font-size: 14px;");
+
+        // 4. Menu Button (No View Board button as requested)
+        HBox buttonBox = new HBox(20);
+        buttonBox.setAlignment(Pos.CENTER);
+
+        Button menuBtn = new Button("Return to Menu");
+        menuBtn.setStyle("-fx-background-color: #555; -fx-text-fill: white; -fx-cursor: hand; -fx-font-size: 14px;");
+        menuBtn.setPadding(new Insets(10, 40, 10, 40));
+        menuBtn.setOnAction(e -> {
+            winStage.close();
+            goToMainMenu();
+        });
+
+        buttonBox.getChildren().add(menuBtn);
+
+        root.getChildren().addAll(titleLabel, subLabel, new Separator(), buttonBox);
+
+        int height = (resultImage != null) ? 400 : 250;
+        Scene scene = new Scene(root, 400, height);
+        winStage.setScene(scene);
+        winStage.show();
+    }
+
+    private void goToMainMenu() {
         try {
-            if (row >= 0 && col >= 0 && row < cells.length && col < cells[row].length) {
-                cells[row][col] = iv;
+            if (client != null) {
+                client.setCurrentSessionId(null);
+                client.setLocalGameState(null);
+                client.setState(ClientState.NOT_AUTH);
             }
-        } catch (Exception ignored) {}
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/Controllers/Main-page.fxml"));
+            Parent root = loader.load();
 
-        System.out.println("Clicked square: (" + row + ", " + col + ")");
-        if (winCheck(event, row, col)) {
-            System.out.println("someone won!");
+            if (ticTacToeGrid.getScene() != null) {
+                Stage primaryStage = (Stage) ticTacToeGrid.getScene().getWindow();
+
+                // Set to Maximize
+                Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
+                Scene scene = new Scene(root, screenBounds.getWidth(), screenBounds.getHeight());
+
+                primaryStage.setScene(scene);
+                primaryStage.setMaximized(true);
+                primaryStage.show();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            System.err.println("Could not load Main-page.fxml");
         }
     }
-
-    private Image loadImage(String path) {
-        InputStream is = getClass().getResourceAsStream(path);
-        if (is == null) {
-            System.out.println("DEBUG: TicTacToe image not found: " + path);
-            return null;
-        }
-        return new Image(is);
-    }
-
-    //TODO make it check for win
-    public Boolean winCheck(ActionEvent event, int row, int col) {
-        return Boolean.FALSE;
-    }
-
-
 }
-

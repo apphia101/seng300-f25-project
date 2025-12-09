@@ -154,7 +154,6 @@ public class Chess implements Game {
         this.inCheck = inCheck;
     }
 
-
     public Board getBoard() {
         return board;
     }
@@ -307,13 +306,23 @@ public class Chess implements Game {
         return pieces;
     }
 
+    private boolean isKingPinned(ChessPiece king){
+        ArrayList<Move> kingMoves = king.getValidMoves(board, king.getPosition().getRow(), king.getPosition().getColumn(), alivePieces);
+        for (Move move : kingMoves){
+            if(!(isPinned(move.getFrom().getRow(), move.getFrom().getColumn(), move.getTo().getRow(), move.getTo().getColumn()))){
+                return false;
+            }
+        }
+        return true;
+    }
+
     public boolean isCheckMate() {
         if (isCheck()) {
 
             ArrayList<ChessPiece> pieces = isCheckArray();
             King king = (King) pieces.getLast();
 
-            if (king.getValidMoves(board, king.getPosition().getRow(), king.getPosition().getColumn(), alivePieces).isEmpty()){
+            if (king.getValidMoves(board, king.getPosition().getRow(), king.getPosition().getColumn(), alivePieces).isEmpty() || isKingPinned(king)) {
 
                 if (isCheckArray().size() >= 3) {
                     return true;

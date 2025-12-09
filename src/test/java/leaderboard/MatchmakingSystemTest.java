@@ -21,7 +21,7 @@ public class MatchmakingSystemTest {
     Board board = new Board(8, 8);
     Board board2 = new Board(3, 3);
     Chess chess = new Chess(board);
-    TicTacToe ttt = new TicTacToe(board2);
+    TicTacToe ttt = new TicTacToe(board2, p1, p2);
     Go go = new Go();
 
     @BeforeEach

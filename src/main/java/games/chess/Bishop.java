@@ -41,7 +41,7 @@ public class Bishop extends ChessPiece {
                 ChessPiece piece = (ChessPiece) cell.getPiece();
 
                 if (cell.isEmpty()){
-                    moves.add(new Move(from, to));
+                    moves.add(new Move(from, to,null));
                     continue;
                 }
 
@@ -50,7 +50,7 @@ public class Bishop extends ChessPiece {
                 }
 
                 if(piece.getColour() != me.getColour()) {
-                    moves.add(new Move(from, to));
+                    moves.add(new Move(from, to,null));
                     break;
                 }
 
@@ -90,17 +90,17 @@ public class Bishop extends ChessPiece {
                 ChessPiece piece = (ChessPiece) cell.getPiece();
 
                 if (cell.isEmpty()){
-                    moves.add(new Move(from, to));
+                    moves.add(new Move(from, to,null));
                     continue;
                 }
 
                 if (piece.getColour() == me.getColour()) {
-                    moves.add(new Move(from, to));
+                    moves.add(new Move(from, to,null));
                     break;
                 }
 
                 if(piece.getColour() != me.getColour()) {
-                    moves.add(new Move(from, to));
+                    moves.add(new Move(from, to,null));
                     break;
                 }
 

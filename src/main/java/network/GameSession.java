@@ -12,7 +12,6 @@
 // Every client connected to this match would be reading from same shared object
 
 package network;
-
 import core_logic.Game;
 import core_logic.Player;
 import core_logic.Move;
@@ -32,7 +31,7 @@ public class GameSession {
     private final int sessionId;
 
     // Canonical shared state
-    private Game canonState;
+    public Game canonState;
 
     // Current turn and lifecycle flags
     private Player currentTurn;
@@ -55,6 +54,7 @@ public class GameSession {
         this.winner = null;
         this.finished = false;
     }
+
 
 
     // Listener support (for tests)
@@ -97,6 +97,9 @@ public class GameSession {
         if (winnerCheck != null) {
             this.winner = winnerCheck;
             this.finished = true;
+        } else if (canonState.getBoard().isFull()) {
+            this.winner= null;
+            this.finished = true;
         } else {
             swapTurn(); // next player's turn
         }
@@ -108,6 +111,13 @@ public class GameSession {
 
         return true;
     }
+    public void setWinner(Player winner) {
+        this.winner = winner;
+    }
+    public void setFinished(boolean finished) {
+        this.finished = finished;
+    }
+
 
     // Ideally for testing, but can be expanded later for a real "Server" lol
     private void broadcastState() {
@@ -115,7 +125,13 @@ public class GameSession {
     }
 
     private void broadcastEnd() {
-        System.out.println("Session " + sessionId + " finished. Winner: " + winner.getPlayerId());
+        if (winner != null) {
+            System.out.println("Session " + sessionId + " finished. Winner: " + winner.getPlayerId());
+        } else {
+            System.out.println("Session " + sessionId + " finished. Result: DRAW");
+        }
+
+        //System.out.println("Session " + sessionId + " finished. Winner: " + winner.getPlayerId());
     }
 
 
@@ -135,6 +151,13 @@ public class GameSession {
     }
 
     public Player getLoser() {
-        return null;
+        // No loser if game is not finished or winner is not set (e.g., draw)
+        if (!finished || winner == null) {
+            return null;
+        }
+
+        // Return the player who is NOT the winner
+        return (winner == playerOne) ? playerTwo : playerOne;
     }
 }
+

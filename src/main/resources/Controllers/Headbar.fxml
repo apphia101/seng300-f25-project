@@ -32,6 +32,8 @@
                 <MenuItem fx:id="goMenuItem" onAction="#handleGo" text="Go" />
             </items>
         </MenuButton>
+        <Button text="Logout" fx:id="logoutButton" onAction="#handleLogout"
+                style="-fx-font-weight: bold; -fx-text-fill: red;" />
 
 
         <!-- RIGHT SIDE: username + pfp -->

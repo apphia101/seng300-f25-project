@@ -1,3 +1,5 @@
+// Updated ChessPageController with enforced turn-based logic
+
 package Controllers;
 
 import core_logic.*;
@@ -5,6 +7,9 @@ import games.PieceColour;
 import games.chess.*;
 import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -17,232 +22,163 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.layout.StackPane;
 import javafx.scene.Node;
-import javafx.scene.effect.DropShadow;
 import javafx.util.Duration;
 import javafx.animation.Timeline;
 import javafx.animation.KeyFrame;
 
-
-
 public class ChessPageController {
     private Chess chess;
     private Board board;
-    // For two-click selection
+
     private Integer selectedRow = -1;
     private Integer selectedCol = -1;
-    private Rectangle selectedPiece = null;
     private Timeline dotAnimation;
-    private int currentRow;
-    private int currentCol;
 
     @FXML private GridPane chessGrid;
-
     @FXML private Label searchLabel;
-
-
     @FXML private Button queueButton;
     @FXML private VBox chatPanel;
-
     @FXML private Label opponentLabel;
     @FXML private Label userLabel;
-
     @FXML private VBox chatMessagesBox;
     @FXML private TextField chatInputField;
-    private boolean waitingForFirstClick = true;
-//    Chess chess = new Chess();
-//    Board board = chess.getBoard();
 
     private static final int SIZE = 8;
     private static final double TILE_SIZE = 90;
-    private Rectangle[][] squares = new Rectangle[SIZE][SIZE];
+
+    private boolean waitingForFirstClick = true;
+    private int currentRow;
+    private int currentCol;
+
+    private PieceColour currentTurn = PieceColour.WHITE;
 
     @FXML
     public void initialize() {
         generateChessBoard();
         chess = new Chess();
         chess.initializeBoard();
-        //Chess chess = new Chess();
         board = chess.getBoard();
-        // board should not be interactable at the start
-        if (chessGrid != null) {
-            chessGrid.setDisable(true);
-        }
 
-        // ensure initial visibility matches FXML
+        if (chessGrid != null) chessGrid.setDisable(true);
         if (chatPanel != null) {
             chatPanel.setVisible(false);
             chatPanel.setManaged(false);
         }
-
     }
 
     private void generateChessBoard() {
         chessGrid.getChildren().clear();
         for (int row = 0; row < SIZE; row++) {
             for (int col = 0; col < SIZE; col++) {
-
                 Rectangle base = new Rectangle(TILE_SIZE, TILE_SIZE);
                 boolean light = (row + col) % 2 == 0;
                 base.setFill(light ? Color.BEIGE : Color.SADDLEBROWN);
 
-                squares[row][col] = base;
-
-                // Highlight overlay (same size, transparent, inside the StackPane)
                 Rectangle highlight = new Rectangle(TILE_SIZE, TILE_SIZE);
                 highlight.setFill(Color.TRANSPARENT);
-                highlight.setStroke(null);
-                highlight.setStrokeWidth(3);
-
-                // Store overlay using userData
-                highlight.setUserData("HL-" + row + "-" + col);
 
                 StackPane cell = new StackPane(base, highlight);
-
                 final int r = row;
                 final int c = col;
                 cell.setOnMouseClicked(e -> handleSquareClick(r, c));
-
                 chessGrid.add(cell, col, row);
             }
         }
 
-        // White pieces
-        placePiece("/ChessPieces/white-rook.png",   7, 0);
-        placePiece("/ChessPieces/white-knight.png", 7, 1);
-        placePiece("/ChessPieces/white-bishop.png", 7, 2);
-        placePiece("/ChessPieces/white-queen.png",  7, 3);
-        placePiece("/ChessPieces/white-king.png",   7, 4);
-        placePiece("/ChessPieces/white-bishop.png", 7, 5);
-        placePiece("/ChessPieces/white-knight.png", 7, 6);
-        placePiece("/ChessPieces/white-rook.png",   7, 7);
-        for (int col = 0; col < SIZE; col++) {
-            placePiece("/ChessPieces/white-pawn.png", 6, col);
-        }
+        placePiece("/ChessPieces/white-rook.png",7,0);
+        placePiece("/ChessPieces/white-knight.png",7,1);
+        placePiece("/ChessPieces/white-bishop.png",7,2);
+        placePiece("/ChessPieces/white-queen.png",7,3);
+        placePiece("/ChessPieces/white-king.png",7,4);
+        placePiece("/ChessPieces/white-bishop.png",7,5);
+        placePiece("/ChessPieces/white-knight.png",7,6);
+        placePiece("/ChessPieces/white-rook.png",7,7);
+        for (int col = 0; col < SIZE; col++) placePiece("/ChessPieces/white-pawn.png",6,col);
 
-        // Black pieces
-        placePiece("/ChessPieces/black-rook.png",   0, 0);
-        placePiece("/ChessPieces/black-knight.png", 0, 1);
-        placePiece("/ChessPieces/black-bishop.png", 0, 2);
-        placePiece("/ChessPieces/black-queen.png",  0, 3);
-        placePiece("/ChessPieces/black-king.png",   0, 4);
-        placePiece("/ChessPieces/black-bishop.png", 0, 5);
-        placePiece("/ChessPieces/black-knight.png", 0, 6);
-        placePiece("/ChessPieces/black-rook.png",   0, 7);
-        for (int col = 0; col < SIZE; col++) {
-            placePiece("/ChessPieces/black-pawn.png", 1, col);
-        }
+        placePiece("/ChessPieces/black-rook.png",0,0);
+        placePiece("/ChessPieces/black-knight.png",0,1);
+        placePiece("/ChessPieces/black-bishop.png",0,2);
+        placePiece("/ChessPieces/black-queen.png",0,3);
+        placePiece("/ChessPieces/black-king.png",0,4);
+        placePiece("/ChessPieces/black-bishop.png",0,5);
+        placePiece("/ChessPieces/black-knight.png",0,6);
+        placePiece("/ChessPieces/black-rook.png",0,7);
+        for (int col = 0; col < SIZE; col++) placePiece("/ChessPieces/black-pawn.png",1,col);
     }
 
-
-    private javafx.scene.Node getNodeFromGridPane(GridPane gridPane, int col, int row) {
-        for (javafx.scene.Node node : gridPane.getChildren()) {
+    private StackPane getCell(int row, int col) {
+        for (Node node : chessGrid.getChildren()) {
             Integer c = GridPane.getColumnIndex(node);
             Integer r = GridPane.getRowIndex(node);
-            if (c != null && r != null && c == col && r == row) {
-                return node;
-            }
+            if (c != null && r != null && c == col && r == row) return (StackPane) node;
         }
         return null;
     }
 
-    // Convenience: get the StackPane cell at (row, col)
-    private StackPane getCell(int row, int col) {
-        return (StackPane) getNodeFromGridPane(chessGrid, col, row);
+    public void placePiece(String img, int row, int col) {
+        StackPane cell = getCell(row,col);
+        if (cell == null) return;
+        ImageView v = new ImageView(new Image(getClass().getResourceAsStream(img)));
+        v.setFitWidth(TILE_SIZE);
+        v.setFitHeight(TILE_SIZE);
+        cell.getChildren().add(v);
     }
 
-    public void placePiece(String imagePath, int row, int col) {
-        // Load the square from the GridPane
-        StackPane cell = getCell(row, col);
-        if (cell == null) {
-            System.err.println("No cell at (" + row + "," + col + ")");
-            return;
-        }
-
-        // Create image view
-        //
-        Image img;
-        try {
-            img = new Image(getClass().getResourceAsStream(imagePath));
-        } catch (Exception e) {
-            System.err.println("Could not load image: " + imagePath);
-            e.printStackTrace();
-            return;
-        }
-
-        ImageView imageView = new ImageView(img);
-        imageView.setFitWidth(TILE_SIZE);
-        imageView.setFitHeight(TILE_SIZE);
-        imageView.setPreserveRatio(true);
-
-        // Put the image on the square
-        cell.getChildren().add(imageView);
-    }
     public void removePiece(int row, int col) {
-        StackPane toCell = getCell(row, col);
-        toCell.getChildren().removeIf(n->n instanceof ImageView);
+        StackPane cell = getCell(row,col);
+        cell.getChildren().removeIf(n -> n instanceof ImageView);
     }
 
-    // Move the piece's ImageView from one cell to another
-    //TODO make it so you can only move your turns piece
-    private void movePiece(int fromRow, int fromCol, int toRow, int toCol) {
-        StackPane fromCell = getCell(fromRow, fromCol);
-        StackPane toCell   = getCell(toRow, toCol);
+    private void setCellHighlight(int row, int col, boolean on) {
+        StackPane cell = getCell(row,col);
+        if (cell == null) return;
+        Rectangle hl = (Rectangle) cell.getChildren().get(1);
+        hl.setFill(on ? Color.color(1,0,0,0.4) : Color.TRANSPARENT);
+    }
 
-        if (fromCell == null || toCell == null) {
-            System.out.println("Invalid cell in movePiece");
-            return;
-        }
-
-        // Find the piece on the FROM cell
+    private void movePiece(int fr, int fc, int tr, int tc) {
+        StackPane from = getCell(fr,fc);
+        StackPane to = getCell(tr,tc);
         ImageView piece = null;
-        for (Node child : fromCell.getChildren()) {
-            if (child instanceof ImageView) {
-                piece = (ImageView) child;
-                break;
-            }
-        }
-
-        if (piece == null) {
-            System.out.println("No piece on the selected FROM square.");
-            return;
-
-        }
-
-
-        // Remove any existing piece on the DESTINATION cell
-        toCell.getChildren().removeIf(n -> n instanceof ImageView);
-
-        // Move piece: remove from fromCell, add to toCell
-        fromCell.getChildren().remove(piece);
-        toCell.getChildren().add(piece);
-
-        System.out.println("Moved piece from (" + fromRow + ", " + fromCol + ") to (" + toRow + ", " + toCol + ")");
+        for (Node n : from.getChildren()) if (n instanceof ImageView) piece = (ImageView)n;
+        if (piece == null) return;
+        to.getChildren().removeIf(n -> n instanceof ImageView);
+        from.getChildren().remove(piece);
+        to.getChildren().add(piece);
     }
-
-    // TODO make it send locations to chess code
 
     private void handleSquareClick(int row, int col) {
         if(waitingForFirstClick==true){
+            Position p = new Position(row,col);
+            BoardCell c = board.getCell(p);
+
+
+
+            ChessPiece cp = (ChessPiece) c.getPiece();
             setCellHighlight(row, col, true);
-                System.out.println("Clicked square at row " + row + ", col " + col);
+            System.out.println("Clicked square at row " + row + ", col " + col);
             /**
              * first segment of code (first click)
              */
-                //get piece
+            //get piece
             Position posFrom = new Position(row,col);
             BoardCell cell = board.getCell(posFrom);
             if(cell.getPiece()==null) {
                 System.out.println("Your first click does not have a piece");
                 setCellHighlight(row, col, false);
                 return;
+            }else if (cp.getColour() != currentTurn) { //not player's turn
+                System.out.println("not your turn");
+                setCellHighlight(row, col, false);
+                return;
             }
-                Piece piece = cell.getPiece();//getting the piece in the cell
+            Piece piece = cell.getPiece();//getting the piece in the cell
 
-                currentRow = row;
-                currentCol = col;
-                //TODO then probably highlight the cell here
+            currentRow = row;
+            currentCol = col;
+            //TODO then probably highlight the cell here
 
-                waitingForFirstClick = false;
+            waitingForFirstClick = false;
         } else if (waitingForFirstClick==false) {
             System.out.println("second Clicked square at row " + row + ", col " + col);
             /**
@@ -266,7 +202,7 @@ public class ChessPageController {
             Move move = new Move(posFrom, posTo);
 
             if (board.getCell(posTo).isEmpty()) { //first click: Piece, second click: empty
-                if(chess.isValidMove(move)){
+                if(chess.isValidMove(move) || (currentCell.getPiece() instanceof King)){
                     if(chess.isPinned(currentRow, currentCol, row, col)){
                         waitingForFirstClick = true;
                         return;
@@ -297,55 +233,64 @@ public class ChessPageController {
                     chess.isCheck();
                     if (chess.isCheckMate()){
                         System.out.println("CHECKMATE: " + ((ChessPiece) piece).getColour() + " WINS");
+                        winningPopUp(currentTurn);
                         return;
                     }
                     if (chess.isStalemate((ChessPiece) piece)){
                         System.out.println("STALEMATE");
                         return;
                     }
+                }else{
+                    waitingForFirstClick = true;
+                    return;
                 }
+
             } else if (!board.getCell(posTo).isEmpty()) { //first click: Piece, second click: has a piece
                 if(chess.isValidMove(move)){
                     if(chess.isPinned(currentRow, currentCol, row, col)){
                         waitingForFirstClick = true;
                         return;
                     }else{
-                    if(currentRow == row && currentCol == col) { //if first and second click is the same cell
-                        System.out.println("You clicked the same cell twice");
-                        return;
-                    } else if (chessPieceCurrent.getColour() == chessPieceNew.getColour()) { //if first and second piece are the same color
-                        System.out.println("You tried moving your piece into one of your pieces");
-                        return;
-                    } else if (chessPieceCurrent.getColour() != chessPieceNew.getColour()) { //if first and second pieces are different color
-                        //capturing
-                        newCell.setPiece(piece); //placing piece on actual board
+                        if(currentRow == row && currentCol == col) { //if first and second click is the same cell
+                            System.out.println("You clicked the same cell twice");
+                            waitingForFirstClick = true;
+                            return;
+                        } else if (chessPieceCurrent.getColour() == chessPieceNew.getColour()) { //if first and second piece are the same color
+                            System.out.println("You tried moving your piece into one of your pieces");
+                            waitingForFirstClick = true;
+                            return;
+                        } else if (chessPieceCurrent.getColour() != chessPieceNew.getColour()) { //if first and second pieces are different color
+                            //capturing
 
-                        removePiece(row, col); //remove picture of old piece on the new cell
-                        placePiece(chessPieceCurrent.getImage(), row, col); //placing image of the new piece on new cell
-                        ((ChessPiece) piece).callMoveTo(posTo);
-                        chess.addCapturedPiece(chessPieceNew);
+                            newCell.setPiece(piece); //placing piece on actual board
+
+                            removePiece(row, col); //remove picture of old piece on the new cell
+                            placePiece(chessPieceCurrent.getImage(), row, col); //placing image of the new piece on new cell
+                            ((ChessPiece) piece).callMoveTo(posTo);
+                            chess.addCapturedPiece(chessPieceNew);
 
 
-                        currentCell.removePiece(); //removing piece on current cell because it moved
-                        removePiece(currentRow, currentCol);
+                            currentCell.removePiece(); //removing piece on current cell because it moved
+                            removePiece(currentRow, currentCol);
 
-                        if (newCell.getPiece() instanceof Pawn && (newCell.getPosition().getRow() == 0 || newCell.getPosition().getRow() == 7)) {
-                            ChessPiece pawn = (ChessPiece) newCell.getPiece();
-                            chess.addCapturedPiece(pawn);
-                            Queen q = new Queen(((Pawn) newCell.getPiece()).getColour());
-                            removePiece(row, col);
-                            newCell.setPiece(q);
+                            if (newCell.getPiece() instanceof Pawn && (newCell.getPosition().getRow() == 0 || newCell.getPosition().getRow() == 7)) {
+                                ChessPiece pawn = (ChessPiece) newCell.getPiece();
+                                chess.addCapturedPiece(pawn);
+                                Queen q = new Queen(((Pawn) newCell.getPiece()).getColour());
+                                removePiece(row, col);
+                                newCell.setPiece(q);
 
-                            ChessPiece chessPieceNew2 = (ChessPiece) newCell.getPiece();
-                            placePiece(chessPieceNew2.getImage(), newCell.getPosition().getRow(), newCell.getPosition().getColumn());
-                            chess.addPieceForTest(q, row, col);
+                                ChessPiece chessPieceNew2 = (ChessPiece) newCell.getPiece();
+                                placePiece(chessPieceNew2.getImage(), newCell.getPosition().getRow(), newCell.getPosition().getColumn());
+                                chess.addPieceForTest(q, row, col);
 
+                            }
                         }
-                    }
                         chess.isCheck();
                         System.out.println(chess.isCheckMate());
                         if (chess.isCheckMate()){
                             System.out.println("CHECKMATE: " + ((ChessPiece) piece).getColour() + " WINS");
+                            winningPopUp(currentTurn);
                             return;
                         }
                         if (chess.isStalemate((ChessPiece) piece)){
@@ -353,106 +298,108 @@ public class ChessPageController {
                             return;
                         }
                     }
+
+                }else{
+                    waitingForFirstClick = true;
+                    return;
                 }
+            }
+            if(currentTurn == PieceColour.WHITE){
+                currentTurn = PieceColour.BLACK;
+            } else if (currentTurn == PieceColour.BLACK) {
+                currentTurn = PieceColour.WHITE;
             }
             waitingForFirstClick = true;
         }
     }
 
-
-    private Boolean checkMovePiece(int fromRow, int fromCol, int toRow, int toCol) {
-
-        return Boolean.TRUE;
-    }
-
-    // -----------------------
-    // QUEUE + CHAT
-    // -----------------------
-
     @FXML
-    private void handleQueue(ActionEvent event) {
-        // hide the queue button
+    private void handleQueue(ActionEvent e) {
+        queueButton.setVisible(false);
+        queueButton.setManaged(false);
 
-        if (queueButton != null) {
-            queueButton.setVisible(false);
-            queueButton.setManaged(false);
-        }
-        // show searching label
         searchLabel.setText("Looking for game...");
         searchLabel.setVisible(true);
         searchLabel.setManaged(true);
 
-        // DOT-DOT-DOT animation (updates every 400ms) plays while looking for match
         dotAnimation = new Timeline(
-                new KeyFrame(Duration.ZERO, e -> searchLabel.setText("Looking for game")),
-                new KeyFrame(Duration.millis(400), e -> searchLabel.setText("Looking for game.")),
-                new KeyFrame(Duration.millis(800), e -> searchLabel.setText("Looking for game..")),
-                new KeyFrame(Duration.millis(1200), e -> searchLabel.setText("Looking for game..."))
+                new KeyFrame(Duration.ZERO,e2 -> searchLabel.setText("Looking for game")),
+                new KeyFrame(Duration.millis(400),e2 -> searchLabel.setText("Looking for game.")),
+                new KeyFrame(Duration.millis(800),e2 -> searchLabel.setText("Looking for game..")),
+                new KeyFrame(Duration.millis(1200),e2 -> searchLabel.setText("Looking for game..."))
         );
         dotAnimation.setCycleCount(Timeline.INDEFINITE);
         dotAnimation.play();
 
-        //"SEARCHS" FOR GAME                DONT WANT TO WAIT, SET TO 0 \/
         PauseTransition pause = new PauseTransition(Duration.seconds(2));
-        pause.setOnFinished(e -> {
+        pause.setOnFinished(ex -> {
             searchLabel.setVisible(false);
             searchLabel.setManaged(false);
-
-            // stop animation
             dotAnimation.stop();
 
-            // show the chat panel
-            if (chatPanel != null) {
-                chatPanel.setVisible(true);
-                chatPanel.setManaged(true);
-            }
+            chatPanel.setVisible(true);
+            chatPanel.setManaged(true);
 
-            // set names
-            if (userLabel != null) {
-                userLabel.setText(UserSession.getUsername());  // assuming UserSession exists
-            }
-            if (opponentLabel != null) {
-                opponentLabel.setText("Opponent");
-            }
-            // now allow interacting with the board
-            if (chessGrid != null) {
-                chessGrid.setDisable(false);
-            }
+            userLabel.setText(UserSession.getUsername());
+            opponentLabel.setText("Opponent");
 
-            System.out.println("Queued! Chat opened.");
+            chessGrid.setDisable(false);
         });
         pause.play();
     }
 
     @FXML
-    private void handleSendChat(ActionEvent event) {
-        if (chatInputField == null || chatMessagesBox == null) return;
-
+    private void handleSendChat(ActionEvent e) {
         String msg = chatInputField.getText();
         if (msg == null || msg.trim().isEmpty()) return;
-
-        Label messageLabel = new Label( UserSession.getUsername()+ ": " + msg.trim());
-        messageLabel.setWrapText(true);
-
-        chatMessagesBox.getChildren().add(messageLabel);
+        Label l = new Label(UserSession.getUsername()+": "+msg.trim());
+        chatMessagesBox.getChildren().add(l);
         chatInputField.clear();
     }
+    private void winningPopUp(PieceColour winner) {
+        // Create root pane for popup
+        StackPane overlay = new StackPane();
+        overlay.setStyle("-fx-background-color: rgba(0,0,0,0.7);");
 
-    private void setCellHighlight(int row, int col, boolean on) {
-        StackPane cell = getCell(row, col);
-        if (cell == null) return;
+        // Load winner image
+        String imgPath = (winner == currentTurn) ? "/winner.png" : "/loser.png";
+        ImageView imgView = new ImageView(new Image(getClass().getResourceAsStream(imgPath)));
+        imgView.setFitWidth(200);
+        imgView.setFitHeight(200);
 
-        // base is index 0, highlight is index 1
-        if (cell.getChildren().size() < 2) return;
+        Label message = new Label(winner == currentTurn ? "You Win!" : "You Lose!");
+        message.setStyle("-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: bold;");
 
-        Rectangle highlight = (Rectangle) cell.getChildren().get(1);
+        VBox content = new VBox(20, imgView, message);
+        content.setAlignment(javafx.geometry.Pos.CENTER);
+        overlay.getChildren().add(content);
 
-        if (on) {
-            // semi-transparent red overlay
-            highlight.setFill(Color.color(1, 0, 0, 0.4));
+        // Add overlay on top of the current scene root
+        Scene scene = chessGrid.getScene();
+        if (scene.getRoot() instanceof StackPane root) {
+            root.getChildren().add(overlay);
         } else {
-            // clear highlight
-            highlight.setFill(Color.TRANSPARENT);
+            // Wrap existing root in a StackPane
+            Parent oldRoot = scene.getRoot();
+            StackPane newRoot = new StackPane(oldRoot, overlay);
+            scene.setRoot(newRoot);
+        }
+
+        // Close after 10 seconds or on click
+        PauseTransition wait = new PauseTransition(Duration.seconds(10));
+        wait.setOnFinished(e -> returnToHome());
+        wait.play();
+
+        overlay.setOnMouseClicked(e -> returnToHome());
+    }
+
+
+    private void returnToHome() {
+        try {
+            Parent homeRoot = FXMLLoader.load(getClass().getResource("Main-page.fxml"));
+            chessGrid.getScene().setRoot(homeRoot);
+        } catch (Exception ex) {
+            ex.printStackTrace();
         }
     }
 }

@@ -14,4 +14,6 @@ public interface Game {
     boolean isValidMove(Move move);
     Player checkWinner();
     boolean validateMove(Move move);
+
+    Board getBoard();
 }

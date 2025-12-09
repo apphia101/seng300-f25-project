@@ -26,6 +26,7 @@ public class Player extends User {
     }
 
     // Getters and setters
+    // CAN I movd this method to DB? Or add similar one??
     public int getPlayerId() {
         return playerId;
     }

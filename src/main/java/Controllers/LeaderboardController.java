@@ -1,90 +1,104 @@
 package Controllers;
 
+import core_logic.Player;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import leaderboard.Leaderboard;
+import network.Database;
 
-import java.util.List;
+import java.util.HashMap;
 
 public class LeaderboardController {
 
-    @FXML private VBox chessList;
-    @FXML private VBox tictactoeList;
-    @FXML private VBox goList;
+    @FXML private VBox worldRanks;
 
-    // REPLACE THESE WITH DATA FROM SYSTEM?
-    private final List<String> goEntries = List.of(
-            "1, Gina, 2100",
-            "2, Greg, 2000",
-            "3, Gabe, 1980",
-            "4, Gill, 1900",
-            "5, Gage, 1850",
-            "6, Geri, 1800",
-            "7, Garth, 1750",
-            "8, Gem, 1700",
-            "9, Gray, 1650",
-            "10, Gwen, 1600",
-            "11, Gus, 1550"
-    );
-
-
-    private final List<String> chessEntries = List.of(
-            "1, Alice, 1420",
-            "2, Bob, 1360",
-            "3, Cathy, 1280",
-            "4, David, 1200",
-            "5, Ella, 1100",
-            "6, Finn, 1070",
-            "7, Grace, 1030",
-            "8, Henry, 1000",
-            "9, Ivy, 960",
-            "10, Jack, 900",
-            "11, Karen, 870"
-    );
-
-
-    private final List<String> tttEntries = List.of(
-            "1, Tim, 1800",
-            "2, Tom, 1720",
-            "3, Tara, 1680",
-            "4, Tess, 1600",
-            "5, Theo, 1550",
-            "6, Tia, 1500",
-            "7, Troy, 1480",
-            "8, Tori, 1450",
-            "9, Ty, 1400",
-            "10, Tasha, 1370",
-            "11, Trent, 1340"
-    );
-
+    private final Leaderboard leaderboard = Leaderboard.getInstance();
+    private final Database database = Database.getInstance();
 
     @FXML
     public void initialize() {
-        populateList(chessList, chessEntries);
-        populateList(tictactoeList, tttEntries);
-        populateList(goList, goEntries);
+        if (worldRanks == null) {
+            System.out.println("ERROR: worldRanks VBox not linked to FXML.");
+            return;
+        }
+
+        populateWorldRanks();
     }
 
-    private void populateList(VBox box, List<String> entries) {
-        box.getChildren().clear();
+    /** Fills the single leaderboard with Rank | Name | MMR */
+    private void populateWorldRanks() {
+        //worldRanks.getChildren().clear();
 
-        for (String entry : entries) {
+        HashMap<Integer, Player> allPlayers = database.getAllPlayers();
 
-            String[] parts = entry.split(",");
+        leaderboard.sortLeaderboard(allPlayers);
+        leaderboard.fillTopTen();
+        Player[] topTen = leaderboard.getTopTenPlayers();
 
-            if (parts.length < 3) continue;
+        // Header
+        worldRanks.getChildren().add(buildRow("Rank", "Name", "MMR", true));
 
-            String rank = parts[0].trim();
-            String name = parts[1].trim();
-            String mmr  = parts[2].trim();
+        // Top 10 players
+        int rank = 1;
+        for (Player p : topTen) {
+            if (p == null) continue;
 
-            Label row = new Label(
-                    "Rank: " + rank + "    Name: " + name + "    MMR: " + mmr
+            Node row = buildRow(
+                    String.valueOf(rank),
+                    p.getUsername(),
+                    String.valueOf(p.getSkillRating()),
+                    false
             );
-
-            row.setStyle("-fx-text-fill: black; -fx-font-size: 14px;");
-            box.getChildren().add(row);
+            worldRanks.getChildren().add(row);
+            rank++;
         }
+
+        Label spacer = new Label(" ");
+        spacer.setMinHeight(15);   // adjust spacing as needed
+        spacer.setMaxHeight(15);
+        worldRanks.getChildren().add(spacer);
+        Player p = UserSession.getClient().getLocalPlayer();
+        Node row = buildRow(
+                String.valueOf(leaderboard.getPlayerLeaderboardRank(p.getPlayerId())),
+        p.getUsername(),
+                String.valueOf(p.getSkillRating()),
+                false
+        );
+
+        worldRanks.getChildren().add(row);
+
+    }
+
+    /** Builds a single row: Rank | Name | MMR */
+    private HBox buildRow(String rank, String name, String mmr, boolean isHeader) {
+        Label rankLabel = new Label(rank);
+        Label nameLabel = new Label(name);
+        Label mmrLabel = new Label(mmr);
+
+        // Apply consistent column widths
+        rankLabel.setMinWidth(80);
+        nameLabel.setMinWidth(200);
+        mmrLabel.setMinWidth(100);
+
+        // Set font sizes
+        if (isHeader) {
+            rankLabel.setStyle("-fx-font-size: 32px; -fx-font-weight: bold;");
+            nameLabel.setStyle("-fx-font-size: 32px; -fx-font-weight: bold;");
+            mmrLabel.setStyle("-fx-font-size: 32px; -fx-font-weight: bold;");
+        } else {
+            rankLabel.setStyle("-fx-font-size: 18px;");
+            nameLabel.setStyle("-fx-font-size: 18px;");
+            mmrLabel.setStyle("-fx-font-size: 18px;");
+        }
+
+        HBox row = new HBox(20, rankLabel, nameLabel, mmrLabel);
+        row.setAlignment(Pos.CENTER);
+
+        return row;
     }
 
 }

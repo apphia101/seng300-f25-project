@@ -19,6 +19,10 @@ public class Go implements Game {
     }
     private final List<BoardChangeListener> listeners = new ArrayList<>();
 
+    public Board getBoard() {
+        return board;
+    }
+
     //last-computed scoring values so when game ends/whole board is populated and scored :P
     private int lastBlackTerritory = 0;
     private int lastWhiteTerritory = 0;
