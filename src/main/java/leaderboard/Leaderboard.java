@@ -91,7 +91,7 @@ public class Leaderboard {
      * Points the leaderboard field to a new list of sorted Players
      * @param allPlayers: Map of players from the database
      */
-    public void sortLeaderboard(HashMap<String, Player> allPlayers) {
+    public void sortLeaderboard(HashMap<Integer, Player> allPlayers) {
         leaderboard = new ArrayList<>(allPlayers.values());
 
         // Sort the list of players given from the map

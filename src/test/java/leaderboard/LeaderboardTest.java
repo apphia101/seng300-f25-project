@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 public class LeaderboardTest {
-    HashMap<String, Player> allPlayers = new HashMap<>();
+    HashMap<Integer, Player> allPlayers = new HashMap<>();
     Player p1 = new Player(12345, "", "");
     Player p2 = new Player(11223, "", "");
     Player p3 = new Player(14040, "", "");
@@ -70,9 +70,9 @@ public class LeaderboardTest {
         // Set up the map of players
         Leaderboard leaderboard = Leaderboard.getInstance();
 
-        allPlayers.put("12345", p1);
-        allPlayers.put("11223", p2);
-        allPlayers.put("14040", p3);
+        allPlayers.put(12345, p1);
+        allPlayers.put(11223, p2);
+        allPlayers.put(14040, p3);
 
         // Get the actual list result
         leaderboard.sortLeaderboard(allPlayers);
@@ -98,7 +98,7 @@ public class LeaderboardTest {
     void emptyLeaderboardSortTest() {
         // Setup
         Leaderboard leaderboard = Leaderboard.getInstance();
-        HashMap<String, Player> emptyMap = new HashMap<>();
+        HashMap<Integer, Player> emptyMap = new HashMap<>();
 
         // Get the result
         leaderboard.sortLeaderboard(emptyMap);
@@ -114,17 +114,17 @@ public class LeaderboardTest {
     @Test
     void fillTop10() {
         // Create the map
-        allPlayers.put("12345", p1);
-        allPlayers.put("11223", p2);
-        allPlayers.put("14040", p3);
-        allPlayers.put("75737", p4);
-        allPlayers.put("41626", p5);
-        allPlayers.put("12820", p6);
-        allPlayers.put("66369", p7);
-        allPlayers.put("79415", p8);
-        allPlayers.put("78456", p9);
-        allPlayers.put("64828", p10);
-        allPlayers.put("88632", p11);
+        allPlayers.put(12345, p1);
+        allPlayers.put(11223, p2);
+        allPlayers.put(14040, p3);
+        allPlayers.put(75737, p4);
+        allPlayers.put(41626, p5);
+        allPlayers.put(12820, p6);
+        allPlayers.put(66369, p7);
+        allPlayers.put(79415, p8);
+        allPlayers.put(78456, p9);
+        allPlayers.put(64828, p10);
+        allPlayers.put(88632, p11);
 
         // Sort the leaderboard
         Leaderboard leaderboard = Leaderboard.getInstance();
@@ -150,12 +150,12 @@ public class LeaderboardTest {
 
     @Test
     void fillTopSix() {
-        allPlayers.put("12345", p1);
-        allPlayers.put("11223", p2);
-        allPlayers.put("14040", p3);
-        allPlayers.put("75737", p4);
-        allPlayers.put("41626", p5);
-        allPlayers.put("12820", p6);
+        allPlayers.put(12345, p1);
+        allPlayers.put(11223, p2);
+        allPlayers.put(14040, p3);
+        allPlayers.put(75737, p4);
+        allPlayers.put(41626, p5);
+        allPlayers.put(12820, p6);
         // Ranking: p4, p2, p3, p1, p6, p5
 
         Leaderboard leaderboard = Leaderboard.getInstance();
@@ -190,17 +190,17 @@ public class LeaderboardTest {
      */
     @Test
     void getExistingPlayerRanking() {
-        allPlayers.put("12345", p1);
-        allPlayers.put("11223", p2);
-        allPlayers.put("14040", p3);
-        allPlayers.put("75737", p4);
-        allPlayers.put("41626", p5);
-        allPlayers.put("12820", p6);
-        allPlayers.put("66369", p7);
-        allPlayers.put("79415", p8);
-        allPlayers.put("78456", p9);
-        allPlayers.put("64828", p10);
-        allPlayers.put("88632", p11);
+        allPlayers.put(12345, p1);
+        allPlayers.put(11223, p2);
+        allPlayers.put(14040, p3);
+        allPlayers.put(75737, p4);
+        allPlayers.put(41626, p5);
+        allPlayers.put(12820, p6);
+        allPlayers.put(66369, p7);
+        allPlayers.put(79415, p8);
+        allPlayers.put(78456, p9);
+        allPlayers.put(64828, p10);
+        allPlayers.put(88632, p11);
 
         Leaderboard leaderboard = Leaderboard.getInstance();
         leaderboard.sortLeaderboard(allPlayers);
@@ -214,17 +214,17 @@ public class LeaderboardTest {
 
     @Test
     void getNonExistentPlayerRanking() {
-        allPlayers.put("12345", p1);
-        allPlayers.put("11223", p2);
-        allPlayers.put("14040", p3);
-        allPlayers.put("75737", p4);
-        allPlayers.put("41626", p5);
-        allPlayers.put("12820", p6);
-        allPlayers.put("66369", p7);
-        allPlayers.put("79415", p8);
-        allPlayers.put("78456", p9);
-        allPlayers.put("64828", p10);
-        allPlayers.put("88632", p11);
+        allPlayers.put(12345, p1);
+        allPlayers.put(11223, p2);
+        allPlayers.put(14040, p3);
+        allPlayers.put(75737, p4);
+        allPlayers.put(41626, p5);
+        allPlayers.put(12820, p6);
+        allPlayers.put(66369, p7);
+        allPlayers.put(79415, p8);
+        allPlayers.put(78456, p9);
+        allPlayers.put(64828, p10);
+        allPlayers.put(88632, p11);
 
         Leaderboard leaderboard = Leaderboard.getInstance();
         leaderboard.sortLeaderboard(allPlayers);
