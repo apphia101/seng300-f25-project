@@ -75,12 +75,38 @@ cd seng300-f25-project
 3. IntelliJ should detect it as a Maven project and download dependencies automatically.
 4. Make sure the Project SDK is set to a compatible JDK (22 or 23).
 
-### 4.4. Run from Command Line with Maven
+### 4.3. Run from Command Line with Maven
 The ```javafx-maven-plugin``` is configured in ```pom.xml```, so you can run:
 
 ```bash
 mvn clean javafx:run
 ```
+
+### 4.3. Install Maven (Command Line Installation)
+If your terminal shows mvn: command not found, install Maven first using one of the following methods:
+
+macOS (Homebrew)
+```bash
+brew update
+brew install maven
+```
+
+Windows (Chocolatey)
+```bash
+choco update
+choco install maven
+```
+
+Linux (Debian/Ubuntu)
+```bash
+sudo apt update
+sudo apt install maven
+```
+Verify:
+```bash
+mvn -v
+```
+
 
 ---
 
@@ -145,10 +171,12 @@ src/
 │  │  │
 │  │  └─ network/                            # Networking / server stubs
 │  │     ├─ Client.java
+│  │     ├─ ClentState.java          
 │  │     ├─ Database.java                    # In-memory data store
 │  │     ├─ GameServer.java                  # Session + coordination manager
 │  │     ├─ GameSession.java                 # Represents a running game
-│  │     └─ Listeners.java                   # Event/observer hooks
+│  │     ├─ Listeners.java                   # Event/observer hooks
+│  │     └─ ServerResponse.java
 │  │  
 │  └─ resources/                             # Any icons and board assets
 │     └─ ...
