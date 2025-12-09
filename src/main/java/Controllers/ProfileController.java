@@ -10,12 +10,7 @@ import java.util.ArrayList;
 
 public class ProfileController {
 
-    @FXML
-    private Text usernameTitle;
-    @FXML private Label Rank;
-    @FXML private Label ID;
-    @FXML private Label Rating;
-    @FXML private Label Games;
+    @FXML private Text usernameTitle;
     @FXML private VBox historyList;
 
 

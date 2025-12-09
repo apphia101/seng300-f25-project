@@ -1,10 +1,9 @@
 package games.tictactoe;
 
 import core_logic.*;
-import games.go.PassTracker;
+
 import network.GameSession;
 
-import java.util.ArrayList;
 
 public class TicTacToe implements Game {
     // Fields
@@ -94,30 +93,10 @@ public class TicTacToe implements Game {
 
         cell.setPiece(move.getPieceMoved());
 
-//        if (move.getPieceMoved() instanceof TicTacToePiece tp) {
-//            if (tp.getSymbol() == TicTacToeSymbol.X) {
-//                CurrentTurn = Player1;
-//            } else {
-//                CurrentTurn = Player2;
-//            }
-//        }
+//
         return true;
     }
-    // VERSION NETWORK
-//    public boolean updateBoard(Move move) {
-//        if (!isValidMove(move)) return false;
-//
-//        Position to = move.getTo();
-//        BoardCell cell = board.getCell(to);
-//
-//        TicTacToePiece piece = (TicTacToePiece) move.getPieceMoved();
-//        cell.setPiece(piece);
-//
-//        // switch turn
-//        CurrentTurn = (piece.getSymbol() == TicTacToeSymbol.X) ? Player2 : Player1;
-//
-//        return true;
-//    }
+
 
     /**
      * Checks if a given move is valid for TicTacToe.
