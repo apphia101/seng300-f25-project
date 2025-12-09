@@ -63,6 +63,11 @@ public class LoginController {
 
         if (!server.authenticate(username, password)) {
             System.out.println("Invalid credentials.");
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Login Failed");
+            alert.setHeaderText(null);
+            alert.setContentText("Invalid username or password.");
+            alert.showAndWait();
             return;
         }
 

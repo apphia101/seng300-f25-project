@@ -1,7 +1,10 @@
 package games.tictactoe;
 
 import core_logic.*;
+import games.go.PassTracker;
 import network.GameSession;
+
+import java.util.ArrayList;
 
 public class TicTacToe implements Game {
     // Fields
@@ -16,6 +19,13 @@ public class TicTacToe implements Game {
         this.Player1 = p1;
         this.Player2 = p2;
         this.CurrentTurn = p1;
+    }
+
+    public TicTacToe() {
+        this.board = board;
+        this.Player1 = Player1;
+        this.Player2 = Player2;
+        this.CurrentTurn = CurrentTurn;
     }
 
     // Interface Methods
