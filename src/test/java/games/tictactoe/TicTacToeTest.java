@@ -4,16 +4,20 @@ import core_logic.*;
 import network.GameSession;
 import org.junit.jupiter.api.BeforeEach;
 
+import java.util.function.BooleanSupplier;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class TicTacToeTest {
 
     private TicTacToe game;
     private final Board board = new Board(3, 3);
+    Player p1 = new Player(12345, "", "");
+    Player p2 = new Player(11223, "", "");
 
     @BeforeEach
     void setUp() {
-        game = new TicTacToe(board);
+        game = new TicTacToe(board, p1, p2);
     }
 
 
@@ -65,7 +69,7 @@ class TicTacToeTest {
     void updateBoard() {
         // should place piece and switch turn
         // set up
-        TicTacToe game = new TicTacToe(board);
+        TicTacToe game = new TicTacToe(board, p1, p2);
         GameSession session = game.startGame();
         // place X at 0,0
         Move move = new Move(null,
@@ -121,26 +125,28 @@ class TicTacToeTest {
 
     @org.junit.jupiter.api.Test
     void checkLineWin() {
-        TicTacToe game = new TicTacToe(board);
+        Board board = new Board(3, 3);   // ensure fresh board each test
+        TicTacToe game = new TicTacToe(board, p1, p2);
+
         game.startGame();
         BoardCell[][] grid = game.getBoard().getBoard();
+
+        // Place X X X in row 0
         grid[0][0].setPiece(new TicTacToePiece(TicTacToeSymbol.X));
         grid[0][1].setPiece(new TicTacToePiece(TicTacToeSymbol.X));
         grid[0][2].setPiece(new TicTacToePiece(TicTacToeSymbol.X));
 
-        assertTrue(game.checkLineWin());
+        assertEquals(p1, game.checkLineWin());    }
 
-    }
 
     @org.junit.jupiter.api.Test
     void checkDiagonalWin() {
-        TicTacToe game = new TicTacToe(board);
+        TicTacToe game = new TicTacToe(board, p1, p2);
         game.startGame();
         BoardCell[][] grid = game.getBoard().getBoard();
         grid[0][0].setPiece(new TicTacToePiece(TicTacToeSymbol.X));
         grid[1][1].setPiece(new TicTacToePiece(TicTacToeSymbol.X));
         grid[2][2].setPiece(new TicTacToePiece(TicTacToeSymbol.X));
 
-        assertTrue(game.checkDiagonalWin());
-    }
+        assertEquals(p1, game.checkLineWin());    }
 }
