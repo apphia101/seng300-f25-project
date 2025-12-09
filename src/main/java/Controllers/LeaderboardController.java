@@ -1,9 +1,13 @@
 package Controllers;
 
+import core_logic.Player;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
+import leaderboard.Leaderboard;
+import network.Database;
 
+import java.util.HashMap;
 import java.util.List;
 
 public class LeaderboardController {
@@ -11,6 +15,9 @@ public class LeaderboardController {
     @FXML private VBox chessList;
     @FXML private VBox tictactoeList;
     @FXML private VBox goList;
+
+    Leaderboard leaderboard = Leaderboard.getInstance();
+    Database database = Database.getInstance();
 
     // REPLACE THESE WITH DATA FROM SYSTEM?
     private final List<String> goEntries = List.of(
@@ -60,31 +67,69 @@ public class LeaderboardController {
 
     @FXML
     public void initialize() {
+        // TODO: USE ONLY ONE LEADERBOARD INSTEAD OF THREE
         populateList(chessList, chessEntries);
-        populateList(tictactoeList, tttEntries);
-        populateList(goList, goEntries);
+//        populateList(tictactoeList, tttEntries);
+//        populateList(goList, goEntries);
     }
 
+    // REPLACE entries parameter with the USER
     private void populateList(VBox box, List<String> entries) {
+        // Get players from the database
+        HashMap<Integer, Player> allPlayers = database.getAllPlayers();
+
+        // Call leaderboard methods to get the sorted leaderboard
+        leaderboard.sortLeaderboard(allPlayers);
+        leaderboard.fillTopTen();
+        Player[] topTenPlayers = leaderboard.getTopTenPlayers();
+
+        // Clear the current box
         box.getChildren().clear();
 
-        for (String entry : entries) {
+        // Loop through the top ten players array
+        int rank = 1;
+        for (Player player: topTenPlayers) {
+            // Get player's name and rating
+            String name = player.getUsername();
+            int rating = player.getSkillRating();
 
-            String[] parts = entry.split(",");
-
-            if (parts.length < 3) continue;
-
-            String rank = parts[0].trim();
-            String name = parts[1].trim();
-            String mmr  = parts[2].trim();
-
-            Label row = new Label(
-                    "Rank: " + rank + "    Name: " + name + "    MMR: " + mmr
+            Label row = new Label (
+                    rank + ".    Name: " + name + "    MMR: " + rating
             );
 
             row.setStyle("-fx-text-fill: black; -fx-font-size: 14px;");
             box.getChildren().add(row);
         }
+
+        // TODO: USE THE PLAYER ID FROM THE PLAYER GIVEN IN THE PARAMETER
+        // Add the user's data at the end of the leaderboard
+        rank = leaderboard.getPlayerLeaderboardRank(0);
+        String name = "player";
+        int rating = 100;
+        Label row = new Label(
+                rank + ".    Name: " + name + "    MMR: " + rating
+        );
+
+        row.setStyle("-fx-text-fill: black; -fx-font-size: 14px;");
+        box.getChildren().add(row);
+
+//        for (String entry : entries) {
+//
+//            String[] parts = entry.split(",");
+//
+//            if (parts.length < 3) continue;
+//
+//            //String rank = parts[0].trim();
+//            String name = parts[1].trim();
+//            String mmr  = parts[2].trim();
+//
+//            Label row = new Label(
+//                    "Rank: " + rank + "    Name: " + name + "    MMR: " + mmr
+//            );
+//
+//            row.setStyle("-fx-text-fill: black; -fx-font-size: 14px;");
+//            box.getChildren().add(row);
+//        }
     }
 
 }
