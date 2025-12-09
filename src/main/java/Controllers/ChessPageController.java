@@ -260,6 +260,7 @@ public class ChessPageController {
                             return;
                         } else if (chessPieceCurrent.getColour() != chessPieceNew.getColour()) { //if first and second pieces are different color
                             //capturing
+
                             newCell.setPiece(piece); //placing piece on actual board
 
                             removePiece(row, col); //remove picture of old piece on the new cell
