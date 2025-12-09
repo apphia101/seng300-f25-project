@@ -6,6 +6,7 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
 import javafx.scene.control.PasswordField;
 import javafx.fxml.FXMLLoader;
@@ -108,6 +109,42 @@ public class LoginController {
 //        Scene scene = ((Node) event.getSource()).getScene();
 //        scene.setRoot(newRoot);
 //        ((Stage) scene.getWindow()).setMaximized(true);
+    }
+
+    @FXML
+    private void handleSignUp(ActionEvent event) throws Exception {
+        String username = usernameField.getText().trim();
+        String password = passwordField.getText().trim();
+
+        // GameServer - check if username already exists
+        GameServer server = GameServer.getInstance();
+
+        if(AuthenticationSystem.getInstance().checkExistingUsername(username)) {
+            System.out.println("Username: " + username + "already exists. Please choose another one.");
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Invalid Username");
+            alert.setHeaderText(null);
+            alert.setContentText("Username already exists. Please choose another one.");
+            alert.showAndWait();
+            return;
+        }
+
+        Database db = Database.getInstance();
+        Player player = server.registerPlayer(username, password);
+        Client client = new Client(player);
+        if(server.registerClient(client)){
+            if(db.addPlayerData(player)) {
+                System.out.println("Successfully registered. Try logging in");
+
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                alert.setTitle("Successfully registered.");
+                alert.setHeaderText(null);
+                alert.setContentText("You have successfully registered! Try logging in.");
+                alert.showAndWait();
+            }
+        }else{
+            System.out.println("Failed to register.");
+        }
     }
 }
 
