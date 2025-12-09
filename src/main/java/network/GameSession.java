@@ -125,7 +125,13 @@ public class GameSession {
     }
 
     private void broadcastEnd() {
-        System.out.println("Session " + sessionId + " finished. Winner: " + winner.getPlayerId());
+        if (winner != null) {
+            System.out.println("Session " + sessionId + " finished. Winner: " + winner.getPlayerId());
+        } else {
+            System.out.println("Session " + sessionId + " finished. Result: DRAW");
+        }
+
+        //System.out.println("Session " + sessionId + " finished. Winner: " + winner.getPlayerId());
     }
 
 

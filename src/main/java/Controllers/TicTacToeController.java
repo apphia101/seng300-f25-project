@@ -299,7 +299,7 @@ public class TicTacToeController {
         VBox root = new VBox(20);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(30));
-        root.setStyle("-fx-background-color: #2b2b2b; -fx-border-color: #444; -fx-border-width: 2;");
+        root.setStyle("-fx-background-color: #2b2b2b; -fx-nborder-color: #444; -fx-border-width: 2;");
 
         // 1. Determine Winner & Image
         Player winner = session.getWinner();
